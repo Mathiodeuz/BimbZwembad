@@ -1,8 +1,99 @@
+@using Zwemclub.ViewModels.Wedstrijden
+@model WedstrijdOverzichtViewModel
+
 @{
     ViewData["Title"] = "Wedstrijden";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Wedstrijden</h1>
-    <p></p>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Wedstrijden @Model.GekozenJaar</h1>
+
+    <form method="get" asp-action="Index" class="d-flex align-items-center gap-2">
+        <label for="jaar" class="form-label mb-0">Jaar:</label>
+        <select id="jaar" name="jaar" class="form-select" onchange="this.form.submit()">
+            @foreach (var j in Model.Jaren)
+            {
+                <option value="@j" selected="@(j == Model.GekozenJaar)">@j</option>
+            }
+        </select>
+    </form>
 </div>
+
+@if (!Model.Wedstrijden.Any())
+{
+    <div class="alert alert-info">Geen wedstrijden gevonden voor @Model.GekozenJaar.</div>
+}
+
+@foreach (var w in Model.Wedstrijden)
+{
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header d-flex justify-content-between">
+            <div>
+                <h4 class="mb-0">@w.Naam</h4>
+                <small class="text-muted">@w.Datum.ToString("dd/MM/yyyy") · @w.Plaats</small>
+            </div>
+            <div>
+                @if (w.IsAfgelopen)
+                {
+                    <span class="badge bg-secondary">Afgelopen</span>
+                }
+                else
+                {
+                    <span class="badge bg-success">Komend</span>
+                }
+                @if (!string.IsNullOrEmpty(w.UrlWedstrijd))
+                {
+                    <a href="@w.UrlWedstrijd" target="_blank" class="btn btn-sm btn-outline-primary ms-2">Meer info</a>
+                }
+            </div>
+        </div>
+
+        <div class="card-body">
+            @if (!w.Reeksen.Any())
+            {
+                <p class="text-muted mb-0">Nog geen reeksen.</p>
+            }
+
+            @foreach (var r in w.Reeksen)
+            {
+                <h5 class="mt-3">@r.Naam – @r.Geslacht <small class="text-muted">(@r.Startuur)</small></h5>
+
+                @if (!r.Deelnemers.Any())
+                {
+                    <p class="text-muted">Geen bevestigde deelnemers.</p>
+                }
+                else
+                {
+                    <table class="table table-sm table-striped">
+                        <thead>
+                            <tr>
+                                <th>Voornaam</th>
+                                <th>Achternaam</th>
+                                @if (w.IsAfgelopen)
+                                {
+                                    <th>Tijd</th>
+                                    <th>Plaats</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var d in r.Deelnemers)
+                            {
+                                <tr>
+                                    <td>@d.Voornaam</td>
+                                    <td>@d.Naam</td>
+                                    @if (w.IsAfgelopen)
+                                    {
+                                        <td>@(d.Tijd ?? "-")</td>
+                                        <td>@(d.Plaats ?? "-")</td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            }
+        </div>
+    </div>
+}
+

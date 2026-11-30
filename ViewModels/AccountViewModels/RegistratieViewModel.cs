@@ -1,6 +1,6 @@
 ﻿using System.Text.Json.Serialization;
 
-namespace Zwemclub.ViewModels
+namespace Zwemclub.ViewModels.AccountViewModels
 {
     public class RegistratieViewModel
     {

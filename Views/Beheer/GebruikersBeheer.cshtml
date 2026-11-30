@@ -1,0 +1,196 @@
+﻿@using Zwemclub.ViewModels.BeheerViewModels
+@model IEnumerable<GebruikerBeheerOverzichtViewModel>
+
+@{
+    ViewData["Title"] = "Gebruikersbeheer";
+}
+
+<div class="container mt-4 mb-5">
+
+    <div class="mb-4">
+        <h1>Gebruikersbeheer</h1>
+        <p class="text-muted">
+            Bekijk de gebruikers van de zwemclub en beheer hun rollen.
+        </p>
+    </div>
+
+    <!-- Zoekbalk -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <label for="zoekGebruiker" class="form-label">
+                Zoek gebruiker
+            </label>
+
+            <input type="text"
+                   id="zoekGebruiker"
+                   class="form-control"
+                   placeholder="Zoek op naam, e-mailadres of uniek nummer..." />
+        </div>
+    </div>
+
+    <!-- Gebruikerstabel -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0"
+                       id="gebruikersTabel">
+
+                    <thead>
+                        <tr>
+                            <th>Uniek nummer</th>
+                            <th>Naam</th>
+                            <th>E-mailadres</th>
+                            <th>Rol</th>
+                            <th>Status</th>
+                            <th class="text-end">Actie</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var gebruiker in Model)
+                        {
+                            <tr>
+                                <td>@gebruiker.UniekNummer</td>
+
+                                <td>
+                                    @gebruiker.Voornaam @gebruiker.Naam
+                                </td>
+
+                                <td>@gebruiker.Email</td>
+
+                                <td>
+                                    @switch (gebruiker.Rol)
+                                    {
+                                        case "Voorzitter":
+                                            <span class="badge bg-danger">
+                                                Voorzitter
+                                            </span>
+                                            break;
+
+                                        case "Trainer":
+                                            <span class="badge bg-primary">
+                                                Trainer
+                                            </span>
+                                            break;
+
+                                        case "Ouder":
+                                            <span class="badge bg-info text-dark">
+                                                Ouder
+                                            </span>
+                                            break;
+
+                                        case "Zwemmer":
+                                            <span class="badge bg-success">
+                                                Zwemmer
+                                            </span>
+                                            break;
+
+                                        default:
+                                            <span class="badge bg-secondary">
+                                                @gebruiker.Rol
+                                            </span>
+                                            break;
+                                    }
+                                </td>
+
+                                <td>
+                                    @if (gebruiker.IsActief)
+                                    {
+                                        <span class="badge bg-success">
+                                            Actief
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">
+                                            Inactief
+                                        </span>
+                                    }
+                                </td>
+
+                                <td class="text-end">
+                                    <div class="d-flex justify-content-end gap-2">
+
+                                        <a asp-controller="Beheer"
+                                           asp-action="GebruikerDetail"
+                                           asp-route-id="@gebruiker.Id"
+                                           class="btn btn-primary btn-sm">
+                                            Bekijken
+                                        </a>
+
+                                        <a asp-controller="Beheer"
+                                           asp-action="BevestigVerwijdering"
+                                           asp-route-id="@gebruiker.Id"
+                                           class="btn btn-danger btn-sm">
+                                            Verwijderen
+                                        </a>
+
+                                    </div>
+                                </td>
+
+                            </tr>
+                        }
+                    </tbody>
+
+                </table>
+            </div>
+
+            <div id="geenResultaten"
+                 class="text-muted text-center py-4 d-none">
+                Geen gebruikers gevonden.
+            </div>
+
+        </div>
+    </div>
+
+    <div class="mt-3 text-muted">
+        Totaal aantal gebruikers: @Model.Count()
+    </div>
+
+    <div class="mt-4">
+        <a asp-controller="Beheer"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i>
+            Terug naar beheer
+        </a>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script>
+        const zoekInput = document.getElementById("zoekGebruiker");
+        const tabel = document.getElementById("gebruikersTabel");
+        const geenResultaten = document.getElementById("geenResultaten");
+
+        zoekInput.addEventListener("input", function () {
+            const zoekTerm = this.value.toLowerCase();
+            const rijen = tabel.querySelectorAll("tbody tr");
+
+            let zichtbareRijen = 0;
+
+            rijen.forEach(function (rij) {
+                const tekst = rij.textContent.toLowerCase();
+                const zichtbaar = tekst.includes(zoekTerm);
+
+                rij.classList.toggle("d-none", !zichtbaar);
+
+                if (zichtbaar) {
+                    zichtbareRijen++;
+                }
+            });
+
+            geenResultaten.classList.toggle(
+                "d-none",
+                zichtbareRijen !== 0
+            );
+
+            tabel.classList.toggle(
+                "d-none",
+                zichtbareRijen === 0
+            );
+        });
+    </script>
+}

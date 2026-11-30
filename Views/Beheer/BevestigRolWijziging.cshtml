@@ -1,0 +1,109 @@
+﻿@model Zwemclub.ViewModels.BeheerViewModels.BevestigRolWijzigingViewModel
+
+@{
+    ViewData["Title"] = "Rolwijziging bevestigen";
+}
+
+<div class="container mt-5 mb-5" style="max-width: 650px;">
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-light">
+            <h4 class="mb-0">Rolwijziging bevestigen</h4>
+        </div>
+
+        <div class="card-body">
+
+            <p class="mb-4">
+                Je staat op het punt om de rol van deze gebruiker te wijzigen.
+                Controleer de onderstaande gegevens voordat je bevestigt.
+            </p>
+
+            <div class="mb-4">
+                <h5>Gebruiker</h5>
+                <p class="mb-1">
+                    <strong>@Model.Voornaam @Model.Naam</strong>
+                </p>
+                <p class="text-muted mb-0">
+                    @Model.Email
+                </p>
+            </div>
+
+            <hr />
+
+            <h5 class="mb-3">Rol wijzigen</h5>
+
+            <div class="row align-items-center text-center mb-4">
+
+                <div class="col-5">
+                    <div class="border rounded p-3">
+                        <span class="text-muted d-block small mb-2">
+                            Huidige rol
+                        </span>
+
+                        <strong>@Model.HuidigeRol</strong>
+                    </div>
+                </div>
+
+                <div class="col-2">
+                    <span class="fs-4">→</span>
+                </div>
+
+                <div class="col-5">
+                    <div class="border border-primary rounded p-3">
+                        <span class="text-muted d-block small mb-2">
+                            Nieuwe rol
+                        </span>
+
+                        <strong class="text-primary">@Model.NieuweRol</strong>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="alert alert-warning" role="alert">
+                <strong>Let op!</strong>
+                Door deze wijziging veranderen de toegangsrechten van deze gebruiker.
+            </div>
+
+            
+            <form asp-controller="Beheer"
+                  asp-action="BevestigRolWijziging"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" asp-for="GebruikerId" />
+                <input type="hidden" asp-for="Voornaam" />
+                <input type="hidden" asp-for="Naam" />
+                <input type="hidden" asp-for="Email" />
+                <input type="hidden" asp-for="Geboortedatum" />
+                <input type="hidden" asp-for="GeslachtId" />
+                <input type="hidden" asp-for="FederatieNummer" />
+                <input type="hidden" asp-for="Telefoonnummer" />
+                <input type="hidden" asp-for="IsActief" />
+                <input type="hidden" asp-for="NieuweRol" />
+
+                <div class="d-flex justify-content-between mt-4">
+
+                    <button type="submit"
+                            asp-controller="Beheer"
+                            asp-action="AnnuleerRolWijziging"
+                            formnovalidate
+                            class="btn btn-outline-secondary">
+                        Annuleren
+                    </button>
+
+                    <button type="submit" class="btn btn-primary">
+                        Rolwijziging bevestigen
+                    </button>
+
+                </div>
+
+            </form>
+
+
+        </div>
+    </div>
+</div>
+

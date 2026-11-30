@@ -1,4 +1,4 @@
-﻿namespace Zwemclub.ViewModels
+﻿namespace Zwemclub.ViewModels.AccountViewModels
 {
     public class WachtwoordResettenViewModel
     {

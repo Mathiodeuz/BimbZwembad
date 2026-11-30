@@ -2,6 +2,7 @@
 
 namespace Zwemclub.Controllers
 {
+    [Authorize(Roles = "Trainer")]
     public class TrainerController : Controller
     {
         public IActionResult Index()

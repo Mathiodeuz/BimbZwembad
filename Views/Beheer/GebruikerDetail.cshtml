@@ -1,0 +1,219 @@
+﻿@model Zwemclub.ViewModels.BeheerViewModels.GebruikerBeheerDetailViewModel
+
+@{
+    ViewData["Title"] = "Gebruiker bewerken";
+}
+
+<div class="container mt-4 mb-5" style="max-width: 850px;">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1>Gebruiker bewerken</h1>
+            <p class="text-muted mb-0">
+                Bekijk en wijzig de gegevens van deze gebruiker.
+            </p>
+        </div>
+
+        <a asp-controller="Beheer"
+           asp-action="GebruikersBeheer"
+           class="btn btn-outline-secondary">
+            Terug
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success" role="alert">
+            @TempData["Success"]
+        </div>
+    }
+
+    <form asp-controller="Beheer"
+          asp-action="GebruikerDetail"
+          method="post">
+
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="HuidigeRol" />
+
+        <div asp-validation-summary="ModelOnly"
+             class="alert alert-danger">
+        </div>
+
+        <!-- Persoonlijke gegevens -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Persoonlijke gegevens</h5>
+            </div>
+
+            <div class="card-body">
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Voornaam" class="form-label">
+                            Voornaam
+                        </label>
+
+                        <input asp-for="Voornaam"
+                               class="form-control" />
+
+                        <span asp-validation-for="Voornaam"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Naam" class="form-label">
+                            Naam
+                        </label>
+
+                        <input asp-for="Naam"
+                               class="form-control" />
+
+                        <span asp-validation-for="Naam"
+                              class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Geboortedatum" class="form-label">
+                            Geboortedatum
+                        </label>
+
+                        <input asp-for="Geboortedatum"
+                               type="date"
+                               class="form-control" />
+
+                        <span asp-validation-for="Geboortedatum"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="GeslachtId" class="form-label">
+                            Geslacht
+                        </label>
+
+                        <select asp-for="GeslachtId"
+                                asp-items="Model.Geslachten"
+                                class="form-select">
+                            <option value="">Selecteer een geslacht</option>
+                        </select>
+
+                        <span asp-validation-for="GeslachtId"
+                              class="text-danger"></span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Clubgegevens -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Clubgegevens</h5>
+            </div>
+
+            <div class="card-body">
+
+                <div class="mb-3">
+                    <label asp-for="UniekNummer" class="form-label">
+                        Uniek clubnummer
+                    </label>
+
+                    <input asp-for="UniekNummer"
+                           class="form-control"
+                           readonly />
+
+                    <div class="form-text">
+                        Het unieke clubnummer kan niet gewijzigd worden.
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="FederatieNummer" class="form-label">
+                        Federatienummer
+                    </label>
+
+                    <input asp-for="FederatieNummer"
+                           class="form-control" />
+
+                    <span asp-validation-for="FederatieNummer"
+                          class="text-danger"></span>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Accountgegevens -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Accountgegevens</h5>
+            </div>
+
+            <div class="card-body">
+
+                <div class="mb-3">
+                    <label asp-for="Telefoonnummer" class="form-label">
+                        Telefoonnummer
+                    </label>
+
+                    <input asp-for="Telefoonnummer"
+                           class="form-control" />
+
+                    <span asp-validation-for="Telefoonnummer"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Rol" class="form-label">
+                        Gebruikersrol
+                    </label>
+
+                    <select asp-for="Rol" class="form-select">
+                        <option value="Zwemmer">Zwemmer</option>
+                        <option value="Ouder">Ouder</option>
+                        <option value="Trainer">Trainer</option>
+                        <option value="Voorzitter">Voorzitter</option>
+                    </select>
+
+                    <span asp-validation-for="Rol"
+                          class="text-danger"></span>
+
+                    <div class="form-text">
+                        Een gewijzigde rol verandert de rechten van de gebruiker.
+                        De rolwijziging wordt afzonderlijk bevestigd.
+                    </div>
+                </div>
+
+                <div class="form-check form-switch mt-4">
+                    <input asp-for="IsActief"
+                           class="form-check-input" />
+
+                    <label asp-for="IsActief" class="form-check-label">
+                        Account actief
+                    </label>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Acties -->
+        <div class="d-flex justify-content-between">
+            <a asp-controller="Beheer"
+               asp-action="GebruikersBeheer"
+               class="btn btn-outline-secondary">
+                Annuleren
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+                Wijzigingen opslaan
+            </button>
+        </div>
+
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

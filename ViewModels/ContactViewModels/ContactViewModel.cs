@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Zwemclub.ViewModels
+namespace Zwemclub.ViewModels.ContactViewModels
 {
     public class ContactViewModel
     {

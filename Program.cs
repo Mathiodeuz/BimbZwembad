@@ -1,4 +1,5 @@
 using Zwemclub.Services.EmailService;
+using Zwemclub.Services.GebruikerVerwijderService;
 using Zwemclub.Services.RegistratieService;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -24,6 +25,7 @@ builder.Services.AddIdentity<CustomUser, IdentityRole>(options =>
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IRegistratieService, RegistratieService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
+builder.Services.AddScoped<IGebruikerVerwijderService,GebruikerVerwijderService>();
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
@@ -40,12 +42,33 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
 });
 
+builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+{
+    options.ValidationInterval = TimeSpan.Zero;
+});
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
+}
+
+if (app.Environment.IsDevelopment())
+{
+    using var scope = app.Services.CreateScope();
+
+    var userManager = scope.ServiceProvider
+        .GetRequiredService<UserManager<CustomUser>>();
+
+    var user = await userManager.FindByEmailAsync(
+        "voorzitter@zwemclub.example");
+
+    if (user != null && !await userManager.HasPasswordAsync(user))
+    {
+        await userManager.AddPasswordAsync(user, "Voorzitter123!");
+    }
 }
 
 app.UseStatusCodePagesWithReExecute("/Home/StatusCode", "?code={0}");

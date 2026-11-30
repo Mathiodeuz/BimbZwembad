@@ -1,0 +1,127 @@
+﻿@{
+    ViewData["Title"] = "Beheer";
+}
+
+<div class="container mt-4 mb-5">
+
+    <div class="mb-4">
+        <h1>Beheer</h1>
+        <p class="text-muted">
+            Beheer de verschillende onderdelen van de zwemclub via onderstaand overzicht.
+        </p>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Gebruikersbeheer -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <i class="bi bi-people fs-2 text-primary"></i>
+                    </div>
+
+                    <h5 class="card-title">Gebruikersbeheer</h5>
+                    <p class="card-text text-muted">
+                        Beheer gebruikers, bekijk hun gegevens en pas rollen of accounts aan.
+                    </p>
+
+                    <a asp-controller="Beheer"
+                       asp-action="GebruikersBeheer"
+                       class="btn btn-primary">
+                        Gebruikers beheren
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mailbeheer -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <i class="bi bi-envelope fs-2 text-primary"></i>
+                    </div>
+
+                    <h5 class="card-title">Mailbeheer</h5>
+                    <p class="card-text text-muted">
+                        Beheer e-mails, mailinstellingen en communicatie binnen de zwemclub.
+                    </p>
+
+                    <a asp-controller="Beheer"
+                       asp-action="MailsBeheer"
+                       class="btn btn-primary">
+                        Mails beheren
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Parameterbeheer -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <i class="bi bi-sliders fs-2 text-primary"></i>
+                    </div>
+
+                    <h5 class="card-title">Parameterbeheer</h5>
+                    <p class="card-text text-muted">
+                        Beheer algemene instellingen en parameters van de applicatie.
+                    </p>
+
+                    <a asp-controller="Beheer"
+                       asp-action="ParameterBeheer"
+                       class="btn btn-primary">
+                        Parameters beheren
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Wedstrijdenbeheer -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <i class="bi bi-trophy fs-2 text-primary"></i>
+                    </div>
+
+                    <h5 class="card-title">Wedstrijdenbeheer</h5>
+                    <p class="card-text text-muted">
+                        Beheer wedstrijden, wedstrijdinformatie en de bijhorende gegevens.
+                    </p>
+
+                    <a asp-controller="Beheer"
+                       asp-action="WedstrijdenBeheer"
+                       class="btn btn-primary">
+                        Wedstrijden beheren
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Wedstrijdreeksenbeheer -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <i class="bi bi-list-ol fs-2 text-primary"></i>
+                    </div>
+
+                    <h5 class="card-title">Wedstrijdreeksenbeheer</h5>
+                    <p class="card-text text-muted">
+                        Beheer wedstrijdreeksen en de indeling van wedstrijden.
+                    </p>
+
+                    <a asp-controller="Beheer"
+                       asp-action="WedstrijdReeksenBeheer"
+                       class="btn btn-primary">
+                        Reeksen beheren
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

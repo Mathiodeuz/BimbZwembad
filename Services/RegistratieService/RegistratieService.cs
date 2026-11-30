@@ -1,4 +1,4 @@
-﻿using Zwemclub.ViewModels;
+﻿using Zwemclub.ViewModels.AccountViewModels;
 
 namespace Zwemclub.Services.RegistratieService
 {

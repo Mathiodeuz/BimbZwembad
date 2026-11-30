@@ -1,11 +1,14 @@
+using AspNetCoreGeneratedDocument;
 using Microsoft.AspNetCore.WebUtilities;
 using System.Text;
 using System.Text.Encodings.Web;
 using Zwemclub.DTO.EmailDTOs;
 using Zwemclub.Services.EmailService;
+using Zwemclub.Services.GebruikerVerwijderService;
 using Zwemclub.Services.RegistratieService;
 using Zwemclub.Utils;
-using Zwemclub.ViewModels;
+using Zwemclub.ViewModels.AccountViewModels;
+using Zwemclub.ViewModels.BeheerViewModels;
 
 namespace Zwemclub.Controllers
 {
@@ -14,7 +17,8 @@ namespace Zwemclub.Controllers
         SignInManager<CustomUser> signInManager,
         IRegistratieService registratieService,
         IWebHostEnvironment environment,
-        IEmailService emailService) : Controller
+        IEmailService emailService,
+        IGebruikerVerwijderService gebruikerVerwijderService) : Controller
     {
         private const string SessieSleutel = "Registratie";
         [HttpGet]
@@ -363,34 +367,7 @@ namespace Zwemclub.Controllers
             if (user is null)
                 return Challenge();
 
-
-            user.Voornaam = "<<Verwijderd>>";
-            user.Naam = "<<Verwijderd>>";
-            user.Email = $"deleted_{user.Id}@deleted.local";
-            user.UserName = $"deleted_{user.Id}";
-            user.UniekNummer = $"<<Verwijderd>>_{user.Id}";
-
-            
-            user.PhoneNumber = null;
-            user.Geboortedatum = null;
-            user.GeslachtId = null;
-            user.FederatieNummer = null;
-            if (!string.IsNullOrEmpty(user.ProfielFoto))
-            {
-                var fotoPad = Path.Combine(
-                    environment.WebRootPath,
-                    user.ProfielFoto.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
-
-                if (System.IO.File.Exists(fotoPad))
-                    System.IO.File.Delete(fotoPad);
-            }
-            user.ProfielFoto = null;
-
-
-            user.IsActief = false;
-            user.IsVerwijderd = true;
-
-            var result = await userManager.UpdateAsync(user);
+            var result = await gebruikerVerwijderService.VerwijderGebruikerAsync(user);
 
             if (!result.Succeeded)
             {
@@ -605,6 +582,73 @@ namespace Zwemclub.Controllers
             TempData["Success"] = "Je wachtwoord werd succesvol gewijzigd.";
 
             return RedirectToAction(nameof(Login));
+        }
+        
+        [HttpGet]
+        public async Task<IActionResult> BevestigVerwijdering(string id)
+        {
+            var huidigeGebruikerId = userManager.GetUserId(User);
+
+            if (id == huidigeGebruikerId)
+            {
+                TempData["Error"] =
+                    "Je kunt je eigen account niet verwijderen.";
+
+                return RedirectToAction(nameof(Views_Beheer_GebruikersBeheer));
+            }
+
+            var gebruiker = await userManager.FindByIdAsync(id);
+
+            if (gebruiker == null)
+                return NotFound();
+
+            var model = new BevestigVerwijderingViewModel
+            {
+                GebruikerId = gebruiker.Id,
+                Voornaam = gebruiker.Voornaam,
+                Naam = gebruiker.Naam,
+                Email = gebruiker.Email
+            };
+
+            return View(model);
+        }
+
+        
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> VerwijderGebruiker(
+        BevestigVerwijderingViewModel model)
+        {
+            var huidigeGebruikerId = userManager.GetUserId(User);
+
+            if (model.GebruikerId == huidigeGebruikerId)
+            {
+                TempData["Error"] =
+                    "Je kunt je eigen account niet verwijderen.";
+
+                return RedirectToAction(nameof(Views_Beheer_GebruikersBeheer));
+            }
+
+            var gebruiker = await userManager.FindByIdAsync(model.GebruikerId);
+
+            if (gebruiker == null)
+                return NotFound();
+
+            var resultaat = await gebruikerVerwijderService
+                .VerwijderGebruikerAsync(gebruiker);
+
+            if (!resultaat.Succeeded)
+            {
+                TempData["Error"] =
+                    "Er ging iets mis bij het verwijderen van de gebruiker.";
+
+                return RedirectToAction(nameof(Views_Beheer_GebruikersBeheer));
+            }
+
+            TempData["Success"] =
+                "De gebruiker werd succesvol verwijderd.";
+
+            return RedirectToAction(nameof(Views_Beheer_GebruikersBeheer));
         }
     }
 }

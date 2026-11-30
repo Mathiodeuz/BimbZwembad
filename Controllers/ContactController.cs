@@ -1,6 +1,6 @@
 using Zwemclub.Models;
-using Zwemclub.ViewModels;
 using Microsoft.AspNetCore.Mvc;
+using Zwemclub.ViewModels.ContactViewModels;
 
 namespace Zwemclub.Controllers
 {

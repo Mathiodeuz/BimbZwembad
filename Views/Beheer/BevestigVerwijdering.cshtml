@@ -1,0 +1,73 @@
+﻿@model Zwemclub.ViewModels.BeheerViewModels.BevestigVerwijderingViewModel
+
+@{
+    ViewData["Title"] = "Gebruiker verwijderen";
+}
+
+<div class="container mt-5 mb-5" style="max-width: 650px;">
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-light">
+            <h4 class="mb-0">Gebruiker verwijderen</h4>
+        </div>
+
+        <div class="card-body">
+
+            <p class="mb-4">
+                Ben je zeker dat je deze gebruiker wilt verwijderen?
+                Deze actie zal het account anonimiseren en de toegang tot
+                de zwemclub beëindigen.
+            </p>
+
+            <div class="border rounded p-3 mb-4">
+
+                <h5 class="mb-3">Gebruikersgegevens</h5>
+
+                <div class="mb-2">
+                    <span class="text-muted">Naam:</span>
+                    <strong>@Model.Voornaam @Model.Naam</strong>
+                </div>
+
+                <div>
+                    <span class="text-muted">E-mailadres:</span>
+                    <strong>@Model.Email</strong>
+                </div>
+
+            </div>
+
+            <div class="alert alert-warning" role="alert">
+                <strong>Let op!</strong>
+                De persoonlijke gegevens van deze gebruiker worden
+                geanonimiseerd. Historische gegevens en inschrijvingen
+                blijven behouden.
+            </div>
+
+            <form asp-controller="Beheer"
+                  asp-action="VerwijderGebruiker"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" name="id" value="@Model.GebruikerId" />
+
+                <div class="d-flex justify-content-between mt-4">
+
+                    <a asp-controller="Beheer"
+                       asp-action="GebruikersBeheer"
+                       class="btn btn-outline-secondary">
+                        Annuleren
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-danger">
+                        Gebruiker verwijderen
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>

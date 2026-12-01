@@ -1,0 +1,155 @@
+﻿@model Zwemclub.ViewModels.MijnWedstrijdenViewModel
+@using Zwemclub.ViewModels
+@{
+    ViewData["Title"] = "Mijn wedstrijden";
+}
+
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
+        <div>
+            <h1 class="mb-1">Mijn wedstrijden</h1>
+            <p class="text-muted mb-0">
+                Ingelogd als <strong>@Model.ZwemmerNaam</strong> (@Model.ZwemmerEmail)
+            </p>
+        </div>
+        @if (Model.IsHardcodedVoorAccount)
+        {
+            <span class="badge bg-secondary">Testdata gekoppeld aan account</span>
+        }
+    </div>
+
+    @if (TempData["Success"] is string successMsg)
+    {
+        <div class="alert alert-success">@successMsg</div>
+    }
+    @if (TempData["Error"] is string errorMsg)
+    {
+        <div class="alert alert-warning">@errorMsg</div>
+    }
+
+    <h2 class="h4 mt-4 mb-3">Aankomende wedstrijden</h2>
+
+    @if (Model.AankomendeWedstrijden.Count == 0)
+    {
+        <div class="alert alert-info">
+            Er zijn momenteel geen aankomende inschrijvingen.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive mb-5">
+            <table class="table table-striped table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Datum</th>
+                        <th>Startuur</th>
+                        <th>Wedstrijd</th>
+                        <th>Reeks</th>
+                        <th>Locatie</th>
+                        <th>Status</th>
+                        <th class="text-end">Acties</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.AankomendeWedstrijden)
+                    {
+                        <tr>
+                            <td>@item.Datum.ToString("dd-MM-yyyy")</td>
+                            <td>@(item.Startuur ?? "-")</td>
+                            <td class="fw-semibold">@item.WedstrijdNaam</td>
+                            <td>@item.Reeks</td>
+                            <td>@item.Locatie</td>
+                            <td>
+                                @if (item.Status == InschrijvingStatusType.Geannuleerd)
+                                {
+                                    <span class="badge bg-danger">Geannuleerd</span>
+                                    @if (item.DatumAnnulatie.HasValue)
+                                    {
+                                        <div class="small text-muted">@item.DatumAnnulatie.Value.ToString("dd-MM-yyyy")</div>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(item.AnnulatieReden))
+                                    {
+                                        <div class="small text-muted">Reden: @item.AnnulatieReden</div>
+                                    }
+                                }
+                                else if (item.Status == InschrijvingStatusType.Bevestigd)
+                                {
+                                    <span class="badge bg-success">Bevestigd</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-primary">Ingeschreven</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <a asp-action="Details"
+                                   asp-route-id="@item.WedstrijdId"
+                                   class="btn btn-sm btn-outline-secondary">
+                                    Details
+                                </a>
+
+                                @if (item.KanZelfstandigAnnuleren)
+                                {
+                                    <a asp-action="Annuleren"
+                                       asp-route-inschrijvingId="@item.InschrijvingId"
+                                       class="btn btn-sm btn-outline-danger ms-1">
+                                        Annuleren
+                                    </a>
+                                }
+                                else if (item.IsDefinitiefBevestigd)
+                                {
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-secondary ms-1"
+                                            disabled
+                                            title="Een definitieve inschrijving kan niet meer zelfstandig geannuleerd worden.">
+                                        Definitief bevestigd
+                                    </button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    @if (Model.EerdereWedstrijden.Count > 0)
+    {
+        <h2 class="h4 mb-3">Eerdere wedstrijden</h2>
+        <div class="table-responsive">
+            <table class="table table-sm table-bordered align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Datum</th>
+                        <th>Startuur</th>
+                        <th>Wedstrijd</th>
+                        <th>Reeks</th>
+                        <th>Locatie</th>
+                        <th>Status</th>
+                        <th class="text-end">Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.EerdereWedstrijden)
+                    {
+                        <tr>
+                            <td>@item.Datum.ToString("dd-MM-yyyy")</td>
+                            <td>@(item.Startuur ?? "-")</td>
+                            <td>@item.WedstrijdNaam</td>
+                            <td>@item.Reeks</td>
+                            <td>@item.Locatie</td>
+                            <td>@item.Status</td>
+                            <td class="text-end">
+                                <a asp-action="Details"
+                                   asp-route-id="@item.WedstrijdId"
+                                   class="btn btn-sm btn-outline-secondary">
+                                    Details
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

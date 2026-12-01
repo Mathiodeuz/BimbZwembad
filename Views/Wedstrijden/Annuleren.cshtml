@@ -1,0 +1,40 @@
+﻿@model Zwemclub.ViewModels.AnnuleerInschrijvingViewModel
+@{
+    ViewData["Title"] = "Inschrijving annuleren";
+}
+
+<div class="container py-4" style="max-width: 640px;">
+    <h1 class="mb-3">Inschrijving annuleren</h1>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h2 class="h6 card-title">Gegevens inschrijving</h2>
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Wedstrijd</dt>
+                <dd class="col-sm-8">@Model.WedstrijdNaam</dd>
+                <dt class="col-sm-4">Datum</dt>
+                <dd class="col-sm-8">@Model.Datum.ToString("dd-MM-yyyy")</dd>
+                <dt class="col-sm-4">Reeks</dt>
+                <dd class="col-sm-8">@Model.Reeks</dd>
+                <dt class="col-sm-4">Locatie</dt>
+                <dd class="col-sm-8">@Model.Locatie</dd>
+            </dl>
+        </div>
+    </div>
+
+    <form asp-action="Annuleren" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="InschrijvingId" />
+
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="AnnulatieReden" class="form-label"></label>
+            <textarea asp-for="AnnulatieReden" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="AnnulatieReden" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-danger">Annulering bevestigen</button>
+        <a asp-action="MijnWedstrijden" class="btn btn-secondary ms-2">Terug</a>
+    </form>
+</div>

@@ -1,0 +1,43 @@
+﻿@model Zwemclub.ViewModels.WedstrijdDetailViewModel
+@{
+    ViewData["Title"] = Model.WedstrijdNaam;
+}
+
+<div class="container py-4">
+    <a asp-action="MijnWedstrijden" class="btn btn-link px-0 mb-3">&larr; Terug naar mijn wedstrijden</a>
+
+    <h1 class="mb-2">@Model.WedstrijdNaam</h1>
+    <p class="text-muted mb-4">
+        <strong>Datum:</strong> @Model.Datum.ToString("dd-MM-yyyy") ·
+        <strong>Locatie:</strong> @Model.PlaatsNaam ·
+        <strong>Inschrijven tot:</strong> @Model.DeadlineInschrijven.ToString("dd-MM-yyyy HH:mm")
+    </p>
+
+    @if (!string.IsNullOrWhiteSpace(Model.UrlWedstrijd))
+    {
+        <p>
+            <a href="@Model.UrlWedstrijd" target="_blank" rel="noopener noreferrer">Externe wedstrijdpagina openen</a>
+        </p>
+    }
+
+    <h2 class="h5 mt-4 mb-3">Jouw ingeschreven reeksen</h2>
+    <table class="table table-bordered align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Reeks</th>
+                <th>Startuur</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model.Reeksen)
+            {
+                <tr>
+                    <td>@r.Reeks</td>
+                    <td>@(r.Startuur ?? "-")</td>
+                    <td>@r.Status</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

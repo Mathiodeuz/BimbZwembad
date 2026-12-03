@@ -928,6 +928,9 @@ namespace Zwemclub.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
 
+                    b.Property<bool>("IsSjabloon")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsVerwijderd")
                         .HasColumnType("bit");
 
@@ -943,6 +946,10 @@ namespace Zwemclub.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Naam")
+                        .IsUnique()
+                        .HasFilter("[IsVerwijderd] = 0");
+
                     b.ToTable("Mail", (string)null);
 
                     b.HasData(
@@ -950,6 +957,7 @@ namespace Zwemclub.Migrations
                         {
                             Id = 1,
                             Body = "Je inschrijving voor de wedstrijd is bevestigd.",
+                            IsSjabloon = false,
                             IsVerwijderd = false,
                             Naam = "Inschrijving bevestigd",
                             Onderwerp = "Je inschrijving bij Zwemclub"
@@ -1161,6 +1169,42 @@ namespace Zwemclub.Migrations
                             TrainerId = "zwemclub-trainer-2",
                             ZwemmerId = "zwemclub-zwemmer-6"
                         });
+                });
+
+            modelBuilder.Entity("Zwemclub.Models.VerzondenMail", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("Onderwerp")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("Ontvanger")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("SjabloonNaam")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateTime>("VerzendDatum")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("VerzondenMail", (string)null);
                 });
 
             modelBuilder.Entity("Zwemclub.Models.VoogdZwemmer", b =>

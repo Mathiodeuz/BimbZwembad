@@ -1,0 +1,105 @@
+﻿@model Zwemclub.ViewModels.Mail.MailSjabloonViewModel
+
+@{
+    ViewData["Title"] = "E-mailsjabloon bewerken";
+}
+
+<div class="container mt-4 mb-5" style="max-width: 900px;">
+
+    <div class="mb-4">
+        <h1>E-mailsjabloon bewerken</h1>
+        <p class="text-muted">
+            Pas de naam, het onderwerp of de inhoud van dit e-mailsjabloon aan.
+        </p>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+
+            <form asp-controller="Mail"
+                  asp-action="Bewerken"
+                  asp-route-id="@Model.Id"
+                  method="post">
+
+                <input type="hidden" asp-for="Id" />
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3">
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Naam" class="form-label">
+                        Naam
+                    </label>
+
+                    <input asp-for="Naam"
+                           class="form-control"
+                           placeholder="Bijvoorbeeld: WachtwoordOpnieuwInstellen" />
+
+                    <span asp-validation-for="Naam"
+                          class="text-danger">
+                    </span>
+
+                    <div class="form-text">
+                        Interne naam waarmee de applicatie dit sjabloon terugvindt.
+                        Deze naam moet uniek zijn.
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Onderwerp" class="form-label">
+                        Onderwerp
+                    </label>
+
+                    <input asp-for="Onderwerp"
+                           class="form-control"
+                           placeholder="E-mailonderwerp" />
+
+                    <span asp-validation-for="Onderwerp"
+                          class="text-danger">
+                    </span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Body" class="form-label">
+                        Inhoud
+                    </label>
+
+                    <textarea asp-for="Body"
+                              class="form-control font-monospace"
+                              rows="16"></textarea>
+
+                    <span asp-validation-for="Body"
+                          class="text-danger">
+                    </span>
+
+                    <div class="form-text">
+                        Je kunt HTML gebruiken om de e-mail op te maken.
+                        Dynamische waarden kunnen worden toegevoegd met placeholders,
+                        bijvoorbeeld {{Voornaam}}.
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between mt-4">
+                    <a asp-controller="Mail"
+                       asp-action="Sjablonen"
+                       class="btn btn-outline-secondary">
+                        Annuleren
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        Wijzigingen opslaan
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

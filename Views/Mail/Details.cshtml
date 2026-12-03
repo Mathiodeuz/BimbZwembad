@@ -1,0 +1,80 @@
+﻿@model Zwemclub.ViewModels.Mail.MailSjabloonDetailsViewModel
+
+@{
+    ViewData["Title"] = "Sjabloondetails";
+}
+
+<div class="container mt-4 mb-5" style="max-width: 1000px;">
+
+    <div class="mb-4">
+        <h1>Sjabloondetails</h1>
+        <p class="text-muted">
+            Bekijk de volledige inhoud en instellingen van dit e-mailsjabloon.
+        </p>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+
+            <div class="mb-4">
+                <label class="form-label fw-bold">
+                    Naam
+                </label>
+
+                <div class="form-control bg-light">
+                    @Model.Naam
+                </div>
+
+                <div class="form-text">
+                    Interne naam waarmee de applicatie dit sjabloon terugvindt.
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label fw-bold">
+                    Onderwerp
+                </label>
+
+                <div class="form-control bg-light">
+                    @Model.Onderwerp
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label fw-bold">
+                    Inhoud
+                </label>
+
+                <div class="border rounded p-3 bg-light">
+                    <pre class="mb-0"
+                         style="white-space: pre-wrap; overflow-wrap: anywhere;">@Model.Body</pre>
+                </div>
+
+                <div class="form-text">
+                    De HTML-code wordt hier als tekst weergegeven.
+                    Zo kun je de broncode van het sjabloon bekijken.
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between flex-wrap gap-2 mt-4">
+
+                <a asp-controller="Mail"
+                   asp-action="Sjablonen"
+                   class="btn btn-outline-secondary">
+                    Terug naar overzicht
+                </a>
+
+                <a asp-controller="Mail"
+                   asp-action="Bewerken"
+                   asp-route-id="@Model.Id"
+                   class="btn btn-primary">
+                    Sjabloon bewerken
+                </a>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+

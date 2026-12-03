@@ -2,13 +2,12 @@ using AspNetCoreGeneratedDocument;
 using Microsoft.AspNetCore.WebUtilities;
 using System.Text;
 using System.Text.Encodings.Web;
-using Zwemclub.DTO.EmailDTOs;
 using Zwemclub.Services.EmailService;
 using Zwemclub.Services.GebruikerVerwijderService;
 using Zwemclub.Services.RegistratieService;
 using Zwemclub.Utils;
 using Zwemclub.ViewModels.AccountViewModels;
-using Zwemclub.ViewModels.BeheerViewModels;
+using Zwemclub.ViewModels.Gebruiker;
 
 namespace Zwemclub.Controllers
 {
@@ -460,38 +459,23 @@ namespace Zwemclub.Controllers
                     protocol: Request.Scheme
                 );
 
+
                 
-                var email = new EmailDTO
+                var vervangingen = new Dictionary<string, string>
                 {
-                    To = user.Email!,
-                    Subject = "Wachtwoord opnieuw instellen",
-                    Body = $"""
-                <h2>Wachtwoord opnieuw instellen</h2>
-
-                <p>Beste {HtmlEncoder.Default.Encode(user.Voornaam ?? "gebruiker")},</p>
-
-                <p>
-                    Je hebt aangevraagd om je wachtwoord opnieuw in te stellen.
-                    Klik op de onderstaande link om een nieuw wachtwoord te kiezen.
-                </p>
-
-                <p>
-                    <a href="{resetLink}">
-                        Nieuw wachtwoord instellen
-                    </a>
-                </p>
-
-                <p>
-                    Heb je deze aanvraag niet gedaan?
-                    Dan mag je deze e-mail gewoon negeren.
-                </p>
-
-                <p>Met vriendelijke groeten,<br/>Zwemclub</p>
-                """
+                    { "Voornaam", user.Voornaam ?? "gebruiker" },
+                    { "ResetLink", resetLink }
                 };
 
+                await emailService.SendTemplateEmailAsync(
+                    "Wachtwoord Opnieuw Instellen",
+                    user.Email!,
+                    vervangingen
+                );
+
+
+
                 
-                await emailService.SendEmailAsync(email);
             }
 
 
@@ -594,7 +578,7 @@ namespace Zwemclub.Controllers
                 TempData["Error"] =
                     "Je kunt je eigen account niet verwijderen.";
 
-                return RedirectToAction(nameof(Views_Beheer_GebruikersBeheer));
+                return RedirectToAction(nameof(Views_Gebruiker_GebruikersBeheer));
             }
 
             var gebruiker = await userManager.FindByIdAsync(id);
@@ -626,7 +610,7 @@ namespace Zwemclub.Controllers
                 TempData["Error"] =
                     "Je kunt je eigen account niet verwijderen.";
 
-                return RedirectToAction(nameof(Views_Beheer_GebruikersBeheer));
+                return RedirectToAction(nameof(Views_Gebruiker_GebruikersBeheer));
             }
 
             var gebruiker = await userManager.FindByIdAsync(model.GebruikerId);
@@ -642,13 +626,13 @@ namespace Zwemclub.Controllers
                 TempData["Error"] =
                     "Er ging iets mis bij het verwijderen van de gebruiker.";
 
-                return RedirectToAction(nameof(Views_Beheer_GebruikersBeheer));
+                return RedirectToAction(nameof(Views_Gebruiker_GebruikersBeheer));
             }
 
             TempData["Success"] =
                 "De gebruiker werd succesvol verwijderd.";
 
-            return RedirectToAction(nameof(Views_Beheer_GebruikersBeheer));
+            return RedirectToAction(nameof(Views_Gebruiker_GebruikersBeheer));
         }
     }
 }

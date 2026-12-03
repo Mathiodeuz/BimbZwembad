@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc.Rendering;
 
-namespace Zwemclub.ViewModels.BeheerViewModels
+namespace Zwemclub.ViewModels.Gebruiker
 {
     public class GebruikerBeheerDetailViewModel
     {

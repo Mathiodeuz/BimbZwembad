@@ -1,0 +1,62 @@
+﻿@model Zwemclub.ViewModels.Mail.MailBeheerIndexViewModel
+
+@{
+    ViewData["Title"] = "Mailbeheer";
+}
+
+<div class="container mt-4 mb-5">
+    <div class="mb-4">
+        <h1>Mailbeheer</h1>
+        <p class="text-muted">
+            Beheer e-mailsjablonen en bekijk de verzonden e-mails.
+        </p>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">E-mailsjablonen</h5>
+                    <p class="display-5 fw-bold">
+                        @Model.AantalSjablonen
+                    </p>
+                    <p class="text-muted">
+                        Aantal beschikbare e-mailsjablonen.
+                    </p>
+
+                    <a asp-controller="Mail"
+                       asp-action="Sjablonen"
+                       class="btn btn-primary">
+                        Sjablonen beheren
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Verzonden e-mails</h5>
+                    <p class="display-5 fw-bold">
+                        @Model.AantalVerzondenMails
+                    </p>
+                    <p class="text-muted">
+                        Aantal geregistreerde verzonden e-mails.
+                    </p>
+
+                    <a asp-controller="Mail"
+                       asp-action="Verzonden"
+                       class="btn btn-primary">
+                        Verzonden e-mails bekijken
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <a asp-controller="Beheer"
+       asp-action="Index"
+       class="btn btn-outline-secondary">
+        Terug naar beheer
+    </a>
+</div>

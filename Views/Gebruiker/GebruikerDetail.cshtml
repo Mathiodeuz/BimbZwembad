@@ -1,4 +1,4 @@
-﻿@model Zwemclub.ViewModels.BeheerViewModels.GebruikerBeheerDetailViewModel
+﻿@model Zwemclub.ViewModels.Gebruiker.GebruikerBeheerDetailViewModel
 
 @{
     ViewData["Title"] = "Gebruiker bewerken";
@@ -14,7 +14,7 @@
             </p>
         </div>
 
-        <a asp-controller="Beheer"
+        <a asp-controller="Gebruiker"
            asp-action="GebruikersBeheer"
            class="btn btn-outline-secondary">
             Terug
@@ -28,7 +28,7 @@
         </div>
     }
 
-    <form asp-controller="Beheer"
+    <form asp-controller="Gebruiker"
           asp-action="GebruikerDetail"
           method="post">
 
@@ -200,7 +200,7 @@
 
         <!-- Acties -->
         <div class="d-flex justify-content-between">
-            <a asp-controller="Beheer"
+            <a asp-controller="Gebruiker"
                asp-action="GebruikersBeheer"
                class="btn btn-outline-secondary">
                 Annuleren

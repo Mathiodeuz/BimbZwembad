@@ -1,4 +1,4 @@
-﻿@using Zwemclub.ViewModels.BeheerViewModels
+﻿@using Zwemclub.ViewModels.Gebruiker
 @model IEnumerable<GebruikerBeheerOverzichtViewModel>
 
 @{
@@ -112,14 +112,14 @@
                                 <td class="text-end">
                                     <div class="d-flex justify-content-end gap-2">
 
-                                        <a asp-controller="Beheer"
+                                        <a asp-controller="Gebruiker"
                                            asp-action="GebruikerDetail"
                                            asp-route-id="@gebruiker.Id"
                                            class="btn btn-primary btn-sm">
                                             Bekijken
                                         </a>
 
-                                        <a asp-controller="Beheer"
+                                        <a asp-controller="Gebruiker"
                                            asp-action="BevestigVerwijdering"
                                            asp-route-id="@gebruiker.Id"
                                            class="btn btn-danger btn-sm">

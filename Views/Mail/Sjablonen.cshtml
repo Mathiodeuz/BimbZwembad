@@ -1,0 +1,104 @@
+﻿@model IEnumerable<Zwemclub.ViewModels.Mail.MailSjabloonDetailsViewModel>
+
+@{
+    ViewData["Title"] = "E-mailsjablonen";
+}
+
+<div class="container mt-4 mb-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <h1>E-mailsjablonen</h1>
+            <p class="text-muted mb-0">
+                Beheer de e-mailsjablonen die door de applicatie gebruikt worden.
+            </p>
+        </div>
+    </div>
+
+    @if (TempData["Succes"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Succes"]
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Sluiten">
+            </button>
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+
+            @if (!Model.Any())
+            {
+                <div class="text-center p-5">
+                    <h5>Geen e-mailsjablonen gevonden</h5>
+                    <p class="text-muted">
+                        Er zijn momenteel nog geen e-mailsjablonen aangemaakt.
+                    </p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Naam</th>
+                                <th>Onderwerp</th>
+                                <th class="text-end">Acties</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var mail in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>@mail.Naam</strong>
+                                    </td>
+
+                                    <td>
+                                        @mail.Onderwerp
+                                    </td>
+
+                                    <td>
+                                        <div class="d-flex justify-content-end gap-2">
+
+                                            <a asp-controller="Mail"
+                                               asp-action="Details"
+                                               asp-route-id="@mail.Id"
+                                               class="btn btn-sm btn-outline-info">
+                                                Bekijken
+                                            </a>
+
+                                            <a asp-controller="Mail"
+                                               asp-action="Bewerken"
+                                               asp-route-id="@mail.Id"
+                                               class="btn btn-sm btn-outline-primary">
+                                                Bewerken
+                                            </a>
+
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a asp-controller="Mail"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+            Terug naar mailbeheer
+        </a>
+    </div>
+
+</div>

@@ -199,26 +199,22 @@ namespace Zwemclub.Controllers
                 if (string.IsNullOrWhiteSpace(zwemmerNaam))
                     zwemmerNaam = user.Email;
 
-                var mailDto = new EmailDTO
+                var vervangingen = new Dictionary<string, string>
                 {
-                    To = user.Email,
-                    Subject = $"Annulering wedstrijdinschrijving - {deelname.WedstrijdNaam}",
-                    Body = $"""
-                        <h3>Wedstrijdinschrijving geannuleerd</h3>
-                        <p>Beste {zwemmerNaam},</p>
-                        <p>Je inschrijving voor de volgende wedstrijd en reeks is geannuleerd:</p>
-                        <ul>
-                            <li><strong>Wedstrijd:</strong> {deelname.WedstrijdNaam}</li>
-                            <li><strong>Datum:</strong> {deelname.Datum:dd-MM-yyyy}</li>
-                            <li><strong>Reeks:</strong> {deelname.Reeks}</li>
-                            <li><strong>Locatie:</strong> {deelname.Locatie}</li>
-                            <li><strong>Datum annulering:</strong> {annulatiedatum:dd-MM-yyyy HH:mm}</li>
-                            <li><strong>Reden:</strong> {reden}</li>
-                        </ul>
-                        """
+                    { "ZwemmerNaam", zwemmerNaam },
+                    { "WedstrijdNaam", deelname.WedstrijdNaam },
+                    { "WedstrijdDatum", deelname.Datum.ToString("dd-MM-yyyy") },
+                    { "Reeks", deelname.Reeks },
+                    { "Locatie", deelname.Locatie },
+                    { "AnnuleringDatum", annulatiedatum.ToString("dd-MM-yyyy HH:mm") },
+                    { "Reden", reden }
                 };
 
-                await emailService.SendEmailAsync(mailDto);
+                await emailService.SendTemplateEmailAsync(
+                    "Annulering WedstrijdInschrijving",
+                    zwemmerNaam,
+                    vervangingen
+                );
             }
 
             TempData["Success"] = isHardcoded

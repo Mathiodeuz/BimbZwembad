@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Zwemclub.Services.EmailService;
 using Zwemclub.ViewModels.VoorzitterWedstrijdViewModels;
 
@@ -153,7 +154,7 @@ namespace Zwemclub.Controllers
                 }
             }
 
-            
+
 
             if (aantalMislukt > 0)
             {
@@ -170,6 +171,248 @@ namespace Zwemclub.Controllers
             TempData["Succes"] = "De wedstrijd werd succesvol toegevoegd.";
 
             return RedirectToAction(nameof(Index));
+        }
+
+        private async Task VulDropdownsAsync(WedstrijdReeksAanmakenViewModel model)
+        {
+            var reeksTypes = await unitOfWork.ReeksTypes.GetAllAsync();
+            var geslachten = await unitOfWork.Geslachten.GetAllAsync();
+
+            model.ReeksTypes = reeksTypes
+                .Where(r => !r.IsVerwijderd)
+                .Select(r => new SelectListItem
+                {
+                    Value = r.Id.ToString(),
+                    Text = r.Naam
+                });
+
+            model.Geslachten = geslachten
+                .Where(g => !g.IsVerwijderd)
+                .Select(g => new SelectListItem
+                {
+                    Value = g.Id.ToString(),
+                    Text = g.Naam
+                });
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Reeksen(int id)
+        {
+            var wedstrijd = await unitOfWork.Wedstrijden.GetByIdAsync(id);
+
+            if (wedstrijd == null)
+            {
+                return NotFound();
+            }
+
+            var reeksen = await unitOfWork.WedstrijdReeksen.GetByWedstrijdAsync(id);
+
+            var model = new WedstrijdReeksenViewModel
+            {
+                WedstrijdId = wedstrijd.Id,
+                WedstrijdNaam = wedstrijd.Naam
+            };
+
+            foreach (var reeks in reeksen)
+            {
+                var aantalInschrijvingen =
+                    await unitOfWork.WedstrijdReeksen.GetAantalInschrijvingenAsync(reeks.Id);
+
+                model.Reeksen.Add(new WedstrijdReeksOverzichtViewModel
+                {
+                    Id = reeks.Id,
+                    ReeksType = reeks.ReeksType.Naam,
+                    Geslacht = reeks.Geslacht.Naam,
+                    Startuur = reeks.Startuur,
+                    MaxAantalInschrijvingen = reeks.MaxAantalInschrijvingen,
+                    AantalInschrijvingen = aantalInschrijvingen
+                });
+            }
+
+            return View(model);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ReeksAanmaken(int wedstrijdId)
+        {
+            var wedstrijd = await unitOfWork.Wedstrijden.GetByIdAsync(wedstrijdId);
+
+            if (wedstrijd == null)
+            {
+                return NotFound();
+            }
+
+            var model = new WedstrijdReeksAanmakenViewModel
+            {
+                WedstrijdId = wedstrijd.Id
+            };
+
+            await VulDropdownsAsync(model);
+
+            return View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ReeksAanmaken(WedstrijdReeksAanmakenViewModel model)
+        {
+            // Controleren of de wedstrijd bestaat.
+            var wedstrijd = await unitOfWork.Wedstrijden.GetByIdAsync(model.WedstrijdId);
+
+            if (wedstrijd == null)
+            {
+                return NotFound();
+            }
+
+            // Controleren of het gekozen reekstype bestaat en actief is.
+            var reeksTypes = await unitOfWork.ReeksTypes.GetAllAsync();
+
+            if (!reeksTypes.Any(r =>
+                r.Id == model.ReeksTypeId && !r.IsVerwijderd))
+            {
+                ModelState.AddModelError(
+                    nameof(model.ReeksTypeId),
+                    "Het geselecteerde reekstype is ongeldig."
+                );
+            }
+
+            // Controleren of het gekozen geslacht bestaat en actief is.
+            var geslachten = await unitOfWork.Geslachten.GetAllAsync();
+
+            if (!geslachten.Any(g =>
+                g.Id == model.GeslachtId && !g.IsVerwijderd))
+            {
+                ModelState.AddModelError(
+                    nameof(model.GeslachtId),
+                    "Het geselecteerde geslacht is ongeldig."
+                );
+            }
+
+            if (!ModelState.IsValid)
+            {
+                await VulDropdownsAsync(model);
+                return View(model);
+            }
+
+            var reeks = new WedstrijdReeks
+            {
+                WedstrijdId = model.WedstrijdId,
+                ReeksTypeId = model.ReeksTypeId!.Value,
+                GeslachtId = model.GeslachtId!.Value,
+                Startuur = model.Startuur,
+                MaxAantalInschrijvingen = model.MaxAantalInschrijvingen!.Value,
+                IsVerwijderd = false
+            };
+
+            await unitOfWork.WedstrijdReeksen.AddAsync(reeks);
+            await unitOfWork.SaveChangesAsync();
+
+            TempData["Succes"] = "De reeks werd succesvol toegevoegd.";
+
+            return RedirectToAction(
+                nameof(Reeksen),
+                new { id = model.WedstrijdId }
+            );
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ReeksBewerken(int id)
+        {
+            var reeks = await unitOfWork.WedstrijdReeksen.GetByIdAsync(id);
+
+            if (reeks == null)
+            {
+                return NotFound();
+            }
+
+            var model = new WedstrijdReeksAanmakenViewModel
+            {
+                Id = reeks.Id,
+                WedstrijdId = reeks.WedstrijdId,
+                ReeksTypeId = reeks.ReeksTypeId,
+                GeslachtId = reeks.GeslachtId,
+                Startuur = reeks.Startuur,
+                MaxAantalInschrijvingen = reeks.MaxAantalInschrijvingen
+            };
+
+            await VulDropdownsAsync(model);
+
+            return View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ReeksBewerken(WedstrijdReeksAanmakenViewModel model)
+        {
+            var reeks = await unitOfWork.WedstrijdReeksen.GetByIdAsync(model.Id);
+
+            if (reeks == null)
+            {
+                return NotFound();
+            }
+
+            // Het wedstrijd-ID halen we uit de bestaande reeks.
+            model.WedstrijdId = reeks.WedstrijdId;
+
+            // Controleren of het reekstype bestaat en actief is.
+            var reeksTypes = await unitOfWork.ReeksTypes.GetAllAsync();
+
+            if (!reeksTypes.Any(r =>
+                r.Id == model.ReeksTypeId && !r.IsVerwijderd))
+            {
+                ModelState.AddModelError(
+                    nameof(model.ReeksTypeId),
+                    "Het geselecteerde reekstype is ongeldig."
+                );
+            }
+
+            // Controleren of het geslacht bestaat en actief is.
+            var geslachten = await unitOfWork.Geslachten.GetAllAsync();
+
+            if (!geslachten.Any(g =>
+                g.Id == model.GeslachtId && !g.IsVerwijderd))
+            {
+                ModelState.AddModelError(
+                    nameof(model.GeslachtId),
+                    "Het geselecteerde geslacht is ongeldig."
+                );
+            }
+
+            // Huidige actieve inschrijvingen ophalen.
+            var aantalInschrijvingen =
+                await unitOfWork.WedstrijdReeksen.GetAantalInschrijvingenAsync(reeks.Id);
+
+            // Capaciteit mag niet lager zijn dan het huidige aantal inschrijvingen.
+            if (model.MaxAantalInschrijvingen.HasValue &&
+                model.MaxAantalInschrijvingen.Value < aantalInschrijvingen)
+            {
+                ModelState.AddModelError(
+                    nameof(model.MaxAantalInschrijvingen),
+                    $"Er zijn momenteel {aantalInschrijvingen} actieve inschrijvingen. " +
+                    "De capaciteit mag niet lager zijn."
+                );
+            }
+
+            if (!ModelState.IsValid)
+            {
+                await VulDropdownsAsync(model);
+                return View(model);
+            }
+
+            // Bestaande reeks aanpassen.
+            reeks.ReeksTypeId = model.ReeksTypeId!.Value;
+            reeks.GeslachtId = model.GeslachtId!.Value;
+            reeks.Startuur = model.Startuur;
+            reeks.MaxAantalInschrijvingen = model.MaxAantalInschrijvingen!.Value;
+
+            unitOfWork.WedstrijdReeksen.Update(reeks);
+
+            await unitOfWork.SaveChangesAsync();
+
+            TempData["Succes"] = "De reeks werd succesvol aangepast.";
+
+            return RedirectToAction(
+                nameof(Reeksen),
+                new { id = reeks.WedstrijdId }
+            );
         }
     }
 }

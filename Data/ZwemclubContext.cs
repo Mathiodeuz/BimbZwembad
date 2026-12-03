@@ -15,11 +15,13 @@ namespace Zwemclub.Data
         public DbSet<Geslacht> Geslachten => Set<Geslacht>();
         public DbSet<Wedstrijd> Wedstrijden => Set<Wedstrijd>();
         public DbSet<ContactBericht> ContactBerichten => Set<ContactBericht>();
+        public DbSet<VerzondenMail> VerzondenMails => Set<VerzondenMail>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
             modelBuilder.Entity<CustomUser>().ToTable("AspNetUsers");
+
             
             modelBuilder.Entity<Parameter>().ToTable("Parameter");
             modelBuilder.Entity<TrainerGroep>().ToTable("TrainerGroep");
@@ -79,6 +81,7 @@ namespace Zwemclub.Data
             modelBuilder.Entity<Plaats>().ToTable("Plaats");
             modelBuilder.Entity<Geslacht>().ToTable("Geslacht");
             modelBuilder.Entity<Wedstrijd>().ToTable("Wedstrijd");
+            modelBuilder.Entity<VerzondenMail>().ToTable("VerzondenMail");
 
             modelBuilder.Entity<CustomUser>()
                 .HasOne(e => e.Geslacht)
@@ -679,6 +682,11 @@ namespace Zwemclub.Data
 
             modelBuilder.Entity<VoogdZwemmer>()
                 .HasQueryFilter(v => v.Voogd.IsVerwijderd != true && v.Zwemmer.IsVerwijderd != true);
+
+            modelBuilder.Entity<Mail>()
+            .HasIndex(m => m.Naam)
+            .IsUnique()
+            .HasFilter("[IsVerwijderd] = 0");
         }
     }
 }

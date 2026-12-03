@@ -1,4 +1,4 @@
-﻿namespace Zwemclub.ViewModels.BeheerViewModels
+﻿namespace Zwemclub.ViewModels.Gebruiker
 {
     public class GebruikerBeheerOverzichtViewModel
     {

@@ -1,4 +1,4 @@
-﻿@model Zwemclub.ViewModels.BeheerViewModels.BevestigVerwijderingViewModel
+﻿@model Zwemclub.ViewModels.Gebruiker.BevestigVerwijderingViewModel
 
 @{
     ViewData["Title"] = "Gebruiker verwijderen";
@@ -43,7 +43,7 @@
                 blijven behouden.
             </div>
 
-            <form asp-controller="Beheer"
+            <form asp-controller="Gebruiker"
                   asp-action="VerwijderGebruiker"
                   method="post">
 
@@ -53,7 +53,7 @@
 
                 <div class="d-flex justify-content-between mt-4">
 
-                    <a asp-controller="Beheer"
+                    <a asp-controller="Gebruiker"
                        asp-action="GebruikersBeheer"
                        class="btn btn-outline-secondary">
                         Annuleren

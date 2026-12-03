@@ -1,4 +1,4 @@
-﻿@model Zwemclub.ViewModels.BeheerViewModels.BevestigRolWijzigingViewModel
+﻿@model Zwemclub.ViewModels.Gebruiker.BevestigRolWijzigingViewModel
 
 @{
     ViewData["Title"] = "Rolwijziging bevestigen";
@@ -67,7 +67,7 @@
             </div>
 
             
-            <form asp-controller="Beheer"
+            <form asp-controller="Gebruiker"
                   asp-action="BevestigRolWijziging"
                   method="post">
 
@@ -87,7 +87,7 @@
                 <div class="d-flex justify-content-between mt-4">
 
                     <button type="submit"
-                            asp-controller="Beheer"
+                            asp-controller="Gebruiker"
                             asp-action="AnnuleerRolWijziging"
                             formnovalidate
                             class="btn btn-outline-secondary">

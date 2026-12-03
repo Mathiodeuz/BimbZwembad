@@ -1,9 +1,13 @@
-﻿using Zwemclub.DTO.EmailDTOs;
+﻿
 
 namespace Zwemclub.Services.EmailService
 {
     public interface IEmailService
     {
-        Task SendEmailAsync(EmailDTO request);
+        Task SendTemplateEmailAsync(
+        string sjabloonNaam,
+        string ontvanger,
+        IReadOnlyDictionary<string, string>? vervangingen = null
+    );
     }
 }

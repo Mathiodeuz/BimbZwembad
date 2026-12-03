@@ -8,6 +8,7 @@ namespace Zwemclub.Data.UnitOfWork
         private IWedstrijdReeksRepository? wedstrijdReeksen;
         private IVoogdZwemmerRepository? voogdZwemmers;
         private IWedstrijdRepository? wedstrijden;
+        private IGenericRepository<VerzondenMail>? verzondenMails;
 
         private IGenericRepository<Parameter>? parameters;
         private IGenericRepository<ReeksType>? reeksTypes;
@@ -51,6 +52,9 @@ namespace Zwemclub.Data.UnitOfWork
 
         public IGenericRepository<ContactBericht> ContactBerichten =>
             contactBerichten ??= new GenericRepository<ContactBericht>(context);
+
+        public IGenericRepository<VerzondenMail> VerzondenMails =>
+            verzondenMails ??= new GenericRepository<VerzondenMail>(context);
 
         public async Task SaveChangesAsync()
         {

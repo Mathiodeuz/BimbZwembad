@@ -61,6 +61,8 @@ if (app.Environment.IsDevelopment())
 
     var userManager = scope.ServiceProvider
         .GetRequiredService<UserManager<CustomUser>>();
+    var roleManager = scope.ServiceProvider
+        .GetRequiredService<RoleManager<IdentityRole>>();
 
     var user = await userManager.FindByEmailAsync(
         "voorzitter@zwemclub.example");
@@ -68,6 +70,41 @@ if (app.Environment.IsDevelopment())
     if (user != null && !await userManager.HasPasswordAsync(user))
     {
         await userManager.AddPasswordAsync(user, "Voorzitter123!");
+    }
+
+    const string ouderRol = "Ouder";
+    const string testOuderEmail = "test.ouder@zwemclub.local";
+    const string testOuderWachtwoord = "TestOuder123!";
+
+    if (!await roleManager.RoleExistsAsync(ouderRol))
+    {
+        await roleManager.CreateAsync(new IdentityRole(ouderRol));
+    }
+
+    var testOuder = await userManager.FindByEmailAsync(testOuderEmail);
+    if (testOuder is null)
+    {
+        testOuder = new CustomUser
+        {
+            UserName = testOuderEmail,
+            Email = testOuderEmail,
+            EmailConfirmed = true,
+            Voornaam = "Test",
+            Naam = "Ouder",
+            UniekNummer = "ZC-9901",
+            IsActief = true,
+            IsVerwijderd = false
+        };
+
+        var createResult = await userManager.CreateAsync(testOuder, testOuderWachtwoord);
+        if (createResult.Succeeded)
+        {
+            await userManager.AddToRoleAsync(testOuder, ouderRol);
+        }
+    }
+    else if (!await userManager.IsInRoleAsync(testOuder, ouderRol))
+    {
+        await userManager.AddToRoleAsync(testOuder, ouderRol);
     }
 }
 

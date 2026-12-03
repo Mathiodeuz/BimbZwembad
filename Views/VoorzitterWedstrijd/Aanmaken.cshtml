@@ -1,0 +1,153 @@
+﻿@model Zwemclub.ViewModels.VoorzitterWedstrijdViewModels.WedstrijdAanmakenViewModel
+
+@{
+    ViewData["Title"] = "Wedstrijd toevoegen";
+}
+
+<div class="container mt-5 mb-5" style="max-width: 850px;">
+
+    <div class="mb-4">
+        <h2>Wedstrijd toevoegen</h2>
+        <p class="text-muted">
+            Vul de gegevens van de nieuwe wedstrijd en de bijbehorende locatie in.
+        </p>
+    </div>
+
+    <form asp-action="Aanmaken" method="post">
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger mb-3">
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Wedstrijdgegevens</h5>
+            </div>
+
+            <div class="card-body">
+
+                <div class="mb-3">
+                    <label asp-for="Naam" class="form-label">
+                        Naam wedstrijd
+                    </label>
+                    <input asp-for="Naam" class="form-control" />
+                    <span asp-validation-for="Naam" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Datum" class="form-label">
+                        Datum wedstrijd
+                    </label>
+                    <input asp-for="Datum" type="date" class="form-control" />
+                    <span asp-validation-for="Datum" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="DeadlineInschrijven" class="form-label">
+                        Deadline inschrijven
+                    </label>
+                    <input asp-for="DeadlineInschrijven"
+                           type="datetime-local"
+                           class="form-control" />
+                    <span asp-validation-for="DeadlineInschrijven"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="UrlWedstrijd" class="form-label">
+                        Wedstrijd-URL
+                    </label>
+                    <input asp-for="UrlWedstrijd"
+                           type="url"
+                           class="form-control"
+                           placeholder="https://..." />
+                    <span asp-validation-for="UrlWedstrijd"
+                          class="text-danger"></span>
+                    <div class="form-text">
+                        Optioneel: de link naar de officiële wedstrijdinformatie.
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Locatiegegevens</h5>
+            </div>
+
+            <div class="card-body">
+
+                <div class="mb-3">
+                    <label asp-for="PlaatsNaam" class="form-label">
+                        Naam locatie
+                    </label>
+                    <input asp-for="PlaatsNaam" class="form-control" />
+                    <span asp-validation-for="PlaatsNaam"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-9 mb-3">
+                        <label asp-for="Straat" class="form-label">
+                            Straat
+                        </label>
+                        <input asp-for="Straat" class="form-control" />
+                        <span asp-validation-for="Straat"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label asp-for="HuisNummer" class="form-label">
+                            Huisnummer
+                        </label>
+                        <input asp-for="HuisNummer" class="form-control" />
+                        <span asp-validation-for="HuisNummer"
+                              class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="Postcode" class="form-label">
+                            Postcode
+                        </label>
+                        <input asp-for="Postcode" class="form-control" />
+                        <span asp-validation-for="Postcode"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-8 mb-3">
+                        <label asp-for="Gemeente" class="form-label">
+                            Gemeente
+                        </label>
+                        <input asp-for="Gemeente" class="form-control" />
+                        <span asp-validation-for="Gemeente"
+                              class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Land" class="form-label">
+                        Land
+                    </label>
+                    <input asp-for="Land" class="form-control" />
+                    <span asp-validation-for="Land"
+                          class="text-danger"></span>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between">
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                Annuleren
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+                Wedstrijd opslaan
+            </button>
+        </div>
+
+    </form>
+</div>

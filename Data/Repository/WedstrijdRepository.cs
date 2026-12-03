@@ -2,7 +2,14 @@
 {
     public class WedstrijdRepository(ZwemclubContext context) : GenericRepository<Wedstrijd>(context), IWedstrijdRepository
     {
-        
+        public async Task<IEnumerable<Wedstrijd>> GetAlleWedstrijdenAsync()
+        {
+            return await context.Wedstrijden
+            .Include(w => w.Plaats)
+            .OrderBy(w => w.Datum)
+            .ToListAsync();
+        }
+
         public async Task<IEnumerable<Wedstrijd>> GetByJaarAsync(int jaar)
         {
             return await context.Wedstrijden

@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Zwemclub.Data.UnitOfWork;
-using Zwemclub.DTO.EmailDTOs;
 using Zwemclub.Models;
 using Zwemclub.Services.EmailService;
 using Zwemclub.ViewModels;
@@ -212,7 +211,7 @@ namespace Zwemclub.Controllers
 
                 await emailService.SendTemplateEmailAsync(
                     "Annulering WedstrijdInschrijving",
-                    zwemmerNaam,
+                    user.Email!,
                     vervangingen
                 );
             }

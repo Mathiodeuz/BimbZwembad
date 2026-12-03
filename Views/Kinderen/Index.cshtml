@@ -1,0 +1,67 @@
+@model Zwemclub.ViewModels.KinderenBeheerViewModel
+@{
+    ViewData["Title"] = "Kinderen beheren";
+}
+
+<div class="container py-4">
+    <h1 class="mb-1">Kinderen beheren</h1>
+    <p class="text-muted mb-4">Ingelogd als ouder: <strong>@Model.OuderNaam</strong></p>
+
+    @if (TempData["Success"] is string successMsg)
+    {
+        <div class="alert alert-success">@successMsg</div>
+    }
+
+    <div class="d-flex justify-content-center flex-wrap gap-2 mb-4">
+        <a asp-action="Toevoegen" class="btn btn-primary">
+            1. Kind toevoegen
+        </a>
+        <a asp-action="BestaandKindKoppelen" class="btn btn-outline-secondary">
+            2. Bestaand kind koppelen
+        </a>
+        <a asp-action="WedstrijdenKind" class="btn btn-outline-secondary">
+            3. Kind ontkoppelen.
+        </a>
+    </div>
+
+    <h2 class="h5 mb-3">Gekoppelde kinderen</h2>
+
+    @if (Model.Kinderen.Count == 0)
+    {
+        <div class="alert alert-info">
+            Er zijn momenteel nog geen kinderen gekoppeld aan je account. Klik op <strong>Kind toevoegen</strong> om een nieuw kind aan te maken.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Uniek nummer</th>
+                        <th>Naam</th>
+                        <th>Geboortedatum</th>
+                        <th class="text-end">Acties</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var kind in Model.Kinderen)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@kind.UniekNummer</td>
+                            <td>@kind.VolledigeNaam</td>
+                            <td>@(kind.Geboortedatum?.ToString("dd-MM-yyyy") ?? "-")</td>
+                            <td class="text-end">
+                                <a asp-action="WedstrijdenKind"
+                                   asp-route-kindId="@kind.KindId"
+                                   class="btn btn-sm btn-outline-primary">
+                                    Wedstrijden bekijken
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

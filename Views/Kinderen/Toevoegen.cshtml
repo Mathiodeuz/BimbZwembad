@@ -1,0 +1,48 @@
+@model Zwemclub.ViewModels.NieuwKindViewModel
+@{
+    ViewData["Title"] = "Kind toevoegen";
+}
+
+<div class="container py-4" style="max-width: 600px;">
+    <h1 class="mb-3">Kind toevoegen</h1>
+    <p class="text-muted mb-4">
+        Maak een account aan voor een jong kind zonder e-mailadres of gsm-nummer. Het systeem genereert automatisch een uniek nummer en koppelt het kind aan jouw account.
+    </p>
+
+    <form asp-action="Toevoegen" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="Voornaam" class="form-label"></label>
+            <input asp-for="Voornaam" class="form-control" />
+            <span asp-validation-for="Voornaam" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Naam" class="form-label"></label>
+            <input asp-for="Naam" class="form-control" />
+            <span asp-validation-for="Naam" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Geboortedatum" class="form-label"></label>
+            <input asp-for="Geboortedatum" type="date" class="form-control" />
+            <span asp-validation-for="Geboortedatum" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="GeslachtId" class="form-label"></label>
+            <select asp-for="GeslachtId" class="form-select">
+                <option value="">-- Kies geslacht (optioneel) --</option>
+                <option value="1">Man</option>
+                <option value="2">Vrouw</option>
+                <option value="3">Andere</option>
+            </select>
+            <span asp-validation-for="GeslachtId" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Kind opslaan en koppelen</button>
+        <a asp-action="Index" class="btn btn-secondary ms-2">Terug</a>
+    </form>
+</div>

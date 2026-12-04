@@ -1,16 +1,20 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using System.ComponentModel.DataAnnotations;
 using Zwemclub.Data.UnitOfWork;
 using Zwemclub.Models;
+using Zwemclub.Services.EmailService;
 using Zwemclub.ViewModels;
+using Zwemclub.ViewModels.KinderenViewModels;
 
 namespace Zwemclub.Controllers
 {
     [Authorize(Roles = "Ouder")]
     public class KinderenController(
         UserManager<CustomUser> userManager,
-        IUnitOfWork unitOfWork) : Controller
+        IUnitOfWork unitOfWork,
+        IEmailService emailService) : Controller
     {
         [HttpGet]
         public async Task<IActionResult> Index()
@@ -131,16 +135,213 @@ namespace Zwemclub.Controllers
         }
 
         [HttpGet]
-        public IActionResult BestaandKindKoppelen()
+        public async Task<IActionResult> Ontkoppelen(string? kindId)
         {
-            return View();
+            if (string.IsNullOrWhiteSpace(kindId))
+            {
+                TempData["Error"] = "Kies eerst een gekoppelde zwemmer om te ontkoppelen.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var ouder = await userManager.GetUserAsync(User);
+            if (ouder is null)
+                return Challenge();
+
+            var koppelingen = await unitOfWork.VoogdZwemmers.GetAllAsync();
+            var koppeling = koppelingen.FirstOrDefault(vz => vz.VoogdId == ouder.Id && vz.ZwemmerId == kindId);
+            if (koppeling is null)
+            {
+                TempData["Error"] = "Er is geen actieve koppeling gevonden tussen jouw account en deze zwemmer.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var zwemmer = await userManager.FindByIdAsync(kindId);
+            if (zwemmer is null || zwemmer.IsVerwijderd == true)
+            {
+                TempData["Error"] = "Het account van de zwemmer kon niet worden gevonden.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (!HeeftGeldigeContactgegevens(zwemmer, out var contactFout))
+            {
+                TempData["Error"] = contactFout;
+                return RedirectToAction(nameof(Index));
+            }
+
+            var vm = new OntkoppelKindViewModel
+            {
+                KindId = zwemmer.Id,
+                VolledigeNaam = $"{zwemmer.Voornaam} {zwemmer.Naam}".Trim(),
+                UniekNummer = zwemmer.UniekNummer ?? string.Empty,
+                Email = IsInternDummyEmail(zwemmer.Email) ? null : zwemmer.Email,
+                Telefoonnummer = zwemmer.PhoneNumber
+            };
+
+            return View(vm);
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Ontkoppelen(OntkoppelKindViewModel model)
+        {
+            var ouder = await userManager.GetUserAsync(User);
+            if (ouder is null)
+                return Challenge();
+
+            if (string.IsNullOrWhiteSpace(model.KindId))
+            {
+                TempData["Error"] = "Kies een gekoppeld kind om te ontkoppelen.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (!model.BevestigOntkoppelen)
+            {
+                TempData["Error"] = "Vink de bevestiging aan om de koppeling te verbreken.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var emailIngevuld = !string.IsNullOrWhiteSpace(model.Email);
+            var telefoonIngevuld = !string.IsNullOrWhiteSpace(model.Telefoonnummer);
+
+            if (!emailIngevuld && !telefoonIngevuld)
+            {
+                TempData["Error"] = "Vul minstens een e-mailadres of een telefoonnummer in voor de zwemmer.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var emailTrimmed = model.Email?.Trim();
+            var telefoonTrimmed = model.Telefoonnummer?.Trim();
+
+            if (emailIngevuld)
+            {
+                var emailValidator = new EmailAddressAttribute();
+                if (!emailValidator.IsValid(emailTrimmed) || IsInternDummyEmail(emailTrimmed))
+                {
+                    TempData["Error"] = "Geef een geldig e-mailadres op voor de zwemmer.";
+                    return RedirectToAction(nameof(Index));
+                }
+
+                var bestaandeMetEmail = await userManager.FindByEmailAsync(emailTrimmed!);
+                if (bestaandeMetEmail is not null && bestaandeMetEmail.Id != model.KindId)
+                {
+                    TempData["Error"] = "Dit e-mailadres is al in gebruik door een ander account.";
+                    return RedirectToAction(nameof(Index));
+                }
+            }
+
+            if (telefoonIngevuld)
+            {
+                var phoneValidator = new PhoneAttribute();
+                if (!phoneValidator.IsValid(telefoonTrimmed))
+                {
+                    TempData["Error"] = "Geef een geldig telefoonnummer op voor de zwemmer.";
+                    return RedirectToAction(nameof(Index));
+                }
+            }
+
+            var koppelingen = await unitOfWork.VoogdZwemmers.GetAllAsync();
+            var koppeling = koppelingen.FirstOrDefault(vz => vz.VoogdId == ouder.Id && vz.ZwemmerId == model.KindId);
+            if (koppeling is null)
+            {
+                TempData["Error"] = "Er is geen actieve koppeling gevonden tussen jouw account en deze zwemmer.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var zwemmer = await userManager.FindByIdAsync(model.KindId);
+            if (zwemmer is null || zwemmer.IsVerwijderd == true)
+            {
+                TempData["Error"] = "Het account van de zwemmer kon niet worden gevonden.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (emailIngevuld)
+            {
+                zwemmer.Email = emailTrimmed;
+                zwemmer.NormalizedEmail = emailTrimmed!.ToUpperInvariant();
+            }
+
+            if (telefoonIngevuld)
+            {
+                zwemmer.PhoneNumber = telefoonTrimmed;
+            }
+
+            var updateResult = await userManager.UpdateAsync(zwemmer);
+            if (!updateResult.Succeeded)
+            {
+                TempData["Error"] = string.Join(" ", updateResult.Errors.Select(e => e.Description));
+                return RedirectToAction(nameof(Index));
+            }
+
+            unitOfWork.VoogdZwemmers.Delete(koppeling);
+            await unitOfWork.SaveChangesAsync();
+
+            if (emailIngevuld && !string.IsNullOrWhiteSpace(emailTrimmed))
+            {
+                var token = await userManager.GeneratePasswordResetTokenAsync(zwemmer);
+                var setPasswordUrl = Url.Action(
+                    action: "WachtwoordInstellen",
+                    controller: "Account",
+                    values: new { userId = zwemmer.Id, token },
+                    protocol: Request.Scheme) ?? "/Account/WachtwoordInstellen";
+
+                var vervangingen = new Dictionary<string, string>
+                {
+                    ["Voornaam"] = zwemmer.Voornaam ?? string.Empty,
+                    ["Naam"] = zwemmer.Naam ?? string.Empty,
+                    ["UniekNummer"] = zwemmer.UniekNummer ?? string.Empty,
+                    ["Email"] = emailTrimmed,
+                    ["WachtwoordLink"] = setPasswordUrl
+                };
+
+                await emailService.SendTemplateEmailAsync(
+                    sjabloonNaam: "WachtwoordInstellenZwemmer",
+                    ontvanger: emailTrimmed,
+                    vervangingen: vervangingen);
+            }
+
+            TempData["Success"] = $"'{zwemmer.Voornaam} {zwemmer.Naam}' ({zwemmer.UniekNummer}) is ontkoppeld. Het unieke nummer blijft behouden" +
+                (emailIngevuld ? " en er is een e-mail verstuurd om een wachtwoord in te stellen." : ".");
+
+            return RedirectToAction(nameof(Index));
         }
 
-        [HttpGet]
-        public IActionResult WedstrijdenKind(string? kindId)
+        private static bool IsInternDummyEmail(string? email) =>
+            !string.IsNullOrWhiteSpace(email) &&
+            email.EndsWith("@kind.zwemclub.local", StringComparison.OrdinalIgnoreCase);
+
+        private static bool HeeftGeldigeContactgegevens(CustomUser zwemmer, out string foutmelding)
         {
-            ViewData["KindId"] = kindId;
-            return View();
+            foutmelding = string.Empty;
+
+            var heeftEchtEmail = !string.IsNullOrWhiteSpace(zwemmer.Email) && !IsInternDummyEmail(zwemmer.Email);
+            var heeftTelefoon = !string.IsNullOrWhiteSpace(zwemmer.PhoneNumber);
+
+            if (!heeftEchtEmail && !heeftTelefoon)
+            {
+                foutmelding = "Ontkoppelen is niet mogelijk: het zwemmer-account heeft nog geen geldig e-mailadres of telefoonnummer.";
+                return false;
+            }
+
+            if (heeftEchtEmail)
+            {
+                var emailValidator = new EmailAddressAttribute();
+                if (!emailValidator.IsValid(zwemmer.Email))
+                {
+                    foutmelding = "Foutief e-mailadres op het zwemmer-account. Controleer de gegevens voordat je ontkoppelt.";
+                    return false;
+                }
+            }
+
+            if (heeftTelefoon)
+            {
+                var phoneValidator = new PhoneAttribute();
+                if (!phoneValidator.IsValid(zwemmer.PhoneNumber))
+                {
+                    foutmelding = "Foutief telefoonnummer op het zwemmer-account. Controleer de gegevens voordat je ontkoppelt.";
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         private async Task<string> GenereerUniekNummerAsync()

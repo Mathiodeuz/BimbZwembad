@@ -1120,6 +1120,15 @@ namespace Zwemclub.Migrations
                             IsVerwijderd = false,
                             Naam = "Inschrijving bevestigd",
                             Onderwerp = "Je inschrijving bij Zwemclub"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Body = "<p>Beste {{Voornaam}},</p><p>Je account ({{UniekNummer}}) is ontkoppeld. Stel via deze link je wachtwoord in: <a href=\"{{WachtwoordLink}}\">Wachtwoord instellen</a></p>",
+                            IsSjabloon = true,
+                            IsVerwijderd = false,
+                            Naam = "WachtwoordInstellenZwemmer",
+                            Onderwerp = "Stel je wachtwoord in voor Zwemclub"
                         });
                 });
 

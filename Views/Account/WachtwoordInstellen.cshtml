@@ -1,0 +1,35 @@
+﻿@model Zwemclub.ViewModels.AccountViewModels.WachtwoordInstellenViewModel
+@{
+    ViewData["Title"] = "Wachtwoord instellen";
+}
+
+<div class="container py-4" style="max-width: 500px;">
+    <h1 class="mb-3">Wachtwoord instellen</h1>
+    <p class="text-muted mb-4">Kies een nieuw wachtwoord om zelf in te loggen op je zwemclub-account.</p>
+
+    <form asp-action="WachtwoordInstellen" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="UserId" />
+        <input type="hidden" asp-for="Token" />
+
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="NieuwWachtwoord" class="form-label"></label>
+            <input asp-for="NieuwWachtwoord" class="form-control" />
+            <span asp-validation-for="NieuwWachtwoord" class="text-danger"></span>
+        </div>
+
+        <div class="mb-4">
+            <label asp-for="BevestigWachtwoord" class="form-label"></label>
+            <input asp-for="BevestigWachtwoord" class="form-control" />
+            <span asp-validation-for="BevestigWachtwoord" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">Wachtwoord opslaan</button>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

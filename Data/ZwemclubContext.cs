@@ -793,6 +793,15 @@ namespace Zwemclub.Data
                 Onderwerp = "Je inschrijving bij Zwemclub",
                 Body = "Je inschrijving voor de wedstrijd is bevestigd."
             });
+            modelBuilder.Entity<Mail>().HasData(new Mail
+            {
+                Id = 2,
+                Naam = "WachtwoordInstellenZwemmer",
+                Onderwerp = "Stel je wachtwoord in voor Zwemclub",
+                Body = "<p>Beste {{Voornaam}},</p><p>Je account ({{UniekNummer}}) is ontkoppeld. Stel via deze link je wachtwoord in: <a href=\"{{WachtwoordLink}}\">Wachtwoord instellen</a></p>",
+                IsSjabloon = true,
+                IsVerwijderd = false
+            });
             //soft deletes
             modelBuilder.Entity<CustomUser>().HasQueryFilter(u => u.IsVerwijderd != true); //dit is een bool?
             modelBuilder.Entity<Wedstrijd>().HasQueryFilter(w => !w.IsVerwijderd);

@@ -115,6 +115,7 @@
                                 <th>Datum</th>
                                 <th>Inschrijven tot</th>
                                 <th>Locatie</th>
+                                <th class="text-end">Acties</th>
                             </tr>
                         </thead>
 
@@ -136,6 +137,13 @@
 
                                     <td>
                                         @wedstrijd.PlaatsNaam
+                                    </td>
+                                    <td class="text-end">
+                                        <a asp-action="Reeksen"
+                                           asp-route-id="@wedstrijd.Id"
+                                           class="btn btn-sm btn-outline-primary">
+                                            Reeksen beheren
+                                        </a>
                                     </td>
                                 </tr>
                             }

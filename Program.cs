@@ -1,6 +1,7 @@
 using Zwemclub.Services.EmailService;
 using Zwemclub.Services.GebruikerVerwijderService;
 using Zwemclub.Services.RegistratieService;
+using Zwemclub.Services.TrainerGroepService;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,6 +27,7 @@ builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IRegistratieService, RegistratieService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<IGebruikerVerwijderService,GebruikerVerwijderService>();
+builder.Services.AddScoped<ITrainerGroepService, TrainerGroepService>();
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
@@ -48,7 +50,7 @@ builder.Services.Configure<SecurityStampValidatorOptions>(options =>
 });
 
 var app = builder.Build();
-
+await TestAccountSeeder.SeedAsync(app.Services);
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -64,8 +66,7 @@ if (app.Environment.IsDevelopment())
     var roleManager = scope.ServiceProvider
         .GetRequiredService<RoleManager<IdentityRole>>();
 
-    var user = await userManager.FindByEmailAsync(
-        "voorzitter@zwemclub.example");
+    var user = await userManager.FindByEmailAsync("voorzitter@zwemclub.example");
 
     if (user != null && !await userManager.HasPasswordAsync(user))
     {

@@ -713,6 +713,165 @@ namespace Zwemclub.Migrations
                             UniekNummer = "ZC-0014",
                             UserName = "trainer-3@zwemclub.example",
                             Voornaam = "Tom"
+                        },
+                        new
+                        {
+                            Id = "zwemclub-trainer-4",
+                            AccessFailedCount = 0,
+                            ConcurrencyStamp = "trainer-4-concurrency-v1",
+                            Email = "trainer-4@zwemclub.example",
+                            EmailConfirmed = false,
+                            Geboortedatum = new DateOnly(1992, 4, 12),
+                            GeslachtId = 2,
+                            IsActief = true,
+                            IsVerwijderd = false,
+                            LockoutEnabled = false,
+                            Naam = "Peeters",
+                            NormalizedEmail = "TRAINER-4@ZWEMCLUB.EXAMPLE",
+                            NormalizedUserName = "TRAINER-4@ZWEMCLUB.EXAMPLE",
+                            PhoneNumberConfirmed = false,
+                            SecurityStamp = "trainer-4-security-v1",
+                            TwoFactorEnabled = false,
+                            UniekNummer = "ZC-0015",
+                            UserName = "trainer-4@zwemclub.example",
+                            Voornaam = "Sarah"
+                        },
+                        new
+                        {
+                            Id = "zwemclub-trainer-5",
+                            AccessFailedCount = 0,
+                            ConcurrencyStamp = "trainer-5-concurrency-v1",
+                            Email = "trainer-5@zwemclub.example",
+                            EmailConfirmed = false,
+                            Geboortedatum = new DateOnly(1987, 8, 21),
+                            GeslachtId = 1,
+                            IsActief = true,
+                            IsVerwijderd = false,
+                            LockoutEnabled = false,
+                            Naam = "Dubois",
+                            NormalizedEmail = "TRAINER-5@ZWEMCLUB.EXAMPLE",
+                            NormalizedUserName = "TRAINER-5@ZWEMCLUB.EXAMPLE",
+                            PhoneNumberConfirmed = false,
+                            SecurityStamp = "trainer-5-security-v1",
+                            TwoFactorEnabled = false,
+                            UniekNummer = "ZC-0016",
+                            UserName = "trainer-5@zwemclub.example",
+                            Voornaam = "Thomas"
+                        },
+                        new
+                        {
+                            Id = "zwemclub-zwemmer-7",
+                            AccessFailedCount = 0,
+                            ConcurrencyStamp = "zwemmer-7-concurrency-v1",
+                            Email = "zwemmer-7@zwemclub.example",
+                            EmailConfirmed = false,
+                            FederatieNummer = "VZF-0017",
+                            Geboortedatum = new DateOnly(2013, 5, 14),
+                            GeslachtId = 1,
+                            IsActief = true,
+                            IsVerwijderd = false,
+                            LockoutEnabled = false,
+                            Naam = "Peeters",
+                            NormalizedEmail = "ZWEMMER-7@ZWEMCLUB.EXAMPLE",
+                            NormalizedUserName = "ZWEMMER-7@ZWEMCLUB.EXAMPLE",
+                            PhoneNumberConfirmed = false,
+                            SecurityStamp = "zwemmer-7-security-v1",
+                            TwoFactorEnabled = false,
+                            UniekNummer = "ZC-0017",
+                            UserName = "zwemmer-7@zwemclub.example",
+                            Voornaam = "Liam"
+                        },
+                        new
+                        {
+                            Id = "zwemclub-zwemmer-8",
+                            AccessFailedCount = 0,
+                            ConcurrencyStamp = "zwemmer-8-concurrency-v1",
+                            Email = "zwemmer-8@zwemclub.example",
+                            EmailConfirmed = false,
+                            FederatieNummer = "VZF-0018",
+                            Geboortedatum = new DateOnly(2014, 1, 9),
+                            GeslachtId = 2,
+                            IsActief = true,
+                            IsVerwijderd = false,
+                            LockoutEnabled = false,
+                            Naam = "Willems",
+                            NormalizedEmail = "ZWEMMER-8@ZWEMCLUB.EXAMPLE",
+                            NormalizedUserName = "ZWEMMER-8@ZWEMCLUB.EXAMPLE",
+                            PhoneNumberConfirmed = false,
+                            SecurityStamp = "zwemmer-8-security-v1",
+                            TwoFactorEnabled = false,
+                            UniekNummer = "ZC-0018",
+                            UserName = "zwemmer-8@zwemclub.example",
+                            Voornaam = "Noor"
+                        },
+                        new
+                        {
+                            Id = "zwemclub-zwemmer-9",
+                            AccessFailedCount = 0,
+                            ConcurrencyStamp = "zwemmer-9-concurrency-v1",
+                            Email = "zwemmer-9@zwemclub.example",
+                            EmailConfirmed = false,
+                            FederatieNummer = "VZF-0019",
+                            Geboortedatum = new DateOnly(2012, 10, 3),
+                            GeslachtId = 1,
+                            IsActief = false,
+                            IsVerwijderd = false,
+                            LockoutEnabled = false,
+                            Naam = "Jacobs",
+                            NormalizedEmail = "ZWEMMER-9@ZWEMCLUB.EXAMPLE",
+                            NormalizedUserName = "ZWEMMER-9@ZWEMCLUB.EXAMPLE",
+                            PhoneNumberConfirmed = false,
+                            SecurityStamp = "zwemmer-9-security-v1",
+                            TwoFactorEnabled = false,
+                            UniekNummer = "ZC-0019",
+                            UserName = "zwemmer-9@zwemclub.example",
+                            Voornaam = "Mats"
+                        },
+                        new
+                        {
+                            Id = "zwemclub-zwemmer-10",
+                            AccessFailedCount = 0,
+                            ConcurrencyStamp = "zwemmer-10-concurrency-v1",
+                            Email = "zwemmer-10@zwemclub.example",
+                            EmailConfirmed = false,
+                            FederatieNummer = "VZF-0020",
+                            Geboortedatum = new DateOnly(2013, 3, 17),
+                            GeslachtId = 2,
+                            IsActief = true,
+                            IsVerwijderd = false,
+                            LockoutEnabled = false,
+                            Naam = "Maes",
+                            NormalizedEmail = "ZWEMMER-10@ZWEMCLUB.EXAMPLE",
+                            NormalizedUserName = "ZWEMMER-10@ZWEMCLUB.EXAMPLE",
+                            PhoneNumberConfirmed = false,
+                            SecurityStamp = "zwemmer-10-security-v1",
+                            TwoFactorEnabled = false,
+                            UniekNummer = "ZC-0020",
+                            UserName = "zwemmer-10@zwemclub.example",
+                            Voornaam = "Ella"
+                        },
+                        new
+                        {
+                            Id = "zwemclub-zwemmer-11",
+                            AccessFailedCount = 0,
+                            ConcurrencyStamp = "zwemmer-11-concurrency-v1",
+                            Email = "zwemmer-11@zwemclub.example",
+                            EmailConfirmed = false,
+                            FederatieNummer = "VZF-0021",
+                            Geboortedatum = new DateOnly(2012, 12, 6),
+                            GeslachtId = 1,
+                            IsActief = true,
+                            IsVerwijderd = false,
+                            LockoutEnabled = false,
+                            Naam = "Claes",
+                            NormalizedEmail = "ZWEMMER-11@ZWEMCLUB.EXAMPLE",
+                            NormalizedUserName = "ZWEMMER-11@ZWEMCLUB.EXAMPLE",
+                            PhoneNumberConfirmed = false,
+                            SecurityStamp = "zwemmer-11-security-v1",
+                            TwoFactorEnabled = false,
+                            UniekNummer = "ZC-0021",
+                            UserName = "zwemmer-11@zwemclub.example",
+                            Voornaam = "Finn"
                         });
                 });
 
@@ -1096,7 +1255,7 @@ namespace Zwemclub.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<DateOnly>("DatumTot")
+                    b.Property<DateOnly?>("DatumTot")
                         .HasColumnType("date");
 
                     b.Property<DateOnly>("DatumVanaf")

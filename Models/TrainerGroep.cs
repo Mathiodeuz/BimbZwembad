@@ -14,7 +14,7 @@ namespace Zwemclub.Models
 
         public DateOnly DatumVanaf { get; set; }
 
-        public DateOnly DatumTot { get; set; }
+        public DateOnly? DatumTot { get; set; }
 
         public CustomUser Trainer { get; set; } = null!;
 

@@ -1,1 +1,130 @@
-﻿<p>Welcome Trainer</p>
+﻿@model Zwemclub.ViewModels.Trainer.TrainerIndexViewModel
+
+@{
+    ViewData["Title"] = "Mijn zwemmers";
+}
+
+<div class="container mt-4">
+
+    <h2 class="mb-4">Groepsleden beheren</h2>
+
+    @if (TempData["Succes"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Succes"]
+        </div>
+    }
+
+    @if (TempData["Fout"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Fout"]
+        </div>
+    }
+
+    <!-- Mijn zwemmers -->
+    <section class="mb-5">
+
+        <h3 class="mb-3">Mijn zwemmers</h3>
+
+        @if (Model.MijnZwemmers.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>Naam</th>
+                            <th>Voornaam</th>
+                            <th>Uniek nummer</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var zwemmer in Model.MijnZwemmers)
+                        {
+                            <tr>
+                                <td>@zwemmer.Naam</td>
+                                <td>@zwemmer.Voornaam</td>
+                                <td>@zwemmer.UniekNummer</td>
+                                <td>
+                                    <a asp-action="Details"
+                                       asp-route-id="@zwemmer.Id"
+                                       class="btn btn-primary btn-sm">
+                                        Details
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+
+                </table>
+            </div>
+        }
+        else
+        {
+            <p class="text-muted">
+                Je hebt momenteel nog geen zwemmers in je groep.
+            </p>
+        }
+
+    </section>
+
+    <hr class="my-4" />
+
+    <!-- Beschikbare zwemmers -->
+    <section>
+
+        <h3 class="mb-3">Beschikbare zwemmers</h3>
+
+        <p class="text-muted">
+            Hieronder vind je actieve zwemmers die momenteel
+            nog niet aan een trainer gekoppeld zijn.
+        </p>
+
+        @if (Model.BeschikbareZwemmers.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>Naam</th>
+                            <th>Voornaam</th>
+                            <th>Uniek nummer</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var zwemmer in Model.BeschikbareZwemmers)
+                        {
+                            <tr>
+                                <td>@zwemmer.Naam</td>
+                                <td>@zwemmer.Voornaam</td>
+                                <td>@zwemmer.UniekNummer</td>
+                                <td>
+                                    <a asp-action="Details"
+                                       asp-route-id="@zwemmer.Id"
+                                       class="btn btn-outline-primary btn-sm">
+                                        Details
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+
+                </table>
+            </div>
+        }
+        else
+        {
+            <p class="text-muted">
+                Er zijn momenteel geen beschikbare zwemmers.
+            </p>
+        }
+
+    </section>
+
+</div>

@@ -10,7 +10,7 @@
                 .FirstOrDefaultAsync(t => t.TrainerId == trainerId
                                        && t.ZwemmerId == zwemmerId
                                        && t.DatumVanaf <= vandaag
-                                       && t.DatumTot >= vandaag);
+                                       && (t.DatumTot == null || t.DatumTot > vandaag));
         }
 
         public async Task<IEnumerable<TrainerGroep>> GetActieveZwemmersAsync(string trainerId)
@@ -19,9 +19,12 @@
 
             return await context.TrainerGroepen
                 .Include(t => t.Zwemmer)
-                .Where(t => t.TrainerId == trainerId
-                         && t.DatumVanaf <= vandaag
-                         && t.DatumTot >= vandaag)
+                .Where(t =>
+                    t.TrainerId == trainerId &&
+                    t.DatumVanaf <= vandaag &&
+                    (t.DatumTot == null || t.DatumTot > vandaag) &&
+                    t.Zwemmer.IsActief &&
+                    t.Zwemmer.IsVerwijderd != true)
                 .ToListAsync();
         }
 

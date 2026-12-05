@@ -6,6 +6,7 @@ using Zwemclub.Services.EmailService;
 using Zwemclub.Services.GebruikerVerwijderService;
 using Zwemclub.Services.RegistratieService;
 using Zwemclub.Utils;
+using Zwemclub.ViewModels;
 using Zwemclub.ViewModels.AccountViewModels;
 using Zwemclub.ViewModels.Gebruiker;
 
@@ -633,6 +634,52 @@ namespace Zwemclub.Controllers
                 "De gebruiker werd succesvol verwijderd.";
 
             return RedirectToAction(nameof(Views_Gebruiker_GebruikersBeheer));
+        }
+
+        [HttpGet]
+        [AllowAnonymous]
+        public IActionResult WachtwoordInstellen(string userId, string token)
+        {
+            if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(token))
+                return BadRequest("Ongeldige link voor het instellen van een wachtwoord.");
+
+            var model = new WachtwoordInstellenViewModel
+            {
+                UserId = userId,
+                Token = token
+            };
+
+            return View(model);
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> WachtwoordInstellen(WachtwoordInstellenViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var user = await userManager.FindByIdAsync(model.UserId);
+            if (user is null)
+            {
+                TempData["Error"] = "Gebruiker niet gevonden.";
+                return RedirectToAction(nameof(Login));
+            }
+
+            var result = await userManager.ResetPasswordAsync(user, model.Token, model.NieuwWachtwoord);
+            if (result.Succeeded)
+            {
+                TempData["Success"] = "Je wachtwoord is ingesteld! Je kunt nu inloggen met je e-mailadres.";
+                return RedirectToAction(nameof(Login));
+            }
+
+            foreach (var error in result.Errors)
+            {
+                ModelState.AddModelError(string.Empty, error.Description);
+            }
+
+            return View(model);
         }
     }
 }

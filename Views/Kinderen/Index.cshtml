@@ -12,6 +12,11 @@
         <div class="alert alert-success">@successMsg</div>
     }
 
+    @if (TempData["Error"] is string errorMsg)
+    {
+        <div class="alert alert-danger">@errorMsg</div>
+    }
+
     <div class="d-flex justify-content-center flex-wrap gap-2 mb-4">
         <a asp-action="Toevoegen" class="btn btn-primary">
             1. Kind toevoegen
@@ -19,9 +24,14 @@
         <a asp-action="BestaandKindKoppelen" class="btn btn-outline-secondary">
             2. Bestaand kind koppelen
         </a>
-        <a asp-action="WedstrijdenKind" class="btn btn-outline-secondary">
-            3. Kind ontkoppelen.
-        </a>
+        <button type="button"
+                class="btn btn-outline-danger"
+                data-bs-toggle="modal"
+                data-bs-target="#ontkoppelModal"
+                data-kind-id=""
+                data-kind-naam="">
+            3. Kind ontkoppelen
+        </button>
     </div>
 
     <h2 class="h5 mb-3">Gekoppelde kinderen</h2>
@@ -52,11 +62,21 @@
                             <td>@kind.VolledigeNaam</td>
                             <td>@(kind.Geboortedatum?.ToString("dd-MM-yyyy") ?? "-")</td>
                             <td class="text-end">
-                                <a asp-action="WedstrijdenKind"
-                                   asp-route-kindId="@kind.KindId"
-                                   class="btn btn-sm btn-outline-primary">
-                                    Wedstrijden bekijken
-                                </a>
+                                <div class="d-inline-flex gap-2">
+                                    <a asp-action="WedstrijdenKind"
+                                       asp-route-kindId="@kind.KindId"
+                                       class="btn btn-sm btn-outline-primary">
+                                        Wedstrijden bekijken
+                                    </a>
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-danger"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#ontkoppelModal"
+                                            data-kind-id="@kind.KindId"
+                                            data-kind-naam="@kind.VolledigeNaam">
+                                        Kind ontkoppelen
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                     }
@@ -65,3 +85,79 @@
         </div>
     }
 </div>
+
+<!-- Pop-up voor Kind ontkoppelen -->
+<div class="modal fade" id="ontkoppelModal" tabindex="-1" aria-labelledby="ontkoppelModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="Ontkoppelen" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title" id="ontkoppelModalLabel">Kind ontkoppelen</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Sluiten"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small text-muted">
+                        Vul een e-mailadres en/of telefoonnummer in voor het account van <strong id="modalKindNaam">dit kind</strong>.
+                        Als je een e-mailadres opgeeft, ontvangt het kind een link om een eigen wachtwoord in te stellen. Het unieke nummer blijft behouden.
+                    </p>
+
+                    <div class="mb-3">
+                        <label for="modalKindSelect" class="form-label">Gekoppeld kind</label>
+                        <select id="modalKindSelect" name="KindId" class="form-select" required>
+                            <option value="">-- Kies een kind --</option>
+                            @foreach (var kind in Model.Kinderen)
+                            {
+                                <option value="@kind.KindId">@kind.VolledigeNaam (@kind.UniekNummer)</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="modalEmail" class="form-label">E-mailadres zwemmer</label>
+                        <input type="email" id="modalEmail" name="Email" class="form-control" placeholder="naam@voorbeeld.be" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="modalTelefoon" class="form-label">Telefoonnummer zwemmer (optioneel als e-mail is ingevuld)</label>
+                        <input type="tel" id="modalTelefoon" name="Telefoonnummer" class="form-control" placeholder="+32 4xx xx xx xx" />
+                    </div>
+
+                    <div class="form-check">
+                        <input type="checkbox" id="modalBevestig" name="BevestigOntkoppelen" value="true" class="form-check-input" required />
+                        <label for="modalBevestig" class="form-check-label">
+                            Ik bevestig dat ik de koppeling met dit zwemmer-account wil verbreken.
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuleren</button>
+                    <button type="submit" class="btn btn-danger">Ontkoppelen &amp; versturen</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const ontkoppelModal = document.getElementById('ontkoppelModal');
+        ontkoppelModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            const kindId = button?.getAttribute('data-kind-id') || '';
+            const kindNaam = button?.getAttribute('data-kind-naam') || 'dit kind';
+
+            const select = document.getElementById('modalKindSelect');
+            const naamSpan = document.getElementById('modalKindNaam');
+            const emailInput = document.getElementById('modalEmail');
+            const telefoonInput = document.getElementById('modalTelefoon');
+            const bevestigCheckbox = document.getElementById('modalBevestig');
+
+            select.value = kindId;
+            naamSpan.textContent = kindNaam;
+            emailInput.value = '';
+            telefoonInput.value = '';
+            bevestigCheckbox.checked = false;
+        });
+    </script>
+}

@@ -9,6 +9,7 @@ namespace Zwemclub.Data.Repository
         Task<IEnumerable<InschrijvingWedstrijd>> GetDefinitieveByWedstrijdAsync(int wedstrijdId);
         Task<List<WedstrijdDeelnameItemViewModel>> GetWedstrijdenVoorZwemmerAsync(string zwemmerId);
         Task<bool> BestaatAsync(string zwemmerId, int wedstrijdReeksId);
+        Task<IEnumerable<InschrijvingWedstrijd>> GetByTrainerAsync(string trainerId);
     }
 
 

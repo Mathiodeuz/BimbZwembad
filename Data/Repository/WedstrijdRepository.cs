@@ -24,13 +24,12 @@
         public async Task<IEnumerable<Wedstrijd>> GetOpenVoorInschrijvingAsync()
         {
             return await context.Wedstrijden
-                .Where(w =>
-                    !w.IsVerwijderd &&
-                    w.DeadlineInschrijven >= DateTime.Now)
-                .Include(w => w.Plaats)
-                .Include(w => w.Reeksen.Where(r => !r.IsVerwijderd))
-                .OrderBy(w => w.DeadlineInschrijven)
-                .ToListAsync();
+        .Include(w => w.Plaats)
+        .Where(w =>
+            w.DeadlineInschrijven >= DateTime.Now &&
+            !w.IsVerwijderd)
+        .OrderBy(w => w.DeadlineInschrijven)
+        .ToListAsync();
         }
 
         public async Task<Wedstrijd?> GetPubliekAsync(int id)

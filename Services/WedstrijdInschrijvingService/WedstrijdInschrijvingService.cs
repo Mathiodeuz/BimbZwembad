@@ -64,6 +64,13 @@ namespace Zwemclub.Services.WedstrijdInschrijvingService
                         "Een geselecteerde zwemmer bestaat niet of is niet actief.");
                 }
 
+                if (zwemmer.GeslachtId != reeks.GeslachtId)
+                {
+                    throw new InvalidOperationException(
+                        $"Zwemmer {zwemmer.Voornaam} {zwemmer.Naam} " +
+                        "kan niet deelnemen aan deze reeks omdat het geslacht niet overeenkomt.");
+                }
+
                 var bestaat =
                     await unitOfWork.InschrijvingWedstrijden
                         .BestaatAsync(zwemmerId, wedstrijdReeksId);

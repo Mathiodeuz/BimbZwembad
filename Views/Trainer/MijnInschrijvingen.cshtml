@@ -1,0 +1,184 @@
+﻿@model Zwemclub.ViewModels.Trainer.TrainerMijnInschrijvingenViewModel
+
+@{
+    ViewData["Title"] = "Mijn wedstrijdinschrijvingen";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Mijn wedstrijdinschrijvingen</h2>
+
+        <a asp-action="Wedstrijden"
+           class="btn btn-primary">
+            Nieuwe inschrijving
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    @if (Model.Inschrijvingen.Any())
+    {
+        <div class="table-responsive">
+
+            <table class="table table-striped table-hover align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Zwemmer</th>
+                        <th>Wedstrijd</th>
+                        <th>Reeks</th>
+                        <th>Datum</th>
+                        <th>Ingeschreven op</th>
+                        <th>Status</th>
+                        <th>Acties</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var inschrijving in Model.Inschrijvingen)
+                    {
+                        <tr>
+
+                            <td>@inschrijving.ZwemmerNaam</td>
+
+                            <td>@inschrijving.WedstrijdNaam</td>
+
+                            <td>@inschrijving.ReeksNaam</td>
+
+                            <td>
+                                @inschrijving.WedstrijdDatum.ToString("dd/MM/yyyy")
+                                <br />
+                                <small class="text-muted">
+                                    @inschrijving.Startuur
+                                </small>
+                            </td>
+
+                            <td>
+                                @inschrijving.DatumInschrijving.ToString("dd/MM/yyyy HH:mm")
+                            </td>
+
+                            <td>
+
+                                @if (inschrijving.IsGeannuleerd)
+                                {
+                                    <span class="badge bg-danger">
+                                        Geannuleerd
+                                    </span>
+                                }
+                                else if (inschrijving.IsDefinitief)
+                                {
+                                    <span class="badge bg-success">
+                                        Definitief bevestigd
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark">
+                                        Voorlopig
+                                    </span>
+                                }
+
+                                @if (inschrijving.IsGeannuleerd &&
+                                     !string.IsNullOrWhiteSpace(inschrijving.RedenAnnulatie))
+                                {
+                                    <br />
+                                    <small class="text-muted">
+                                        @inschrijving.RedenAnnulatie
+                                    </small>
+                                }
+
+                            </td>
+
+                            <td>
+
+                                @if (!inschrijving.IsGeannuleerd)
+                                {
+                                    <div class="d-flex flex-column gap-2">
+
+                                        @if (!inschrijving.IsDefinitief)
+                                        {
+                                            <form asp-action="Bevestig"
+                                                  method="post">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden"
+                                                       name="id"
+                                                       value="@inschrijving.Id" />
+
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-success w-100"
+                                                        onclick="return confirm('Wil je deze inschrijving definitief bevestigen?');">
+                                                    Bevestigen
+                                                </button>
+
+                                            </form>
+                                        }
+
+                                        <form asp-action="Annuleer"
+                                              method="post">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden"
+                                                   name="id"
+                                                   value="@inschrijving.Id" />
+
+                                            <input type="text"
+                                                   name="reden"
+                                                   class="form-control form-control-sm mb-1"
+                                                   maxlength="256"
+                                                   placeholder="Reden annulatie"
+                                                   required />
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-danger w-100"
+                                                    onclick="return confirm('Ben je zeker dat je deze inschrijving wilt annuleren?');">
+                                                Annuleren
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">
+                                        Geen acties beschikbaar
+                                    </span>
+                                }
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            Je hebt nog geen zwemmers ingeschreven voor wedstrijden.
+        </div>
+    }
+
+</div>
+

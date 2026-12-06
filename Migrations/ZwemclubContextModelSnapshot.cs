@@ -1089,6 +1089,36 @@ namespace Zwemclub.Migrations
                             TrainerId = "",
                             WedstrijdReeksId = 5,
                             ZwemmerId = "zwemclub-zwemmer-6"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            DatumInschrijving = new DateTime(2026, 12, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsVerwijderd = false,
+                            TrainerId = "zwemclub-trainer-2",
+                            WedstrijdReeksId = 7,
+                            ZwemmerId = "zwemclub-zwemmer-2"
+                        },
+                        new
+                        {
+                            Id = 14,
+                            DatumDefinitief = new DateTime(2026, 12, 2, 12, 0, 0, 0, DateTimeKind.Unspecified),
+                            DatumInschrijving = new DateTime(2026, 12, 2, 11, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsVerwijderd = false,
+                            TrainerId = "zwemclub-trainer-2",
+                            WedstrijdReeksId = 8,
+                            ZwemmerId = "zwemclub-zwemmer-3"
+                        },
+                        new
+                        {
+                            Id = 15,
+                            DatumAnnulatie = new DateTime(2026, 12, 4, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            DatumInschrijving = new DateTime(2026, 12, 3, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsVerwijderd = false,
+                            RedenAnnulatie = "Kan wegens omstandigheden niet deelnemen.",
+                            TrainerId = "zwemclub-trainer-2",
+                            WedstrijdReeksId = 9,
+                            ZwemmerId = "zwemclub-zwemmer-6"
                         });
                 });
 
@@ -1529,6 +1559,15 @@ namespace Zwemclub.Migrations
                             IsVerwijderd = false,
                             Naam = "Zwemclub herfstmeeting",
                             PlaatsId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Datum = new DateOnly(2027, 1, 17),
+                            DeadlineInschrijven = new DateTime(2027, 1, 10, 20, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsVerwijderd = false,
+                            Naam = "Zwemclub wintermeeting",
+                            PlaatsId = 1
                         });
                 });
 
@@ -1620,6 +1659,46 @@ namespace Zwemclub.Migrations
                             ReeksTypeId = 2,
                             Startuur = "11:30",
                             WedstrijdId = 1
+                        },
+                        new
+                        {
+                            Id = 7,
+                            GeslachtId = 1,
+                            IsVerwijderd = false,
+                            MaxAantalInschrijvingen = 12,
+                            ReeksTypeId = 1,
+                            Startuur = "10:00",
+                            WedstrijdId = 2
+                        },
+                        new
+                        {
+                            Id = 8,
+                            GeslachtId = 2,
+                            IsVerwijderd = false,
+                            MaxAantalInschrijvingen = 12,
+                            ReeksTypeId = 1,
+                            Startuur = "10:30",
+                            WedstrijdId = 2
+                        },
+                        new
+                        {
+                            Id = 9,
+                            GeslachtId = 3,
+                            IsVerwijderd = false,
+                            MaxAantalInschrijvingen = 12,
+                            ReeksTypeId = 2,
+                            Startuur = "11:00",
+                            WedstrijdId = 2
+                        },
+                        new
+                        {
+                            Id = 10,
+                            GeslachtId = 1,
+                            IsVerwijderd = false,
+                            MaxAantalInschrijvingen = 16,
+                            ReeksTypeId = 2,
+                            Startuur = "11:00",
+                            WedstrijdId = 2
                         },
                         new
                         {

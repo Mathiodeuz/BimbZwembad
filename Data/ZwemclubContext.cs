@@ -72,6 +72,48 @@ namespace Zwemclub.Data
                     Startuur = "11:30",
                     MaxAantalInschrijvingen = 24
                 });
+            modelBuilder.Entity<WedstrijdReeks>().HasData(
+    new WedstrijdReeks
+    {
+        Id = 7,
+        GeslachtId = 1,
+        ReeksTypeId = 1,
+        WedstrijdId = 2,
+        Startuur = "10:00",
+        MaxAantalInschrijvingen = 12,
+        IsVerwijderd = false
+    },
+    new WedstrijdReeks
+    {
+        Id = 8,
+        GeslachtId = 2,
+        ReeksTypeId = 1,
+        WedstrijdId = 2,
+        Startuur = "10:30",
+        MaxAantalInschrijvingen = 12,
+        IsVerwijderd = false
+    },
+    new WedstrijdReeks
+    {
+        Id = 9,
+        GeslachtId = 3,
+        ReeksTypeId = 2,
+        WedstrijdId = 2,
+        Startuur = "11:00",
+        MaxAantalInschrijvingen = 12,
+        IsVerwijderd = false
+    },
+    new WedstrijdReeks
+    {
+        Id = 10,
+        GeslachtId = 1,
+        ReeksTypeId = 2,
+        WedstrijdId = 2,
+        Startuur = "11:00",
+        MaxAantalInschrijvingen = 16,
+        IsVerwijderd = false
+    }
+);
 
             modelBuilder.Entity<InschrijvingWedstrijd>().ToTable("InschrijvingWedstrijd");
             modelBuilder.Entity<WedstrijdReeks>().ToTable("WedstrijdReeks");
@@ -573,6 +615,16 @@ namespace Zwemclub.Data
                 PlaatsId = 1
             });
 
+            modelBuilder.Entity<Wedstrijd>().HasData(new Wedstrijd
+            {
+                Id = 2,
+                Naam = "Zwemclub wintermeeting",
+                Datum = new DateOnly(2027, 1, 17),
+                DeadlineInschrijven = new DateTime(2027, 1, 10, 20, 0, 0),
+                PlaatsId = 1,
+                IsVerwijderd = false
+            });
+
             modelBuilder.Entity<ReeksType>().HasData(
                 new ReeksType { Id = 1, Naam = "50 meter vrije slag" },
                 new ReeksType { Id = 2, Naam = "100 meter schoolslag" });
@@ -685,9 +737,51 @@ namespace Zwemclub.Data
                     DatumDefinitief = new DateTime(2026, 10, 24, 12, 0, 0)
                 });
 
-            
+            modelBuilder.Entity<InschrijvingWedstrijd>().HasData(
+    // Provisional registration: can be definitively confirmed or cancelled.
+    new InschrijvingWedstrijd
+    {
+        Id = 13,
+        ZwemmerId = "zwemclub-zwemmer-2",
+        WedstrijdReeksId = 7,
+        TrainerId = "zwemclub-trainer-2",
+        DatumInschrijving = new DateTime(2026, 12, 1, 10, 0, 0),
+        DatumDefinitief = null,
+        DatumAnnulatie = null,
+        RedenAnnulatie = null,
+        IsVerwijderd = false
+    },
 
-            
+    // Definitive registration: should appear in the public competition overview.
+    new InschrijvingWedstrijd
+    {
+        Id = 14,
+        ZwemmerId = "zwemclub-zwemmer-3",
+        WedstrijdReeksId = 8,
+        TrainerId = "zwemclub-trainer-2",
+        DatumInschrijving = new DateTime(2026, 12, 2, 11, 0, 0),
+        DatumDefinitief = new DateTime(2026, 12, 2, 12, 0, 0),
+        DatumAnnulatie = null,
+        RedenAnnulatie = null,
+        IsVerwijderd = false
+    },
+
+    // Cancelled registration: should be visible in the trainer's overview.
+    new InschrijvingWedstrijd
+    {
+        Id = 15,
+        ZwemmerId = "zwemclub-zwemmer-6",
+        WedstrijdReeksId = 9,
+        TrainerId = "zwemclub-trainer-2",
+        DatumInschrijving = new DateTime(2026, 12, 3, 10, 0, 0),
+        DatumDefinitief = null,
+        DatumAnnulatie = new DateTime(2026, 12, 4, 10, 0, 0),
+        RedenAnnulatie = "Kan wegens omstandigheden niet deelnemen.",
+        IsVerwijderd = false
+    }
+);
+
+
 
             modelBuilder.Entity<VoogdZwemmer>().HasData(new VoogdZwemmer
             {

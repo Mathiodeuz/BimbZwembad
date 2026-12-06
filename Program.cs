@@ -2,6 +2,7 @@ using Zwemclub.Services.EmailService;
 using Zwemclub.Services.GebruikerVerwijderService;
 using Zwemclub.Services.RegistratieService;
 using Zwemclub.Services.TrainerGroepService;
+using Zwemclub.Services.WedstrijdInschrijvingService;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,6 +27,7 @@ builder.Services.AddIdentity<CustomUser, IdentityRole>(options =>
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IRegistratieService, RegistratieService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
+builder.Services.AddScoped<IWedstrijdInschrijvingService, WedstrijdInschrijvingService>();
 builder.Services.AddScoped<IGebruikerVerwijderService,GebruikerVerwijderService>();
 builder.Services.AddScoped<ITrainerGroepService, TrainerGroepService>();
 builder.Services.AddDistributedMemoryCache();

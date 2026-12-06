@@ -802,6 +802,77 @@ namespace Zwemclub.Data
                 IsSjabloon = true,
                 IsVerwijderd = false
             });
+            modelBuilder.Entity<Mail>().HasData(
+    new Mail
+    {
+        Id = 3,
+        Naam = "InschrijvingWedstrijd",
+        Onderwerp = "Je bent ingeschreven voor een wedstrijd!",
+        Body = """
+            <p>Beste {{Voornaam}},</p>
+
+            <p>Je trainer heeft je ingeschreven voor een wedstrijd!
+            Hieronder vind je alle informatie over je inschrijving.</p>
+
+            <p>
+                <strong>Wedstrijd:</strong> {{WedstrijdNaam}}<br/>
+                <strong>Reeks:</strong> {{ReeksNaam}}<br/>
+                <strong>Datum:</strong> {{DatumWedstrijd}}<br/>
+                <strong>Startuur:</strong> {{Startuur}}<br/>
+                <strong>Locatie:</strong> {{Locatie}}
+            </p>
+
+            <p>Let op: je inschrijving is voorlopig en is nog niet definitief
+            bevestigd door je trainer.</p>
+
+            <p>Zodra je inschrijving definitief bevestigd is, ontvang je
+            hiervan een nieuwe e-mail.</p>
+
+            <p>Veel succes met de voorbereidingen!</p>
+
+            <p>Sportieve groeten,<br/>
+            Het Zwemclub-team</p>
+            """,
+        IsSjabloon = true,
+        IsVerwijderd = false
+    });
+            modelBuilder.Entity<Mail>().HasData(
+    new Mail
+    {
+        Id = 4,
+        Naam = "InschrijvingWedstrijdDefinitief",
+        Onderwerp = "Je wedstrijdinschrijving is definitief bevestigd!",
+        Body = """
+            <p>Beste {{Voornaam}},</p>
+
+            <p>Goed nieuws! Je inschrijving voor onderstaande wedstrijd
+            is definitief bevestigd door je trainer.</p>
+
+            <p>Hieronder vind je alle informatie over de wedstrijd.</p>
+
+            <p>
+                <strong>Wedstrijd:</strong> {{WedstrijdNaam}}<br/>
+                <strong>Reeks:</strong> {{ReeksNaam}}<br/>
+                <strong>Datum:</strong> {{DatumWedstrijd}}<br/>
+                <strong>Startuur:</strong> {{Startuur}}<br/>
+                <strong>Locatie:</strong> {{Locatie}}
+            </p>
+
+            <p>Je deelname is hiermee officieel bevestigd.</p>
+
+            <p>Zorg ervoor dat je tijdig aanwezig bent en voldoende
+            voorbereid aan de start verschijnt.</p>
+
+            <p>Veel succes en zwem ze!</p>
+
+            <p>Sportieve groeten,<br/>
+            Het Zwemclub-team</p>
+            """,
+        IsSjabloon = true,
+        IsVerwijderd = false
+    });
+
+
             //soft deletes
             modelBuilder.Entity<CustomUser>().HasQueryFilter(u => u.IsVerwijderd != true); //dit is een bool?
             modelBuilder.Entity<Wedstrijd>().HasQueryFilter(w => !w.IsVerwijderd);

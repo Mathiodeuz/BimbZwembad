@@ -1,0 +1,89 @@
+﻿@model IEnumerable<Zwemclub.Models.Wedstrijd>
+
+@{
+    ViewData["Title"] = "Wedstrijdresultaten";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Wedstrijdresultaten</h2>
+            <p class="text-muted">
+                Selecteer een afgelopen wedstrijd om resultaten in te voeren.
+            </p>
+        </div>
+    </div>
+
+    @if (TempData["Fout"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Fout"]
+        </div>
+    }
+
+    @if (TempData["Succes"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Succes"]
+        </div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info">
+            Er zijn momenteel geen afgelopen wedstrijden beschikbaar.
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+
+            @foreach (var wedstrijd in Model)
+            {
+                <div class="col-md-6 col-lg-4">
+
+                    <div class="card h-100 shadow-sm">
+
+                        <div class="card-body">
+
+                            <h5 class="card-title">
+                                @wedstrijd.Naam
+                            </h5>
+
+                            <p class="text-muted mb-2">
+                                <i class="bi bi-calendar-event"></i>
+                                @wedstrijd.Datum.ToString("dd/MM/yyyy")
+                            </p>
+
+                            <p class="mb-3">
+                                @wedstrijd.Plaats?.Naam
+                                @if (wedstrijd.Plaats != null)
+                                {
+                                    <span>
+                                        (@wedstrijd.Plaats.Gemeente)
+                                    </span>
+                                }
+                            </p>
+
+                            <a asp-controller="WedstrijdResultaten"
+                               asp-action="Reeksen"
+                               asp-route-wedstrijdId="@wedstrijd.Id"
+                               class="btn btn-primary w-100">
+
+                                Resultaten invoeren
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    }
+
+</div>
+

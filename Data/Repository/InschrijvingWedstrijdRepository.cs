@@ -80,5 +80,40 @@ namespace Zwemclub.Data.Repository
                             : InschrijvingStatusType.Ingeschreven)
                 }).ToListAsync();
         }
+
+        public async Task<IEnumerable<InschrijvingWedstrijd>> GetByTrainerAsync(string trainerId)
+        {
+            return await context.InschrijvingWedstrijden
+            .Include(i => i.Zwemmer)
+            .Include(i => i.WedstrijdReeks)
+            .ThenInclude(r => r.Wedstrijd)
+            .Include(i => i.WedstrijdReeks)
+            .ThenInclude(r => r.ReeksType)
+            .Where(i => i.TrainerId == trainerId && !i.IsVerwijderd)
+            .OrderByDescending(i => i.DatumInschrijving)
+            .ToListAsync();
+        }
+
+        public async Task<IEnumerable<InschrijvingWedstrijd>>
+    GetDefinitieveByReeksEnTrainerAsync(
+        int wedstrijdReeksId,
+        string trainerId)
+        {
+            return await context.InschrijvingWedstrijden
+                .Include(i => i.Zwemmer)
+                .Include(i => i.WedstrijdReeks)
+                    .ThenInclude(r => r.Wedstrijd)
+                .Include(i => i.WedstrijdReeks)
+                    .ThenInclude(r => r.ReeksType)
+                .Where(i =>
+                    i.WedstrijdReeksId == wedstrijdReeksId &&
+                    i.TrainerId == trainerId &&
+                    i.DatumDefinitief != null &&
+                    i.DatumAnnulatie == null &&
+                    !i.IsVerwijderd)
+                .OrderBy(i => i.Zwemmer.Naam)
+                .ThenBy(i => i.Zwemmer.Voornaam)
+                .ToListAsync();
+        }
     }
 }

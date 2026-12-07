@@ -1,0 +1,179 @@
+﻿@model Zwemclub.ViewModels.WedstrijdResultaten.WedstrijdResultatenViewModel
+
+@{
+    ViewData["Title"] = "Resultaten invoeren";
+}
+
+<div class="container mt-4">
+
+    <div class="mb-4">
+
+        <a asp-controller="WedstrijdResultaten"
+           asp-action="Reeksen"
+           asp-route-wedstrijdId="@Model.WedstrijdId"
+           class="btn btn-outline-secondary btn-sm mb-3">
+
+            <i class="bi bi-arrow-left"></i>
+            Terug naar wedstrijdreeksen
+
+        </a>
+
+        <h2>Resultaten invoeren</h2>
+
+        <h5 class="text-muted">
+            @Model.WedstrijdNaam
+        </h5>
+
+        <p class="mb-0">
+            Wedstrijdreeks: <strong>@Model.ReeksNaam</strong>
+        </p>
+
+    </div>
+
+    @if (TempData["Fout"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Fout"]
+        </div>
+    }
+
+    @if (TempData["Succes"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Succes"]
+        </div>
+    }
+
+    <div asp-validation-summary="All"
+         class="alert alert-danger">
+    </div>
+
+    @if (Model.Resultaten == null || !Model.Resultaten.Any())
+    {
+        <div class="alert alert-info">
+            Er zijn geen definitief ingeschreven zwemmers
+            uit jouw groep voor deze wedstrijdreeks.
+        </div>
+    }
+    else
+    {
+        <form asp-controller="WedstrijdResultaten"
+              asp-action="Opslaan"
+              method="post">
+
+            <input type="hidden"
+                   asp-for="WedstrijdId" />
+
+            <input type="hidden"
+                   asp-for="WedstrijdReeksId" />
+
+            <div class="card shadow-sm">
+
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        Deelnemende zwemmers
+                    </h5>
+                </div>
+
+                <div class="card-body p-0">
+
+                    <div class="table-responsive">
+
+                        <table class="table table-hover align-middle mb-0">
+
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Naam zwemmer</th>
+                                    <th>Behaalde tijd</th>
+                                    <th>Eindplaats</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                @for (int i = 0;
+                                      i < Model.Resultaten.Count;
+                                      i++)
+                                {
+                                    <tr>
+
+                                        <td>
+                                            <strong>
+                                                @Model.Resultaten[i].ZwemmerNaam
+                                            </strong>
+
+                                            <input type="hidden"
+                                                   asp-for="Resultaten[i].InschrijvingWedstrijdId" />
+                                        </td>
+
+                                        <td>
+
+                                            <input asp-for="Resultaten[i].BehaaldeTijd"
+                                                   class="form-control"
+                                                   placeholder="Bijv. 32.45" />
+
+                                            <span asp-validation-for="Resultaten[i].BehaaldeTijd"
+                                                  class="text-danger small">
+                                            </span>
+
+                                        </td>
+
+                                        <td>
+
+                                            <input asp-for="Resultaten[i].BehaaldePlaats"
+                                                   class="form-control"
+                                                   placeholder="Bijv. 1"
+                                                   inputmode="numeric" />
+
+                                            <span asp-validation-for="Resultaten[i].BehaaldePlaats"
+                                                  class="text-danger small">
+                                            </span>
+
+                                        </td>
+
+                                    </tr>
+                                }
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+                <div class="card-footer bg-white">
+
+                    <div class="d-flex justify-content-between
+                        align-items-center flex-wrap gap-2">
+
+                        <small class="text-muted">
+                            Gebruik bijvoorbeeld 32.45 of 1:02.45
+                            voor de behaalde tijd.
+                        </small>
+
+                        <button type="submit"
+                                class="btn btn-success">
+
+                            <i class="bi bi-save"></i>
+                            Resultaten opslaan
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </form>
+    }
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
+

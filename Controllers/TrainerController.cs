@@ -1,11 +1,15 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Zwemclub.Services.TrainerGroepService;
+using Zwemclub.Services.WedstrijdInschrijvingService;
 using Zwemclub.ViewModels.Trainer;
 
 namespace Zwemclub.Controllers
 {
     [Authorize(Roles = "Trainer")]
-    public class TrainerController(UserManager<CustomUser> userManager, ITrainerGroepService trainerGroepService) : Controller
+    public class TrainerController(UserManager<CustomUser> userManager
+        , ITrainerGroepService trainerGroepService,
+        IWedstrijdInschrijvingService wedstrijdInschrijvingService,
+        IUnitOfWork unitOfWork) : Controller
     {
         [HttpGet]
         public async Task<IActionResult> Index()
@@ -160,5 +164,297 @@ namespace Zwemclub.Controllers
 
             return RedirectToAction(nameof(Details), new { id = zwemmerId });
         }
+
+
+        // ==========================================
+        // WEDSTRIJDEN OVERZICHT
+        // ==========================================
+
+        [HttpGet]
+        public async Task<IActionResult> Wedstrijden()
+        {
+            var wedstrijden =
+                await unitOfWork.Wedstrijden.GetOpenVoorInschrijvingAsync();
+
+            var viewModel = new TrainerWedstrijdenViewModel
+            {
+                Wedstrijden = wedstrijden
+                    .Where(w => !w.IsVerwijderd)
+                    .OrderBy(w => w.Datum)
+                    .ToList()
+            };
+
+            return View(viewModel);
+        }
+
+        // ==========================================
+        // ZWEMMERS INSCHRIJVEN
+        // ==========================================
+
+        [HttpGet]
+        public async Task<IActionResult> Inschrijven(
+            int id,
+            int? reeksId)
+        {
+            var trainerId = userManager.GetUserId(User);
+
+            if (trainerId == null)
+                return Forbid();
+
+            var wedstrijd =
+                await unitOfWork.Wedstrijden.GetWithReeksenAsync(id);
+
+            if (wedstrijd == null || wedstrijd.IsVerwijderd)
+                return NotFound();
+
+            if (wedstrijd.DeadlineInschrijven < DateTime.Now)
+            {
+                TempData["Error"] =
+                    "De inschrijvingsdeadline voor deze wedstrijd is verstreken.";
+
+                return RedirectToAction(nameof(Wedstrijden));
+            }
+
+            var reeksen =
+                (await unitOfWork.WedstrijdReeksen
+                    .GetByWedstrijdAsync(id))
+                .Where(r => !r.IsVerwijderd)
+                .ToList();
+
+            var reeksViewModels = new List<TrainerWedstrijdReeksViewModel>();
+
+            foreach (var reeks in reeksen)
+            {
+                var aantal =
+                    await unitOfWork.WedstrijdReeksen
+                        .GetAantalInschrijvingenAsync(reeks.Id);
+
+                reeksViewModels.Add(new TrainerWedstrijdReeksViewModel
+                {
+                    Id = reeks.Id,
+                    ReeksNaam = reeks.ReeksType?.Naam ?? "Onbekende reeks",
+                    Geslacht = reeks.Geslacht?.Naam ?? "Onbekend",
+                    Startuur = reeks.Startuur,
+                    MaxAantalInschrijvingen = reeks.MaxAantalInschrijvingen,
+                    AantalInschrijvingen = aantal
+                });
+            }
+
+            var viewModel = new TrainerWedstrijdInschrijvingViewModel
+            {
+                Wedstrijd = wedstrijd,
+                Reeksen = reeksViewModels,
+                GeselecteerdeReeksId = reeksId
+            };
+
+            if (reeksId.HasValue)
+            {
+                var geselecteerdeReeks =
+                    reeksen.FirstOrDefault(r => r.Id == reeksId.Value);
+
+                if (geselecteerdeReeks == null)
+                    return NotFound();
+
+                var actieveZwemmers =
+                    await unitOfWork.TrainerGroepen
+                        .GetActieveZwemmersAsync(trainerId);
+
+                var beschikbareZwemmers =
+                    new List<TrainerZwemmerSelectieViewModel>();
+
+                foreach (var koppeling in actieveZwemmers)
+                {
+                    var zwemmer = koppeling.Zwemmer;
+
+                    if (zwemmer == null || !zwemmer.IsActief)
+                        continue;
+
+                    // Alleen zwemmers met hetzelfde geslacht als de reeks tonen.
+                    if (zwemmer.GeslachtId != geselecteerdeReeks.GeslachtId)
+                        continue;
+
+                    // Controleer of de zwemmer al ingeschreven is.
+                    var bestaat =
+                        await unitOfWork.InschrijvingWedstrijden
+                            .BestaatAsync(zwemmer.Id, reeksId.Value);
+
+                    if (bestaat)
+                        continue;
+
+                    beschikbareZwemmers.Add(new TrainerZwemmerSelectieViewModel
+                    {
+                        Id = zwemmer.Id,
+                        Naam = zwemmer.Naam ?? string.Empty,
+                        Voornaam = zwemmer.Voornaam ?? string.Empty,
+                        UniekNummer = zwemmer.UniekNummer
+                    });
+                }
+
+                viewModel.Zwemmers = beschikbareZwemmers
+                    .DistinctBy(z => z.Id)
+                    .OrderBy(z => z.Naam)
+                    .ThenBy(z => z.Voornaam)
+                    .ToList();
+            }
+
+            return View(viewModel);
+        }
+
+        // ==========================================
+        // GESELECTEERDE ZWEMMERS REGISTREREN
+        // ==========================================
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RegistreerZwemmers(
+            int wedstrijdReeksId,
+            List<string> zwemmerIds)
+        {
+            var trainerId = userManager.GetUserId(User);
+
+            if (trainerId == null)
+                return Forbid();
+
+            var reeks =
+                await unitOfWork.WedstrijdReeksen
+                    .GetByIdAsync(wedstrijdReeksId);
+
+            if (reeks == null)
+                return NotFound();
+
+            try
+            {
+                await wedstrijdInschrijvingService.RegistreerZwemmersAsync(
+                    trainerId,
+                    wedstrijdReeksId,
+                    zwemmerIds);
+
+                TempData["Success"] =
+                    "De geselecteerde zwemmers werden succesvol ingeschreven.";
+            }
+            catch (InvalidOperationException ex)
+            {
+                TempData["Error"] = ex.Message;
+            }
+
+            return RedirectToAction(
+                nameof(Inschrijven),
+                new
+                {
+                    id = reeks.WedstrijdId,
+                    reeksId = wedstrijdReeksId
+                });
+        }
+
+        // ==========================================
+        // MIJN WEDSTRIJDINSCHRIJVINGEN
+        // ==========================================
+
+        [HttpGet]
+        public async Task<IActionResult> MijnInschrijvingen()
+        {
+            var trainerId = userManager.GetUserId(User);
+
+            if (trainerId == null)
+                return Forbid();
+
+            var inschrijvingen =
+                await unitOfWork.InschrijvingWedstrijden
+                    .GetByTrainerAsync(trainerId);
+
+            var viewModel = new TrainerMijnInschrijvingenViewModel
+            {
+                Inschrijvingen = inschrijvingen
+                    .Where(i => !i.IsVerwijderd)
+                    .Select(i => new TrainerInschrijvingItemViewModel
+                    {
+                        Id = i.Id,
+
+                        ZwemmerNaam =
+                            $"{i.Zwemmer?.Voornaam} {i.Zwemmer?.Naam}",
+
+                        WedstrijdNaam =
+                            i.WedstrijdReeks?.Wedstrijd?.Naam ?? "Onbekend",
+
+                        ReeksNaam =
+                            i.WedstrijdReeks?.ReeksType?.Naam ?? "Onbekend",
+
+                        WedstrijdDatum =
+                            i.WedstrijdReeks?.Wedstrijd?.Datum ?? default,
+
+                        Startuur =
+                            i.WedstrijdReeks?.Startuur ?? string.Empty,
+
+                        DatumInschrijving = i.DatumInschrijving,
+                        DatumDefinitief = i.DatumDefinitief,
+                        DatumAnnulatie = i.DatumAnnulatie,
+                        RedenAnnulatie = i.RedenAnnulatie
+                    })
+                    .ToList()
+            };
+
+            return View(viewModel);
+        }
+
+        // ==========================================
+        // INSCHRIJVING DEFINITIEF BEVESTIGEN
+        // ==========================================
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Bevestig(int id)
+        {
+            var trainerId = userManager.GetUserId(User);
+
+            if (trainerId == null)
+                return Forbid();
+
+            try
+            {
+                await wedstrijdInschrijvingService
+                    .BevestigInschrijvingAsync(trainerId, id);
+
+                TempData["Success"] =
+                    "De inschrijving werd definitief bevestigd.";
+            }
+            catch (InvalidOperationException ex)
+            {
+                TempData["Error"] = ex.Message;
+            }
+
+            return RedirectToAction(nameof(MijnInschrijvingen));
+        }
+
+        // ==========================================
+        // INSCHRIJVING ANNULEREN
+        // ==========================================
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Annuleer(
+            int id,
+            string reden)
+        {
+            var trainerId = userManager.GetUserId(User);
+
+            if (trainerId == null)
+                return Forbid();
+
+            try
+            {
+                await wedstrijdInschrijvingService
+                    .AnnuleerInschrijvingAsync(trainerId, id, reden);
+
+                TempData["Success"] =
+                    "De inschrijving werd geannuleerd.";
+            }
+            catch (InvalidOperationException ex)
+            {
+                TempData["Error"] = ex.Message;
+            }
+
+            return RedirectToAction(nameof(MijnInschrijvingen));
+        }
+
     }
 }

@@ -948,6 +948,10 @@ namespace Zwemclub.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 
+                    b.Property<string>("TrainerId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<int>("WedstrijdReeksId")
                         .HasColumnType("int");
 
@@ -957,6 +961,8 @@ namespace Zwemclub.Migrations
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("TrainerId");
 
                     b.HasIndex("WedstrijdReeksId");
 
@@ -970,6 +976,7 @@ namespace Zwemclub.Migrations
                             Id = 1,
                             DatumInschrijving = new DateTime(2026, 10, 20, 18, 0, 0, 0, DateTimeKind.Unspecified),
                             IsVerwijderd = false,
+                            TrainerId = "",
                             WedstrijdReeksId = 1,
                             ZwemmerId = "zwemclub-zwemmer"
                         },
@@ -979,6 +986,7 @@ namespace Zwemclub.Migrations
                             DatumDefinitief = new DateTime(2026, 10, 24, 12, 0, 0, 0, DateTimeKind.Unspecified),
                             DatumInschrijving = new DateTime(2026, 10, 23, 18, 0, 0, 0, DateTimeKind.Unspecified),
                             IsVerwijderd = false,
+                            TrainerId = "",
                             WedstrijdReeksId = 4,
                             ZwemmerId = "zwemclub-zwemmer"
                         },
@@ -988,6 +996,7 @@ namespace Zwemclub.Migrations
                             DatumDefinitief = new DateTime(2026, 10, 24, 12, 0, 0, 0, DateTimeKind.Unspecified),
                             DatumInschrijving = new DateTime(2026, 10, 23, 18, 0, 0, 0, DateTimeKind.Unspecified),
                             IsVerwijderd = false,
+                            TrainerId = "",
                             WedstrijdReeksId = 1,
                             ZwemmerId = "zwemclub-zwemmer-2"
                         },
@@ -997,6 +1006,7 @@ namespace Zwemclub.Migrations
                             DatumDefinitief = new DateTime(2026, 10, 24, 12, 0, 0, 0, DateTimeKind.Unspecified),
                             DatumInschrijving = new DateTime(2026, 10, 23, 18, 0, 0, 0, DateTimeKind.Unspecified),
                             IsVerwijderd = false,
+                            TrainerId = "",
                             WedstrijdReeksId = 4,
                             ZwemmerId = "zwemclub-zwemmer-2"
                         },
@@ -1006,6 +1016,7 @@ namespace Zwemclub.Migrations
                             DatumDefinitief = new DateTime(2026, 10, 24, 12, 0, 0, 0, DateTimeKind.Unspecified),
                             DatumInschrijving = new DateTime(2026, 10, 23, 18, 0, 0, 0, DateTimeKind.Unspecified),
                             IsVerwijderd = false,
+                            TrainerId = "",
                             WedstrijdReeksId = 2,
                             ZwemmerId = "zwemclub-zwemmer-3"
                         },
@@ -1015,6 +1026,7 @@ namespace Zwemclub.Migrations
                             DatumDefinitief = new DateTime(2026, 10, 24, 12, 0, 0, 0, DateTimeKind.Unspecified),
                             DatumInschrijving = new DateTime(2026, 10, 23, 18, 0, 0, 0, DateTimeKind.Unspecified),
                             IsVerwijderd = false,
+                            TrainerId = "",
                             WedstrijdReeksId = 5,
                             ZwemmerId = "zwemclub-zwemmer-3"
                         },
@@ -1024,6 +1036,7 @@ namespace Zwemclub.Migrations
                             DatumDefinitief = new DateTime(2026, 10, 24, 12, 0, 0, 0, DateTimeKind.Unspecified),
                             DatumInschrijving = new DateTime(2026, 10, 23, 18, 0, 0, 0, DateTimeKind.Unspecified),
                             IsVerwijderd = false,
+                            TrainerId = "",
                             WedstrijdReeksId = 3,
                             ZwemmerId = "zwemclub-zwemmer-4"
                         },
@@ -1033,6 +1046,7 @@ namespace Zwemclub.Migrations
                             DatumDefinitief = new DateTime(2026, 10, 24, 12, 0, 0, 0, DateTimeKind.Unspecified),
                             DatumInschrijving = new DateTime(2026, 10, 23, 18, 0, 0, 0, DateTimeKind.Unspecified),
                             IsVerwijderd = false,
+                            TrainerId = "",
                             WedstrijdReeksId = 6,
                             ZwemmerId = "zwemclub-zwemmer-4"
                         },
@@ -1042,6 +1056,7 @@ namespace Zwemclub.Migrations
                             DatumDefinitief = new DateTime(2026, 10, 24, 12, 0, 0, 0, DateTimeKind.Unspecified),
                             DatumInschrijving = new DateTime(2026, 10, 23, 18, 0, 0, 0, DateTimeKind.Unspecified),
                             IsVerwijderd = false,
+                            TrainerId = "",
                             WedstrijdReeksId = 1,
                             ZwemmerId = "zwemclub-zwemmer-5"
                         },
@@ -1051,6 +1066,7 @@ namespace Zwemclub.Migrations
                             DatumDefinitief = new DateTime(2026, 10, 24, 12, 0, 0, 0, DateTimeKind.Unspecified),
                             DatumInschrijving = new DateTime(2026, 10, 23, 18, 0, 0, 0, DateTimeKind.Unspecified),
                             IsVerwijderd = false,
+                            TrainerId = "",
                             WedstrijdReeksId = 4,
                             ZwemmerId = "zwemclub-zwemmer-5"
                         },
@@ -1060,6 +1076,7 @@ namespace Zwemclub.Migrations
                             DatumDefinitief = new DateTime(2026, 10, 24, 12, 0, 0, 0, DateTimeKind.Unspecified),
                             DatumInschrijving = new DateTime(2026, 10, 23, 18, 0, 0, 0, DateTimeKind.Unspecified),
                             IsVerwijderd = false,
+                            TrainerId = "",
                             WedstrijdReeksId = 2,
                             ZwemmerId = "zwemclub-zwemmer-6"
                         },
@@ -1069,7 +1086,38 @@ namespace Zwemclub.Migrations
                             DatumDefinitief = new DateTime(2026, 10, 24, 12, 0, 0, 0, DateTimeKind.Unspecified),
                             DatumInschrijving = new DateTime(2026, 10, 23, 18, 0, 0, 0, DateTimeKind.Unspecified),
                             IsVerwijderd = false,
+                            TrainerId = "",
                             WedstrijdReeksId = 5,
+                            ZwemmerId = "zwemclub-zwemmer-6"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            DatumInschrijving = new DateTime(2026, 12, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsVerwijderd = false,
+                            TrainerId = "zwemclub-trainer-2",
+                            WedstrijdReeksId = 7,
+                            ZwemmerId = "zwemclub-zwemmer-2"
+                        },
+                        new
+                        {
+                            Id = 14,
+                            DatumDefinitief = new DateTime(2026, 12, 2, 12, 0, 0, 0, DateTimeKind.Unspecified),
+                            DatumInschrijving = new DateTime(2026, 12, 2, 11, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsVerwijderd = false,
+                            TrainerId = "zwemclub-trainer-2",
+                            WedstrijdReeksId = 8,
+                            ZwemmerId = "zwemclub-zwemmer-3"
+                        },
+                        new
+                        {
+                            Id = 15,
+                            DatumAnnulatie = new DateTime(2026, 12, 4, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            DatumInschrijving = new DateTime(2026, 12, 3, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsVerwijderd = false,
+                            RedenAnnulatie = "Kan wegens omstandigheden niet deelnemen.",
+                            TrainerId = "zwemclub-trainer-2",
+                            WedstrijdReeksId = 9,
                             ZwemmerId = "zwemclub-zwemmer-6"
                         });
                 });
@@ -1129,6 +1177,24 @@ namespace Zwemclub.Migrations
                             IsVerwijderd = false,
                             Naam = "WachtwoordInstellenZwemmer",
                             Onderwerp = "Stel je wachtwoord in voor Zwemclub"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Body = "<p>Beste {{Voornaam}},</p>\r\n\r\n<p>Je trainer heeft je ingeschreven voor een wedstrijd!\r\nHieronder vind je alle informatie over je inschrijving.</p>\r\n\r\n<p>\r\n    <strong>Wedstrijd:</strong> {{WedstrijdNaam}}<br/>\r\n    <strong>Reeks:</strong> {{ReeksNaam}}<br/>\r\n    <strong>Datum:</strong> {{DatumWedstrijd}}<br/>\r\n    <strong>Startuur:</strong> {{Startuur}}<br/>\r\n    <strong>Locatie:</strong> {{Locatie}}\r\n</p>\r\n\r\n<p>Let op: je inschrijving is voorlopig en is nog niet definitief\r\nbevestigd door je trainer.</p>\r\n\r\n<p>Zodra je inschrijving definitief bevestigd is, ontvang je\r\nhiervan een nieuwe e-mail.</p>\r\n\r\n<p>Veel succes met de voorbereidingen!</p>\r\n\r\n<p>Sportieve groeten,<br/>\r\nHet Zwemclub-team</p>",
+                            IsSjabloon = true,
+                            IsVerwijderd = false,
+                            Naam = "InschrijvingWedstrijd",
+                            Onderwerp = "Je bent ingeschreven voor een wedstrijd!"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Body = "<p>Beste {{Voornaam}},</p>\r\n\r\n<p>Goed nieuws! Je inschrijving voor onderstaande wedstrijd\r\nis definitief bevestigd door je trainer.</p>\r\n\r\n<p>Hieronder vind je alle informatie over de wedstrijd.</p>\r\n\r\n<p>\r\n    <strong>Wedstrijd:</strong> {{WedstrijdNaam}}<br/>\r\n    <strong>Reeks:</strong> {{ReeksNaam}}<br/>\r\n    <strong>Datum:</strong> {{DatumWedstrijd}}<br/>\r\n    <strong>Startuur:</strong> {{Startuur}}<br/>\r\n    <strong>Locatie:</strong> {{Locatie}}\r\n</p>\r\n\r\n<p>Je deelname is hiermee officieel bevestigd.</p>\r\n\r\n<p>Zorg ervoor dat je tijdig aanwezig bent en voldoende\r\nvoorbereid aan de start verschijnt.</p>\r\n\r\n<p>Veel succes en zwem ze!</p>\r\n\r\n<p>Sportieve groeten,<br/>\r\nHet Zwemclub-team</p>",
+                            IsSjabloon = true,
+                            IsVerwijderd = false,
+                            Naam = "InschrijvingWedstrijdDefinitief",
+                            Onderwerp = "Je wedstrijdinschrijving is definitief bevestigd!"
                         });
                 });
 
@@ -1493,6 +1559,15 @@ namespace Zwemclub.Migrations
                             IsVerwijderd = false,
                             Naam = "Zwemclub herfstmeeting",
                             PlaatsId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Datum = new DateOnly(2027, 1, 17),
+                            DeadlineInschrijven = new DateTime(2027, 1, 10, 20, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsVerwijderd = false,
+                            Naam = "Zwemclub wintermeeting",
+                            PlaatsId = 1
                         });
                 });
 
@@ -1587,6 +1662,46 @@ namespace Zwemclub.Migrations
                         },
                         new
                         {
+                            Id = 7,
+                            GeslachtId = 1,
+                            IsVerwijderd = false,
+                            MaxAantalInschrijvingen = 12,
+                            ReeksTypeId = 1,
+                            Startuur = "10:00",
+                            WedstrijdId = 2
+                        },
+                        new
+                        {
+                            Id = 8,
+                            GeslachtId = 2,
+                            IsVerwijderd = false,
+                            MaxAantalInschrijvingen = 12,
+                            ReeksTypeId = 1,
+                            Startuur = "10:30",
+                            WedstrijdId = 2
+                        },
+                        new
+                        {
+                            Id = 9,
+                            GeslachtId = 3,
+                            IsVerwijderd = false,
+                            MaxAantalInschrijvingen = 12,
+                            ReeksTypeId = 2,
+                            Startuur = "11:00",
+                            WedstrijdId = 2
+                        },
+                        new
+                        {
+                            Id = 10,
+                            GeslachtId = 1,
+                            IsVerwijderd = false,
+                            MaxAantalInschrijvingen = 16,
+                            ReeksTypeId = 2,
+                            Startuur = "11:00",
+                            WedstrijdId = 2
+                        },
+                        new
+                        {
                             Id = 1,
                             GeslachtId = 1,
                             IsVerwijderd = false,
@@ -1660,6 +1775,10 @@ namespace Zwemclub.Migrations
 
             modelBuilder.Entity("Zwemclub.Models.InschrijvingWedstrijd", b =>
                 {
+                    b.HasOne("Zwemclub.Models.CustomUser", "Trainer")
+                        .WithMany()
+                        .HasForeignKey("TrainerId");
+
                     b.HasOne("Zwemclub.Models.WedstrijdReeks", "WedstrijdReeks")
                         .WithMany("Inschrijvingen")
                         .HasForeignKey("WedstrijdReeksId")
@@ -1671,6 +1790,8 @@ namespace Zwemclub.Migrations
                         .HasForeignKey("ZwemmerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Trainer");
 
                     b.Navigation("WedstrijdReeks");
 

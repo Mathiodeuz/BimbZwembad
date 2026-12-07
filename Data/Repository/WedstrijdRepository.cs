@@ -2,6 +2,8 @@
 {
     public class WedstrijdRepository(ZwemclubContext context) : GenericRepository<Wedstrijd>(context), IWedstrijdRepository
     {
+        
+
         public async Task<IEnumerable<Wedstrijd>> GetAlleWedstrijdenAsync()
         {
             return await context.Wedstrijden
@@ -22,30 +24,41 @@
         public async Task<IEnumerable<Wedstrijd>> GetOpenVoorInschrijvingAsync()
         {
             return await context.Wedstrijden
-                .Where(w => w.DeadlineInschrijven >= DateTime.Now)
-                .OrderBy(w => w.DeadlineInschrijven)
-                .ToListAsync();
+        .Include(w => w.Plaats)
+        .Where(w =>
+            w.DeadlineInschrijven >= DateTime.Now &&
+            !w.IsVerwijderd)
+        .OrderBy(w => w.DeadlineInschrijven)
+        .ToListAsync();
         }
 
         public async Task<Wedstrijd?> GetPubliekAsync(int id)
         {
             return await context.Wedstrijden
-                .Include(w => w.Plaats)
-                .Include(w => w.Reeksen).ThenInclude(r => r.ReeksType)
-                .Include(w => w.Reeksen)
-                    .ThenInclude(r => r.Inschrijvingen
-                        .Where(i => i.DatumDefinitief != null && i.DatumAnnulatie == null))
-                    .ThenInclude(i => i.Zwemmer)
-                .AsSplitQuery()
-                .FirstOrDefaultAsync(w => w.Id == id);
+        .Where(w => w.Id == id && !w.IsVerwijderd)
+        .Include(w => w.Plaats)
+        .Include(w => w.Reeksen.Where(r => !r.IsVerwijderd))
+            .ThenInclude(r => r.ReeksType)
+        .Include(w => w.Reeksen.Where(r => !r.IsVerwijderd))
+            .ThenInclude(r => r.Inschrijvingen.Where(i =>
+                i.DatumDefinitief != null &&
+                i.DatumAnnulatie == null &&
+                !i.IsVerwijderd))
+                .ThenInclude(i => i.Zwemmer)
+        .AsSplitQuery()
+        .FirstOrDefaultAsync();
         }
 
         public async Task<Wedstrijd?> GetWithReeksenAsync(int id)
         {
             return await context.Wedstrijden
-                .Include(w => w.Plaats)
-                .Include(w => w.Reeksen)
-                .FirstOrDefaultAsync(w => w.Id == id);
+            .Include(w => w.Plaats)
+            .Include(w => w.Reeksen.Where(r => !r.IsVerwijderd))
+            .ThenInclude(r => r.ReeksType)
+            .Include(w => w.Reeksen.Where(r => !r.IsVerwijderd))
+            .ThenInclude(r => r.Geslacht)
+            .FirstOrDefaultAsync(w =>
+            w.Id == id && !w.IsVerwijderd);
         }
     }
 }

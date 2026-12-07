@@ -1,8 +1,185 @@
+@model IEnumerable<Zwemclub.Models.Wedstrijd>
+
 @{
     ViewData["Title"] = "Wedstrijden";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Wedstrijden</h1>
-    <p></p>
+<div class="container mt-4 mb-5">
+
+    <div class="mb-4">
+        <h1>Wedstrijden</h1>
+        <p class="text-muted">
+            Bekijk de wedstrijden, wedstrijdreeksen en behaalde resultaten.
+        </p>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            Er zijn momenteel geen wedstrijden beschikbaar.
+        </div>
+    }
+    else
+    {
+        @foreach (var wedstrijd in Model.OrderByDescending(w => w.Datum))
+        {
+            var geslachten = wedstrijd.Reeksen
+                .Where(r => r.Geslacht != null)
+                .Select(r => r.Geslacht!.Naam)
+                .Distinct()
+                .ToList();
+
+            <details class="card shadow-sm mb-3">
+
+                <summary class="card-header p-3"
+                         style="cursor: pointer; list-style: none;">
+
+                    <div class="d-flex justify-content-between
+                        align-items-center flex-wrap gap-3">
+
+                        <div>
+                            <h4 class="mb-2">
+                                @wedstrijd.Naam
+                            </h4>
+
+                            <div class="text-muted">
+                                <i class="bi bi-calendar-event"></i>
+                                @wedstrijd.Datum.ToString("dd/MM/yyyy")
+
+                                @if (wedstrijd.Plaats != null)
+                                {
+                                    <span class="ms-3">
+                                        <i class="bi bi-geo-alt"></i>
+                                        @wedstrijd.Plaats.Naam
+                                    </span>
+                                }
+                            </div>
+
+                            <div class="mt-2">
+                                @foreach (var geslacht in geslachten)
+                                {
+                                    <span class="badge bg-secondary me-1">
+                                        @geslacht
+                                    </span>
+                                }
+                            </div>
+                        </div>
+
+                        <span class="text-primary">
+                            Bekijk wedstrijd
+                            <i class="bi bi-chevron-down"></i>
+                        </span>
+
+                    </div>
+                </summary>
+
+                <div class="card-body">
+
+                    @if (!wedstrijd.Reeksen.Any())
+                    {
+                        <p class="text-muted">
+                            Er zijn geen wedstrijdreeksen beschikbaar.
+                        </p>
+                    }
+                    else
+                    {
+                        @foreach (var reeks in wedstrijd.Reeksen
+                            .OrderBy(r => r.Startuur))
+                        {
+                            <details class="border rounded mb-3">
+
+                                <summary class="p-3"
+                                         style="cursor: pointer;">
+
+                                    <div class="d-flex justify-content-between
+                                        align-items-center flex-wrap gap-2">
+
+                                        <div>
+                                            <strong>
+                                                @reeks.ReeksType?.Naam
+                                            </strong>
+
+                                            <div class="mt-1">
+                                                <span class="badge bg-info text-dark">
+                                                    @(reeks.Geslacht?.Naam ?? "Onbekend")
+                                                </span>
+
+                                                <span class="text-muted ms-2">
+                                                    Startuur: @reeks.Startuur
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <span class="text-primary">
+                                            Bekijk deelnemers
+                                        </span>
+
+                                    </div>
+
+                                </summary>
+
+                                <div class="p-3 border-top">
+
+                                    @if (reeks.Inschrijvingen == null ||
+                                         !reeks.Inschrijvingen.Any())
+                                    {
+                                        <p class="text-muted mb-0">
+                                            Er zijn geen definitieve inschrijvingen.
+                                        </p>
+                                    }
+                                    else
+                                    {
+                                        <div class="table-responsive">
+                                            <table class="table table-striped
+                                                table-hover align-middle">
+
+                                                <thead>
+                                                    <tr>
+                                                        <th>Zwemmer</th>
+                                                        <th>Behaalde tijd</th>
+                                                        <th>Behaalde plaats</th>
+                                                    </tr>
+                                                </thead>
+
+                                                <tbody>
+                                                    @foreach (var inschrijving in reeks.Inschrijvingen
+                                                        .OrderBy(i => i.Zwemmer?.Naam))
+                                                    {
+                                                        <tr>
+                                                            <td>
+                                                                @inschrijving.Zwemmer?.Voornaam
+                                                                @inschrijving.Zwemmer?.Naam
+                                                            </td>
+
+                                                            <td>
+                                                                @(string.IsNullOrWhiteSpace(inschrijving.BehaaldeTijd)
+                                                                    ? "-"
+                                                                    : inschrijving.BehaaldeTijd)
+                                                            </td>
+
+                                                            <td>
+                                                                @(string.IsNullOrWhiteSpace(inschrijving.BehaaldePlaats)
+                                                                    ? "-"
+                                                                    : inschrijving.BehaaldePlaats)
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+
+                                            </table>
+                                        </div>
+                                    }
+
+                                </div>
+
+                            </details>
+                        }
+                    }
+
+                </div>
+
+            </details>
+        }
+    }
+
 </div>

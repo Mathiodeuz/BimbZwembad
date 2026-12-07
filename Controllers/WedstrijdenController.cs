@@ -14,12 +14,24 @@ namespace Zwemclub.Controllers
         IUnitOfWork unitOfWork,
         IEmailService emailService) : Controller
     {
-        [AllowAnonymous] 
+        [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult> Index()
         {
-            var wedstrijden = await unitOfWork.Wedstrijden.GetAllAsync(); 
-            return View(wedstrijden); 
+            var basisWedstrijden = await unitOfWork.Wedstrijden.GetAllAsync();
+
+            var wedstrijden = new List<Wedstrijd>();
+
+            foreach (var wedstrijd in basisWedstrijden.Where(w => !w.IsVerwijderd))
+            {
+                var volledigeWedstrijd =
+                    await unitOfWork.Wedstrijden.GetPubliekAsync(wedstrijd.Id);
+
+                if (volledigeWedstrijd != null)
+                    wedstrijden.Add(volledigeWedstrijd);
+            }
+
+            return View(wedstrijden.OrderByDescending(w => w.Datum));
         }
 
         [HttpGet]

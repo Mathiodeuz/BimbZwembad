@@ -35,18 +35,20 @@
         public async Task<Wedstrijd?> GetPubliekAsync(int id)
         {
             return await context.Wedstrijden
-        .Where(w => w.Id == id && !w.IsVerwijderd)
-        .Include(w => w.Plaats)
-        .Include(w => w.Reeksen.Where(r => !r.IsVerwijderd))
-            .ThenInclude(r => r.ReeksType)
-        .Include(w => w.Reeksen.Where(r => !r.IsVerwijderd))
-            .ThenInclude(r => r.Inschrijvingen.Where(i =>
-                i.DatumDefinitief != null &&
-                i.DatumAnnulatie == null &&
-                !i.IsVerwijderd))
+            .Where(w => w.Id == id && !w.IsVerwijderd)
+            .Include(w => w.Plaats)
+            .Include(w => w.Reeksen.Where(r => !r.IsVerwijderd))
+                .ThenInclude(r => r.ReeksType)
+            .Include(w => w.Reeksen.Where(r => !r.IsVerwijderd))
+                .ThenInclude(r => r.Geslacht)
+            .Include(w => w.Reeksen.Where(r => !r.IsVerwijderd))
+                .ThenInclude(r => r.Inschrijvingen.Where(i =>
+                    i.DatumDefinitief != null &&
+                    i.DatumAnnulatie == null &&
+                    !i.IsVerwijderd))
                 .ThenInclude(i => i.Zwemmer)
-        .AsSplitQuery()
-        .FirstOrDefaultAsync();
+            .AsSplitQuery()
+            .FirstOrDefaultAsync();
         }
 
         public async Task<Wedstrijd?> GetWithReeksenAsync(int id)

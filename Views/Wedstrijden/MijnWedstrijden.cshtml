@@ -82,13 +82,20 @@
                                 }
                             </td>
                             <td class="text-end">
-                                <a asp-action="Details"
-                                   asp-route-id="@item.WedstrijdId"
-                                   class="btn btn-sm btn-outline-secondary">
-                                    Details
-                                </a>
+                                @if (!item.IsGeannuleerd && !item.IsDefinitiefBevestigd && item.InschrijvingId.HasValue)
+                                {
+                                    <button type="button"
+                                            class="btn btn-sm btn-success"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#bevestigWedstrijdModal"
+                                            data-inschrijving-id="@item.InschrijvingId.Value"
+                                            data-wedstrijd-naam="@item.WedstrijdNaam"
+                                            data-reeks="@item.Reeks">
+                                        Definitief bevestigen
+                                    </button>
+                                }
 
-                                @if (item.KanZelfstandigAnnuleren)
+                                @if (item.KanZelfstandigAnnuleren && !item.IsDefinitiefBevestigd)
                                 {
                                     <a asp-action="Annuleren"
                                        asp-route-inschrijvingId="@item.InschrijvingId"
@@ -126,7 +133,6 @@
                         <th>Reeks</th>
                         <th>Locatie</th>
                         <th>Status</th>
-                        <th class="text-end">Details</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -139,13 +145,6 @@
                             <td>@item.Reeks</td>
                             <td>@item.Locatie</td>
                             <td>@item.Status</td>
-                            <td class="text-end">
-                                <a asp-action="Details"
-                                   asp-route-id="@item.WedstrijdId"
-                                   class="btn btn-sm btn-outline-secondary">
-                                    Details
-                                </a>
-                            </td>
                         </tr>
                     }
                 </tbody>
@@ -153,3 +152,52 @@
         </div>
     }
 </div>
+
+<div class="modal fade" id="bevestigWedstrijdModal" tabindex="-1" aria-labelledby="bevestigWedstrijdModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="bevestigWedstrijdForm" asp-action="Bevestigen" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="modalInschrijvingId" name="inschrijvingId" value="" />
+
+                <div class="modal-header">
+                    <h5 class="modal-title" id="bevestigWedstrijdModalLabel">Deelname definitief bevestigen</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Sluiten"></button>
+                </div>
+
+                <div class="modal-body">
+                    <p class="mb-2">
+                        Weet je zeker dat je jouw deelname aan <strong id="modalWedstrijdNaam">deze wedstrijd</strong>
+                        (<span id="modalReeks"></span>) definitief wilt bevestigen?
+                    </p>
+                    <p class="small text-muted mb-0">
+                        Let op: zodra een inschrijving definitief is bevestigd, kun je deze niet meer zelfstandig annuleren.
+                    </p>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuleren</button>
+                    <button type="submit" class="btn btn-success">Ja, definitief bevestigen</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const bevestigModal = document.getElementById('bevestigWedstrijdModal');
+        bevestigModal?.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            if (!button) return;
+
+            const inschrijvingId = button.getAttribute('data-inschrijving-id') || '';
+            const wedstrijdNaam = button.getAttribute('data-wedstrijd-naam') || 'deze wedstrijd';
+            const reeks = button.getAttribute('data-reeks') || '';
+
+            document.getElementById('modalInschrijvingId').value = inschrijvingId;
+            document.getElementById('modalWedstrijdNaam').textContent = wedstrijdNaam;
+            document.getElementById('modalReeks').textContent = reeks;
+        });
+    </script>
+}

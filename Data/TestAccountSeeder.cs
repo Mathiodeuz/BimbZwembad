@@ -17,6 +17,7 @@
 
             var testAccounts = new[]
             {
+                (Gebruikersnaam: "zwemclub-zwemmer-3", Rol: "Zwemmer"),
                 (Gebruikersnaam: "zwemclub-trainer", Rol: "Trainer"),
                 (Gebruikersnaam: "zwemclub-trainer-2", Rol: "Trainer"),
                 (Gebruikersnaam: "zwemclub-trainer-4", Rol: "Trainer"),

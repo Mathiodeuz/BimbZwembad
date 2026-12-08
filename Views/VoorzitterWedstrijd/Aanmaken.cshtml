@@ -144,10 +144,24 @@
                 Annuleren
             </a>
 
-            <button type="submit" class="btn btn-primary">
+            <button type="submit" id="wedstrijdOpslaan" class="btn btn-primary">
                 Wedstrijd opslaan
             </button>
         </div>
 
     </form>
 </div>
+
+@section Scripts {
+    <script>
+        const formulier = document.querySelector("form");
+        const knop = document.getElementById("wedstrijdOpslaan");
+
+        if (formulier && knop instanceof HTMLButtonElement) {
+            formulier.addEventListener("submit", function () {
+                knop.disabled = true;
+                knop.textContent = "Even geduld...";
+            });
+        }
+    </script>
+}

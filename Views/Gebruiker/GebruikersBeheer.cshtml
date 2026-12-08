@@ -3,6 +3,9 @@
 
 @{
     ViewData["Title"] = "Gebruikersbeheer";
+
+    string zoekNaam = ViewBag.ZoekNaam ?? "";
+    string geselecteerdeRol = ViewBag.GeselecteerdeRol ?? "";
 }
 
 <div class="container mt-4 mb-5">
@@ -14,17 +17,82 @@
         </p>
     </div>
 
-    <!-- Zoekbalk -->
+    <!-- Zoek- en filtermogelijkheden -->
     <div class="card shadow-sm mb-4">
         <div class="card-body">
-            <label for="zoekGebruiker" class="form-label">
-                Zoek gebruiker
-            </label>
 
-            <input type="text"
-                   id="zoekGebruiker"
-                   class="form-control"
-                   placeholder="Zoek op naam, e-mailadres of uniek nummer..." />
+            <form asp-controller="Gebruiker"
+                  asp-action="GebruikersBeheer"
+                  method="get">
+
+                <div class="row align-items-end">
+
+                    <div class="col-md-5 mb-3">
+                        <label for="zoekNaam" class="form-label">
+                            Zoek op naam
+                        </label>
+
+                        <input type="text"
+                               id="zoekNaam"
+                               name="zoekNaam"
+                               value="@zoekNaam"
+                               class="form-control"
+                               placeholder="Geef een voornaam of familienaam in..." />
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label for="rol" class="form-label">
+                            Filter op gebruikersrol
+                        </label>
+
+                        <select id="rol"
+                                name="rol"
+                                class="form-select">
+
+                            <option value="">Alle rollen</option>
+
+                            <option value="Zwemmer"
+                                    selected="@(geselecteerdeRol == "Zwemmer")">
+                                Zwemmer
+                            </option>
+
+                            <option value="Ouder"
+                                    selected="@(geselecteerdeRol == "Ouder")">
+                                Ouder
+                            </option>
+
+                            <option value="Trainer"
+                                    selected="@(geselecteerdeRol == "Trainer")">
+                                Trainer
+                            </option>
+
+                            <option value="Voorzitter"
+                                    selected="@(geselecteerdeRol == "Voorzitter")">
+                                Voorzitter
+                            </option>
+
+                        </select>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <div class="d-flex gap-2">
+                            <button type="submit"
+                                    class="btn btn-primary flex-grow-1">
+                                Zoeken
+                            </button>
+
+                            <a asp-controller="Gebruiker"
+                               asp-action="GebruikersBeheer"
+                               class="btn btn-outline-secondary">
+                                Wissen
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+
+            </form>
+
         </div>
     </div>
 
@@ -32,114 +100,118 @@
     <div class="card shadow-sm">
         <div class="card-body">
 
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0"
-                       id="gebruikersTabel">
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
 
-                    <thead>
-                        <tr>
-                            <th>Uniek nummer</th>
-                            <th>Naam</th>
-                            <th>E-mailadres</th>
-                            <th>Rol</th>
-                            <th>Status</th>
-                            <th class="text-end">Actie</th>
-                        </tr>
-                    </thead>
+                    <table class="table table-hover align-middle mb-0">
 
-                    <tbody>
-                        @foreach (var gebruiker in Model)
-                        {
+                        <thead>
                             <tr>
-                                <td>@gebruiker.UniekNummer</td>
-
-                                <td>
-                                    @gebruiker.Voornaam @gebruiker.Naam
-                                </td>
-
-                                <td>@gebruiker.Email</td>
-
-                                <td>
-                                    @switch (gebruiker.Rol)
-                                    {
-                                        case "Voorzitter":
-                                            <span class="badge bg-danger">
-                                                Voorzitter
-                                            </span>
-                                            break;
-
-                                        case "Trainer":
-                                            <span class="badge bg-primary">
-                                                Trainer
-                                            </span>
-                                            break;
-
-                                        case "Ouder":
-                                            <span class="badge bg-info text-dark">
-                                                Ouder
-                                            </span>
-                                            break;
-
-                                        case "Zwemmer":
-                                            <span class="badge bg-success">
-                                                Zwemmer
-                                            </span>
-                                            break;
-
-                                        default:
-                                            <span class="badge bg-secondary">
-                                                @gebruiker.Rol
-                                            </span>
-                                            break;
-                                    }
-                                </td>
-
-                                <td>
-                                    @if (gebruiker.IsActief)
-                                    {
-                                        <span class="badge bg-success">
-                                            Actief
-                                        </span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-secondary">
-                                            Inactief
-                                        </span>
-                                    }
-                                </td>
-
-                                <td class="text-end">
-                                    <div class="d-flex justify-content-end gap-2">
-
-                                        <a asp-controller="Gebruiker"
-                                           asp-action="GebruikerDetail"
-                                           asp-route-id="@gebruiker.Id"
-                                           class="btn btn-primary btn-sm">
-                                            Bekijken
-                                        </a>
-
-                                        <a asp-controller="Gebruiker"
-                                           asp-action="BevestigVerwijdering"
-                                           asp-route-id="@gebruiker.Id"
-                                           class="btn btn-danger btn-sm">
-                                            Verwijderen
-                                        </a>
-
-                                    </div>
-                                </td>
-
+                                <th>Uniek nummer</th>
+                                <th>Naam</th>
+                                <th>E-mailadres</th>
+                                <th>Rol</th>
+                                <th>Status</th>
+                                <th class="text-end">Actie</th>
                             </tr>
-                        }
-                    </tbody>
+                        </thead>
 
-                </table>
-            </div>
+                        <tbody>
+                            @foreach (var gebruiker in Model)
+                            {
+                                <tr>
+                                    <td>@gebruiker.UniekNummer</td>
 
-            <div id="geenResultaten"
-                 class="text-muted text-center py-4 d-none">
-                Geen gebruikers gevonden.
-            </div>
+                                    <td>
+                                        @gebruiker.Voornaam @gebruiker.Naam
+                                    </td>
+
+                                    <td>@gebruiker.Email</td>
+
+                                    <td>
+                                        @switch (gebruiker.Rol)
+                                        {
+                                            case "Voorzitter":
+                                                <span class="badge bg-danger">
+                                                    Voorzitter
+                                                </span>
+                                                break;
+
+                                            case "Trainer":
+                                                <span class="badge bg-primary">
+                                                    Trainer
+                                                </span>
+                                                break;
+
+                                            case "Ouder":
+                                                <span class="badge bg-info text-dark">
+                                                    Ouder
+                                                </span>
+                                                break;
+
+                                            case "Zwemmer":
+                                                <span class="badge bg-success">
+                                                    Zwemmer
+                                                </span>
+                                                break;
+
+                                            default:
+                                                <span class="badge bg-secondary">
+                                                    @gebruiker.Rol
+                                                </span>
+                                                break;
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if (gebruiker.IsActief)
+                                        {
+                                            <span class="badge bg-success">
+                                                Actief
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+                                                Inactief
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td class="text-end">
+                                        <div class="d-flex justify-content-end gap-2">
+
+                                            <a asp-controller="Gebruiker"
+                                               asp-action="GebruikerDetail"
+                                               asp-route-id="@gebruiker.Id"
+                                               class="btn btn-primary btn-sm">
+                                                Bekijken
+                                            </a>
+
+                                            <a asp-controller="Gebruiker"
+                                               asp-action="BevestigVerwijdering"
+                                               asp-route-id="@gebruiker.Id"
+                                               class="btn btn-danger btn-sm">
+                                                Verwijderen
+                                            </a>
+
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+            else
+            {
+                <div class="text-muted text-center py-4">
+                    Geen gebruikers gevonden met deze zoekcriteria.
+                </div>
+            }
 
         </div>
     </div>
@@ -158,39 +230,3 @@
     </div>
 
 </div>
-
-@section Scripts {
-    <script>
-        const zoekInput = document.getElementById("zoekGebruiker");
-        const tabel = document.getElementById("gebruikersTabel");
-        const geenResultaten = document.getElementById("geenResultaten");
-
-        zoekInput.addEventListener("input", function () {
-            const zoekTerm = this.value.toLowerCase();
-            const rijen = tabel.querySelectorAll("tbody tr");
-
-            let zichtbareRijen = 0;
-
-            rijen.forEach(function (rij) {
-                const tekst = rij.textContent.toLowerCase();
-                const zichtbaar = tekst.includes(zoekTerm);
-
-                rij.classList.toggle("d-none", !zichtbaar);
-
-                if (zichtbaar) {
-                    zichtbareRijen++;
-                }
-            });
-
-            geenResultaten.classList.toggle(
-                "d-none",
-                zichtbareRijen !== 0
-            );
-
-            tabel.classList.toggle(
-                "d-none",
-                zichtbareRijen === 0
-            );
-        });
-    </script>
-}

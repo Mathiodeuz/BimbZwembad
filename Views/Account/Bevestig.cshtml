@@ -1,26 +1,170 @@
 ﻿@using Zwemclub.ViewModels.AccountViewModels
 @model RegistratieViewModel
 
-<h1>Controleer je gegevens</h1>
-<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+@{
+    ViewData["Title"] = "Gegevens controleren";
 
-<dl>
-    <dt>Rol</dt>
-    <dd>@Model.Rol</dd>
-    <dt>Naam</dt>
-    <dd>@Model.Voornaam @Model.Naam</dd>
-    <dt>E-mail</dt>
-    <dd>@Model.Email</dd>
-    <dt>Telefoon</dt>
-    <dd>@Model.Telefoon</dd>
-    @if (Model.Geboortedatum is not null)
+    var geslacht = Model.GeslachtId switch
     {
-        <dt>Geboortedatum</dt>
-        <dd>@Model.Geboortedatum</dd>
-    }
-</dl>
+        1 => "Man",
+        2 => "Vrouw",
+        3 => "Andere",
+        _ => "Niet opgegeven"
+    };
+}
 
-<form asp-action="BevestigPost" method="post">
-    <button type="submit">Bevestigen</button>
-</form>
-<a asp-action="Register" asp-route-rol="@Model.Rol">Terug</a>
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="text-center mb-4">
+                <h1 class="fw-bold">Controleer je gegevens</h1>
+
+                <p class="text-muted">
+                    Controleer of alles correct is voordat je je account aanmaakt.
+                </p>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4 p-md-5">
+                    
+                    
+                    <!-- PROFIELFOTO -->
+                    <div class="text-center mb-4">
+
+                        @if (!string.IsNullOrEmpty(Model.ProfielFotoPad))
+                        {
+                            <img src="@Url.Action("TijdelijkeProfielFoto", "Account")"
+                                 alt="Geselecteerde profielfoto"
+                                 class="rounded-circle border shadow-sm"
+                                 style="width: 150px; height: 150px; object-fit: cover;" />
+                        }
+                        else
+                        {
+                            <img src="/images/default-profile.png"
+                                 alt="Standaard profielfoto"
+                                 class="rounded-circle border shadow-sm"
+                                 style="width: 150px; height: 150px; object-fit: cover;" />
+                        }
+
+                        <h5 class="mt-3 mb-1">
+                            @Model.Voornaam @Model.Naam
+                        </h5>
+
+                        <span class="badge bg-primary">
+                            @Model.Rol
+                        </span>
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <!-- PERSOONLIJKE GEGEVENS -->
+                    <h5 class="fw-bold mb-3">
+                        Persoonlijke gegevens
+                    </h5>
+
+                    <dl class="row mb-4">
+
+                        <dt class="col-sm-4 text-muted">Voornaam</dt>
+                        <dd class="col-sm-8">@Model.Voornaam</dd>
+
+                        <dt class="col-sm-4 text-muted">Achternaam</dt>
+                        <dd class="col-sm-8">@Model.Naam</dd>
+
+                        <dt class="col-sm-4 text-muted">Accounttype</dt>
+                        <dd class="col-sm-8">@Model.Rol</dd>
+
+                        <dt class="col-sm-4 text-muted">Geboortedatum</dt>
+                        <dd class="col-sm-8">
+                            @(Model.Geboortedatum?.ToString("dd/MM/yyyy")
+                                ?? "Niet opgegeven")
+                        </dd>
+
+                        <dt class="col-sm-4 text-muted">Geslacht</dt>
+                        <dd class="col-sm-8">@geslacht</dd>
+
+                    </dl>
+
+                    <hr class="my-4" />
+
+                    <!-- CONTACTGEGEVENS -->
+                    <h5 class="fw-bold mb-3">
+                        Contactgegevens
+                    </h5>
+
+                    <dl class="row mb-4">
+
+                        <dt class="col-sm-4 text-muted">E-mailadres</dt>
+                        <dd class="col-sm-8">
+                            @(string.IsNullOrWhiteSpace(Model.Email)
+                                ? "Niet opgegeven"
+                                : Model.Email)
+                        </dd>
+
+                        <dt class="col-sm-4 text-muted">Telefoonnummer</dt>
+                        <dd class="col-sm-8">
+                            @(string.IsNullOrWhiteSpace(Model.Telefoon)
+                                ? "Niet opgegeven"
+                                : Model.Telefoon)
+                        </dd>
+
+                    </dl>
+
+                    <hr class="my-4" />
+
+                    <!-- ACCOUNTGEGEVENS -->
+                    <h5 class="fw-bold mb-3">
+                        Accountgegevens
+                    </h5>
+
+                    <dl class="row mb-0">
+
+                        <dt class="col-sm-4 text-muted">Wachtwoord</dt>
+                        <dd class="col-sm-8">
+                            <span class="text-muted">
+                                ••••••••••••
+                            </span>
+                        </dd>
+
+                    </dl>
+
+                    <div class="alert alert-info mt-4 mb-0">
+                        <small>
+                            Controleer je gegevens zorgvuldig.
+                            Je kunt teruggaan om eventuele fouten aan te passen.
+                        </small>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- KNOPPEN -->
+            <div class="d-flex flex-column flex-sm-row justify-content-between gap-2 mt-4">
+
+                <a asp-action="Register"
+                   asp-controller="Account"
+                   asp-route-rol="@Model.Rol"
+                   class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Gegevens aanpassen
+                </a>
+
+                <form asp-action="BevestigPost"
+                      asp-controller="Account"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <button type="submit"
+                            class="btn btn-success">
+                        Account aanmaken
+                        <i class="bi bi-check-circle ms-1"></i>
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+    </div>
+</div>

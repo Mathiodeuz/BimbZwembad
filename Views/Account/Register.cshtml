@@ -67,6 +67,17 @@
                type="file"
                class="form-control"
                accept="image/*" />
+        @if (!string.IsNullOrEmpty(Model.ProfielFotoPad))
+        {
+            <div class="mt-3">
+                <p class="text-muted">Geselecteerde profielfoto:</p>
+
+                <img src="@Url.Action("TijdelijkeProfielFoto", "Account")"
+                     alt="Profielfoto"
+                     class="rounded-circle border"
+                     style="width: 120px; height: 120px; object-fit: cover;" />
+            </div>
+        }
         <span asp-validation-for="ProfielFoto" class="text-danger"></span>
     </div>
 

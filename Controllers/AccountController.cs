@@ -1,12 +1,10 @@
 using AspNetCoreGeneratedDocument;
 using Microsoft.AspNetCore.WebUtilities;
 using System.Text;
-using System.Text.Encodings.Web;
 using Zwemclub.Services.EmailService;
 using Zwemclub.Services.GebruikerVerwijderService;
 using Zwemclub.Services.RegistratieService;
 using Zwemclub.Utils;
-using Zwemclub.ViewModels;
 using Zwemclub.ViewModels.AccountViewModels;
 using Zwemclub.ViewModels.Gebruiker;
 
@@ -91,14 +89,26 @@ namespace Zwemclub.Controllers
         public IActionResult KiesRol() => View();
 
         [HttpGet]
+        [HttpGet]
         public IActionResult Register(string rol)
         {
             if (User.Identity?.IsAuthenticated == true)
                 return RedirectToAction("Index", "Home");
+
             if (rol is not ("Zwemmer" or "Ouder" or "Kind"))
                 return RedirectToAction(nameof(KiesRol));
+
+            var bestaandModel = HttpContext.Session
+                .GetJson<RegistratieViewModel>(SessieSleutel);
+
+            if (bestaandModel is not null && bestaandModel.Rol == rol)
+            {
+                return View(bestaandModel);
+            }
+
             return View(new RegistratieViewModel { Rol = rol });
         }
+
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -107,26 +117,107 @@ namespace Zwemclub.Controllers
             if (model.Rol is not ("Zwemmer" or "Ouder" or "Kind"))
                 return RedirectToAction(nameof(KiesRol));
 
-            var isKind = string.Equals(model.Rol, "Kind", StringComparison.OrdinalIgnoreCase);
+            
+            var bestaandModel = HttpContext.Session
+                .GetJson<RegistratieViewModel>(SessieSleutel);
 
-            if (model.Rol is "Zwemmer" or "Kind" && model.Geboortedatum is null)
-                ModelState.AddModelError(nameof(model.Geboortedatum),
-                    isKind ? "Geboortedatum is verplicht voor een kind." : "Geboortedatum is verplicht voor een zwemmer.");
+            if (model.ProfielFoto is null &&
+                bestaandModel?.Rol == model.Rol)
+            {
+                model.ProfielFotoPad = bestaandModel.ProfielFotoPad;
+            }
+
+            var isKind = string.Equals(
+                model.Rol,
+                "Kind",
+                StringComparison.OrdinalIgnoreCase);
+
+            if (model.Rol is "Zwemmer" or "Kind" &&
+                model.Geboortedatum is null)
+            {
+                ModelState.AddModelError(
+                    nameof(model.Geboortedatum),
+                    isKind
+                        ? "Geboortedatum is verplicht voor een kind."
+                        : "Geboortedatum is verplicht voor een zwemmer.");
+            }
 
             if (!isKind && string.IsNullOrWhiteSpace(model.Email))
-                ModelState.AddModelError(nameof(model.Email), "E-mailadres is verplicht.");
+            {
+                ModelState.AddModelError(
+                    nameof(model.Email),
+                    "E-mailadres is verplicht.");
+            }
 
             if (!string.IsNullOrWhiteSpace(model.Email) &&
-                ModelState.IsValid && await userManager.FindByEmailAsync(model.Email) is not null)
-                ModelState.AddModelError(nameof(model.Email), "Dit e-mailadres is al in gebruik.");
+                await userManager.FindByEmailAsync(model.Email) is not null)
+            {
+                ModelState.AddModelError(
+                    nameof(model.Email),
+                    "Dit e-mailadres is al in gebruik.");
+            }
 
-            if (!ModelState.IsValid)
-                return View(model);
+            
+            if (model.ProfielFoto is not null &&
+                model.ProfielFoto.Length > 0)
+            {
+                var foto = model.ProfielFoto;
 
+                var toegestaneExtensies = new[]
+                {
+            ".jpg", ".jpeg", ".png", ".webp"
+        };
+
+                var extensie = Path.GetExtension(foto.FileName)
+                    .ToLowerInvariant();
+
+                if (foto.Length > 5 * 1024 * 1024)
+                {
+                    ModelState.AddModelError(
+                        nameof(model.ProfielFoto),
+                        "De afbeelding mag maximaal 5 MB groot zijn.");
+                }
+                else if (!toegestaneExtensies.Contains(extensie))
+                {
+                    ModelState.AddModelError(
+                        nameof(model.ProfielFoto),
+                        "Gebruik een JPG, PNG of WEBP afbeelding.");
+                }
+                else
+                {
+                    var tijdelijkeMap = Path.Combine(
+                        environment.ContentRootPath,
+                        "App_Data",
+                        "TempProfielFotos");
+
+                    Directory.CreateDirectory(tijdelijkeMap);
+
+                    var bestandsnaam = $"{Guid.NewGuid()}{extensie}";
+                    var bestandspad = Path.Combine(
+                        tijdelijkeMap,
+                        bestandsnaam);
+
+                    using (var stream = new FileStream(
+                        bestandspad,
+                        FileMode.Create))
+                    {
+                        await foto.CopyToAsync(stream);
+                    }
+
+                    model.ProfielFotoPad = bestandspad;
+                }
+            }
+
+            
             var testUser = new CustomUser
             {
-                UserName = !string.IsNullOrWhiteSpace(model.Email) ? model.Email : $"kind-{Guid.NewGuid():N}",
-                Email = string.IsNullOrWhiteSpace(model.Email) ? null : model.Email
+                UserName = !string.IsNullOrWhiteSpace(model.Email)
+                    ? model.Email
+                    : $"kind-{Guid.NewGuid():N}",
+
+                Email = string.IsNullOrWhiteSpace(model.Email)
+                    ? null
+                    : model.Email
             };
 
             foreach (var validator in userManager.PasswordValidators)
@@ -134,62 +225,25 @@ namespace Zwemclub.Controllers
                 var result = await validator.ValidateAsync(
                     userManager,
                     testUser,
-                    model.Wachtwoord
-                );
+                    model.Wachtwoord);
 
                 if (!result.Succeeded)
                 {
                     foreach (var error in result.Errors)
                     {
-                        ModelState.AddModelError(nameof(model.Wachtwoord), error.Description);
+                        ModelState.AddModelError(
+                            nameof(model.Wachtwoord),
+                            error.Description);
                     }
                 }
             }
 
-            if (!ModelState.IsValid)
-            {
-                return View(model);
-            }
-
-            if (model.ProfielFoto is not null)
-            {
-                var foto = model.ProfielFoto;
-
-                if (foto.Length > 5 * 1024 * 1024)
-                {
-                    ModelState.AddModelError(nameof(model.ProfielFoto),
-                        "De afbeelding mag maximaal 5 MB groot zijn.");
-
-                    return View(model);
-                }
-
-                var toegestaneExtensies = new[] { ".jpg", ".jpeg", ".png", ".webp" };
-                var extensie = Path.GetExtension(foto.FileName).ToLowerInvariant();
-
-                if (!toegestaneExtensies.Contains(extensie))
-                {
-                    ModelState.AddModelError(nameof(model.ProfielFoto),
-                        "Gebruik een JPG, PNG of WEBP afbeelding.");
-
-                    return View(model);
-                }
-
-                var tijdelijkeMap = Path.Combine(environment.ContentRootPath, "App_Data", "TempProfielFotos");
-
-                Directory.CreateDirectory(tijdelijkeMap);
-
-                var bestandsnaam = $"{Guid.NewGuid()}{extensie}";
-                var bestandspad = Path.Combine(tijdelijkeMap, bestandsnaam);
-
-                using (var stream = new FileStream(bestandspad, FileMode.Create))
-                {
-                    await foto.CopyToAsync(stream);
-                }
-
-                model.ProfielFotoPad = bestandspad;
-            }
-
+            
             HttpContext.Session.SetJson(SessieSleutel, model);
+
+            if (!ModelState.IsValid)
+                return View(model);
+
             return RedirectToAction(nameof(Bevestig));
         }
 
@@ -200,11 +254,13 @@ namespace Zwemclub.Controllers
             return model is null ? RedirectToAction(nameof(KiesRol)) : View(model);
         }
 
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> BevestigPost()
         {
             var model = HttpContext.Session.GetJson<RegistratieViewModel>(SessieSleutel);
+
             if (model is null)
                 return RedirectToAction(nameof(KiesRol));
 
@@ -213,19 +269,26 @@ namespace Zwemclub.Controllers
             if (!result.Succeeded)
             {
                 foreach (var fout in result.Errors)
+                {
                     ModelState.AddModelError("", fout.Code == "DuplicateEmail"
                         ? "Dit e-mailadres is al in gebruik."
                         : fout.Description);
+                }
 
-                return View(nameof(Bevestig), model);
+                
+                return View(nameof(Register), model);
             }
 
+            
             HttpContext.Session.Remove(SessieSleutel);
 
             var user = !string.IsNullOrWhiteSpace(model.Email)
                 ? await userManager.FindByEmailAsync(model.Email)
-                : await userManager.Users.OrderByDescending(u => u.Id).FirstOrDefaultAsync(u =>
-                    u.Voornaam == model.Voornaam && u.Naam == model.Naam);
+                : await userManager.Users
+                    .OrderByDescending(u => u.Id)
+                    .FirstOrDefaultAsync(u =>
+                        u.Voornaam == model.Voornaam &&
+                        u.Naam == model.Naam);
 
             if (user is not null)
             {
@@ -235,6 +298,7 @@ namespace Zwemclub.Controllers
 
             return RedirectToAction(nameof(Login));
         }
+
 
         public IActionResult GeenToegang() => RedirectToAction("ToegangGeweigerd", "Home");
 
@@ -262,25 +326,30 @@ namespace Zwemclub.Controllers
             return View(model);
         }
 
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(EditProfielViewModel model)
         {
-            if (!ModelState.IsValid)
-                return View(model);
-
             var user = await userManager.GetUserAsync(User);
 
             if (user is null)
                 return Challenge();
 
+            // Keep the current profile photo available if validation fails.
+            model.HuidigeProfielFoto = user.ProfielFoto;
+
+            if (!ModelState.IsValid)
+                return View(model);
+
+            // Update personal information.
             user.Voornaam = model.Voornaam;
             user.Naam = model.Naam;
             user.PhoneNumber = model.Telefoon;
             user.Geboortedatum = model.Geboortedatum;
-
             user.GeslachtId = model.GeslachtId;
 
+            // Update email address.
             var emailResult = await userManager.SetEmailAsync(user, model.Email);
 
             if (!emailResult.Succeeded)
@@ -291,6 +360,7 @@ namespace Zwemclub.Controllers
                 return View(model);
             }
 
+            // Update username to match the email address.
             var usernameResult = await userManager.SetUserNameAsync(user, model.Email);
 
             if (!usernameResult.Succeeded)
@@ -301,22 +371,27 @@ namespace Zwemclub.Controllers
                 return View(model);
             }
 
-            if (model.ProfielFotoUpload is not null
-                && model.ProfielFotoUpload.Length > 0)
+            // Handle profile photo upload.
+            if (model.ProfielFotoUpload is not null &&
+                model.ProfielFotoUpload.Length > 0)
             {
                 var foto = model.ProfielFotoUpload;
 
-                var toegestaneExtensies = new[] { ".jpg", ".jpeg", ".png", ".webp" };
-                var extensie = Path.GetExtension(foto.FileName).ToLowerInvariant();
+                var toegestaneExtensies = new[]
+                {
+            ".jpg", ".jpeg", ".png", ".webp"
+        };
+
+                var extensie = Path.GetExtension(foto.FileName)
+                    .ToLowerInvariant();
 
                 if (foto.Length > 5 * 1024 * 1024 ||
                     !toegestaneExtensies.Contains(extensie))
                 {
                     ModelState.AddModelError(
                         nameof(model.ProfielFotoUpload),
-                        "De foto moet een JPG, PNG of WEBP zijn en maximaal 5 MB groot.");
+                        "De foto moet een JPG, PNG of WEBP zijn en maximaal 5 MB groot zijn.");
 
-                    model.HuidigeProfielFoto = user.ProfielFoto;
                     return View(model);
                 }
 
@@ -335,11 +410,13 @@ namespace Zwemclub.Controllers
                     await foto.CopyToAsync(stream);
                 }
 
+                // Delete previous profile photo.
                 if (!string.IsNullOrEmpty(user.ProfielFoto))
                 {
                     var oudPad = Path.Combine(
                         environment.WebRootPath,
-                        user.ProfielFoto.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
+                        user.ProfielFoto.TrimStart('/')
+                            .Replace('/', Path.DirectorySeparatorChar));
 
                     if (System.IO.File.Exists(oudPad))
                         System.IO.File.Delete(oudPad);
@@ -348,6 +425,7 @@ namespace Zwemclub.Controllers
                 user.ProfielFoto = $"/uploads/profiel/{bestandsnaam}";
             }
 
+            // Save all remaining profile changes.
             var updateResult = await userManager.UpdateAsync(user);
 
             if (!updateResult.Succeeded)
@@ -355,13 +433,18 @@ namespace Zwemclub.Controllers
                 foreach (var error in updateResult.Errors)
                     ModelState.AddModelError("", error.Description);
 
+                model.HuidigeProfielFoto = user.ProfielFoto;
                 return View(model);
             }
+
+            // Refresh the authentication cookie with the updated user information.
+            await signInManager.RefreshSignInAsync(user);
 
             TempData["Success"] = "Je profiel werd succesvol bijgewerkt.";
 
             return RedirectToAction(nameof(Profiel));
         }
+
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -658,6 +741,35 @@ namespace Zwemclub.Controllers
             }
 
             return View(model);
+        }
+
+        [HttpGet]
+        public IActionResult TijdelijkeProfielFoto()
+        {
+            var model = HttpContext.Session
+                .GetJson<RegistratieViewModel>(SessieSleutel);
+
+            if (model?.ProfielFotoPad is null ||
+                !System.IO.File.Exists(model.ProfielFotoPad))
+            {
+                return NotFound();
+            }
+
+            var extensie = Path.GetExtension(model.ProfielFotoPad)
+                .ToLowerInvariant();
+
+            var contentType = extensie switch
+            {
+                ".jpg" or ".jpeg" => "image/jpeg",
+                ".png" => "image/png",
+                ".webp" => "image/webp",
+                _ => null
+            };
+
+            if (contentType is null)
+                return NotFound();
+
+            return PhysicalFile(model.ProfielFotoPad, contentType);
         }
     }
 }

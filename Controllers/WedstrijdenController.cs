@@ -14,12 +14,12 @@ namespace Zwemclub.Controllers
         IUnitOfWork unitOfWork,
         IEmailService emailService) : Controller
     {
-        [AllowAnonymous] 
+        [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult> Index()
         {
-            var wedstrijden = await unitOfWork.Wedstrijden.GetAllAsync(); 
-            return View(wedstrijden); 
+            var wedstrijden = await unitOfWork.Wedstrijden.GetAllAsync();
+            return View(wedstrijden);
         }
 
         [HttpGet]
@@ -86,6 +86,65 @@ namespace Zwemclub.Controllers
             };
 
             return View(vm);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Bevestigen(int inschrijvingId)
+        {
+            var user = await userManager.GetUserAsync(User);
+            if (user is null)
+                return Challenge();
+
+            var dbWedstrijden = await unitOfWork.InschrijvingWedstrijden
+                .GetWedstrijdenVoorZwemmerAsync(user.Id);
+            var isHardcoded = dbWedstrijden.Count == 0;
+
+            var alleDeelnames = await GetAlleDeelnamesVoorUserAsync(user);
+            var deelname = alleDeelnames.FirstOrDefault(d => d.InschrijvingId == inschrijvingId);
+
+            if (deelname is null)
+            {
+                TempData["Error"] = "Deze inschrijving kon niet worden gevonden.";
+                return RedirectToAction(nameof(MijnWedstrijden));
+            }
+
+            if (deelname.IsGeannuleerd)
+            {
+                TempData["Error"] = "Een geannuleerde inschrijving kan niet meer bevestigd worden.";
+                return RedirectToAction(nameof(MijnWedstrijden));
+            }
+
+            if (deelname.IsDefinitiefBevestigd)
+            {
+                TempData["Error"] = "Deze inschrijving is al definitief bevestigd.";
+                return RedirectToAction(nameof(MijnWedstrijden));
+            }
+
+            var bevestigingsdatum = DateTime.Now;
+
+            if (!isHardcoded)
+            {
+                var inschrijving = await unitOfWork.InschrijvingWedstrijden.GetByIdAsync(inschrijvingId);
+                if (inschrijving is null || inschrijving.ZwemmerId != user.Id || inschrijving.IsVerwijderd)
+                    return NotFound();
+
+                if (inschrijving.DatumAnnulatie != null)
+                {
+                    TempData["Error"] = "Een geannuleerde inschrijving kan niet meer bevestigd worden.";
+                    return RedirectToAction(nameof(MijnWedstrijden));
+                }
+
+                inschrijving.DatumDefinitief = bevestigingsdatum;
+                await unitOfWork.SaveChangesAsync();
+            }
+            else
+            {
+                SlaBevestigdTestItemOp(inschrijvingId, bevestigingsdatum);
+            }
+
+            TempData["Success"] = $"Je deelname aan '{deelname.WedstrijdNaam}' ({deelname.Reeks}) is definitief bevestigd.";
+            return RedirectToAction(nameof(MijnWedstrijden));
         }
 
         [HttpGet]
@@ -233,15 +292,24 @@ namespace Zwemclub.Controllers
                 : GetHardcodedWedstrijdenVoorAccount(user);
 
             var geannuleerdeTestItems = LeesGeannuleerdeTestItems();
+            var bevestigdeTestItems = LeesBevestigdeTestItems();
+
             foreach (var item in deelnames)
             {
-                if (item.InschrijvingId.HasValue &&
-                    geannuleerdeTestItems.TryGetValue(item.InschrijvingId.Value, out var testAnnulering))
+                if (!item.InschrijvingId.HasValue)
+                    continue;
+
+                if (geannuleerdeTestItems.TryGetValue(item.InschrijvingId.Value, out var testAnnulering))
                 {
                     item.IsGeannuleerd = true;
                     item.Status = InschrijvingStatusType.Geannuleerd;
                     item.DatumAnnulatie = testAnnulering.DatumAnnulatie;
                     item.AnnulatieReden = testAnnulering.Reden;
+                }
+                else if (bevestigdeTestItems.Contains(item.InschrijvingId.Value))
+                {
+                    item.IsDefinitiefBevestigd = true;
+                    item.Status = InschrijvingStatusType.Bevestigd;
                 }
             }
 
@@ -276,6 +344,29 @@ namespace Zwemclub.Controllers
                 $"{kvp.Key}::{kvp.Value.DatumAnnulatie:O}::{kvp.Value.Reden.Replace("||", " ").Replace("::", " ")}"));
 
             TempData["GeannuleerdeTestInschrijvingen"] = serialized;
+        }
+
+        private HashSet<int> LeesBevestigdeTestItems()
+        {
+            var resultaat = new HashSet<int>();
+            if (TempData.Peek("BevestigdeTestInschrijvingen") is string raw && !string.IsNullOrWhiteSpace(raw))
+            {
+                foreach (var entry in raw.Split("||", StringSplitOptions.RemoveEmptyEntries))
+                {
+                    if (int.TryParse(entry, out var id))
+                    {
+                        resultaat.Add(id);
+                    }
+                }
+            }
+            return resultaat;
+        }
+
+        private void SlaBevestigdTestItemOp(int inschrijvingId, DateTime datumDefinitief)
+        {
+            var items = LeesBevestigdeTestItems();
+            items.Add(inschrijvingId);
+            TempData["BevestigdeTestInschrijvingen"] = string.Join("||", items);
         }
 
         private static List<WedstrijdDeelnameItemViewModel> GetHardcodedWedstrijdenVoorAccount(CustomUser user)

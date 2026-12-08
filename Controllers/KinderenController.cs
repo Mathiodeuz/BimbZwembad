@@ -364,5 +364,82 @@ namespace Zwemclub.Controllers
 
             return $"ZC-{(hoogsteVolgnummer + 1):D4}";
         }
+
+        [HttpGet]
+        public IActionResult BestaandKindKoppelen()
+        {
+            return View(new BestaandKindKoppelenViewModel());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> BestaandKindKoppelen(BestaandKindKoppelenViewModel model)
+        {
+            var ouder = await userManager.GetUserAsync(User);
+            if (ouder is null)
+                return Challenge();
+
+            if (model.Geboortedatum.HasValue && model.Geboortedatum.Value > DateOnly.FromDateTime(DateTime.Today))
+            {
+                ModelState.AddModelError(nameof(model.Geboortedatum), "Geboortedatum kan niet in de toekomst liggen.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var ingevoerdNummer = model.UniekNummer.Trim();
+
+            var alleGebruikers = await unitOfWork.Gebruikers.GetAllAsync();
+            var kind = alleGebruikers.FirstOrDefault(g =>
+                g.IsVerwijderd != true &&
+                !string.IsNullOrWhiteSpace(g.UniekNummer) &&
+                string.Equals(g.UniekNummer.Trim(), ingevoerdNummer, StringComparison.OrdinalIgnoreCase) &&
+                g.Geboortedatum == model.Geboortedatum);
+
+            if (kind is null)
+            {
+                ModelState.AddModelError(string.Empty, "Geen actief kindaccount gevonden met deze combinatie van uniek nummer en geboortedatum.");
+                return View(model);
+            }
+
+            if (kind.Id == ouder.Id)
+            {
+                ModelState.AddModelError(string.Empty, "Je kunt je eigen account niet als kind koppelen.");
+                return View(model);
+            }
+
+            var isKindOfZwemmer = await userManager.IsInRoleAsync(kind, "Kind") ||
+                                  await userManager.IsInRoleAsync(kind, "Zwemmer");
+
+            if (!isKindOfZwemmer)
+            {
+                ModelState.AddModelError(string.Empty, "Dit account is geen kind- of zwemmeraccount.");
+                return View(model);
+            }
+
+            var alleKoppelingen = await unitOfWork.VoogdZwemmers.GetAllAsync();
+            var bestaatAl = alleKoppelingen.Any(vz => vz.VoogdId == ouder.Id && vz.ZwemmerId == kind.Id);
+
+            if (bestaatAl)
+            {
+                ModelState.AddModelError(string.Empty, "Dit kind is al gekoppeld aan jouw account.");
+                return View(model);
+            }
+
+            var koppeling = new VoogdZwemmer
+            {
+                VoogdId = ouder.Id,
+                ZwemmerId = kind.Id,
+                IsMailGestuurd = false
+            };
+
+            await unitOfWork.VoogdZwemmers.AddAsync(koppeling);
+            await unitOfWork.SaveChangesAsync();
+
+            TempData["Success"] = $"'{kind.Voornaam} {kind.Naam}' ({kind.UniekNummer}) is gekoppeld aan je account.";
+            return RedirectToAction(nameof(Index));
+        }
     }
 }

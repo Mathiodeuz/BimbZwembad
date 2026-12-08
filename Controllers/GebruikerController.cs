@@ -11,39 +11,69 @@ namespace Zwemclub.Controllers
         ,IUnitOfWork unitOfWork,
         IGebruikerVerwijderService gebruikerVerwijderService) : Controller
     {
-        
 
-        public async Task<IActionResult> GebruikersBeheer()
+
+
+        [HttpGet]
+        public async Task<IActionResult> GebruikersBeheer(
+            string? zoekNaam,
+            string? rol)
         {
             var gebruikers = await unitOfWork.Gebruikers.GetAllAsync();
 
-            var gesorteertGebruikers = gebruikers
-            .OrderBy(u => u.Naam)
-            .ThenBy(u=>u.Voornaam)
-            .ToList();
+            // Enkel zoeken op voornaam en familienaam.
+            if (!string.IsNullOrWhiteSpace(zoekNaam))
+            {
+                zoekNaam = zoekNaam.Trim();
+
+                gebruikers = gebruikers
+                    .Where(u =>
+                        (u.Voornaam ?? "").Contains(
+                            zoekNaam,
+                            StringComparison.OrdinalIgnoreCase) ||
+                        (u.Naam ?? "").Contains(
+                            zoekNaam,
+                            StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+            }
 
             var model = new List<GebruikerBeheerOverzichtViewModel>();
 
-            foreach (var gebruiker in gesorteertGebruikers)
+            foreach (var gebruiker in gebruikers
+                .OrderBy(u => u.Naam)
+                .ThenBy(u => u.Voornaam))
             {
                 var rollen = await userManager.GetRolesAsync(gebruiker);
+                var gebruikersRol = rollen.FirstOrDefault() ?? "Geen rol";
+
+                // Filteren op geselecteerde rol.
+                if (!string.IsNullOrWhiteSpace(rol) &&
+                    gebruikersRol != rol)
+                {
+                    continue;
+                }
 
                 model.Add(new GebruikerBeheerOverzichtViewModel
                 {
                     Id = gebruiker.Id,
-                    Voornaam = gebruiker.Voornaam,
-                    Naam = gebruiker.Naam,
+                    Voornaam = gebruiker.Voornaam ?? string.Empty,
+                    Naam = gebruiker.Naam ?? string.Empty,
                     Email = gebruiker.Email ?? string.Empty,
                     UniekNummer = gebruiker.UniekNummer,
-                    Rol = rollen.FirstOrDefault() ?? "Geen rol",
+                    Rol = gebruikersRol,
                     IsActief = gebruiker.IsActief
                 });
             }
 
+            // Geselecteerde filters bewaren in de view.
+            ViewBag.ZoekNaam = zoekNaam ?? string.Empty;
+            ViewBag.GeselecteerdeRol = rol ?? string.Empty;
+
             return View(model);
         }
 
-        
+
+
 
 
         [HttpGet]
@@ -85,11 +115,11 @@ namespace Zwemclub.Controllers
             return View(model);
         }
 
-        
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> GebruikerDetail(
-        GebruikerBeheerDetailViewModel model)
+    GebruikerBeheerDetailViewModel model)
         {
             var gebruiker = await userManager.FindByIdAsync(model.Id);
 
@@ -108,9 +138,9 @@ namespace Zwemclub.Controllers
             string[] toegestaneRollen =
             [
                 "Zwemmer",
-                "Ouder",
-                "Trainer",
-                "Voorzitter"
+        "Ouder",
+        "Trainer",
+        "Voorzitter"
             ];
 
             if (!toegestaneRollen.Contains(model.Rol))
@@ -123,33 +153,35 @@ namespace Zwemclub.Controllers
                 return View(model);
             }
 
-            
-            if (model.Rol != huidigeRol)
-            {
-                var bevestigingModel = new BevestigRolWijzigingViewModel
-                {
-                    GebruikerId = gebruiker.Id,
-                    Voornaam = model.Voornaam,
-                    Naam = model.Naam,
-                    Email = gebruiker.Email,
-                    Geboortedatum = model.Geboortedatum,
-                    GeslachtId = model.GeslachtId,
-                    FederatieNummer = model.FederatieNummer,
-                    Telefoonnummer = model.Telefoonnummer,
-                    IsActief = model.IsActief,
-                    HuidigeRol = huidigeRol,
-                    NieuweRol = model.Rol
-                };
+            // Federatienummer normaliseren.
+            var federatieNummer = string.IsNullOrWhiteSpace(model.FederatieNummer)
+                ? null
+                : model.FederatieNummer.Trim();
 
-                return View("BevestigRolWijziging", bevestigingModel);
+            // Controleren of het federatienummer al bestaat.
+            if (federatieNummer != null)
+            {
+                bool bestaatAl = await userManager.Users.AnyAsync(u =>
+                    u.Id != gebruiker.Id &&
+                    u.FederatieNummer == federatieNummer);
+
+                if (bestaatAl)
+                {
+                    ModelState.AddModelError(
+                        nameof(model.FederatieNummer),
+                        "Dit federatienummer is al aan een andere gebruiker gekoppeld.");
+
+                    await VulGeslachtenAsync(model);
+                    return View(model);
+                }
             }
 
-            
+            // Gebruikersgegevens bijwerken.
             gebruiker.Voornaam = model.Voornaam;
             gebruiker.Naam = model.Naam;
             gebruiker.Geboortedatum = model.Geboortedatum;
             gebruiker.GeslachtId = model.GeslachtId;
-            gebruiker.FederatieNummer = model.FederatieNummer;
+            gebruiker.FederatieNummer = federatieNummer;
             gebruiker.PhoneNumber = model.Telefoonnummer;
             gebruiker.IsActief = model.IsActief;
 
@@ -159,24 +191,47 @@ namespace Zwemclub.Controllers
             {
                 foreach (var error in resultaat.Errors)
                 {
-                    ModelState.AddModelError(string.Empty, error.Description);
+                    ModelState.AddModelError(
+                        string.Empty,
+                        error.Description);
                 }
 
                 await VulGeslachtenAsync(model);
                 return View(model);
             }
 
-            TempData["Success"] = "De gebruikersgegevens zijn bijgewerkt.";
+            // Als de rol niet verandert, zijn we klaar.
+            if (model.Rol == huidigeRol)
+            {
+                TempData["Success"] =
+                    "De gebruikersgegevens zijn bijgewerkt.";
 
-            return RedirectToAction(nameof(GebruikerDetail), new { id = gebruiker.Id });
+                return RedirectToAction(
+                    nameof(GebruikerDetail),
+                    new { id = gebruiker.Id });
+            }
+
+            // Alleen de gebruikers-ID en nieuwe rol gaan naar de bevestiging.
+            var bevestigingModel = new BevestigRolWijzigingViewModel
+            {
+                GebruikerId = gebruiker.Id,
+                Voornaam = gebruiker.Voornaam,
+                Naam = gebruiker.Naam,
+                Email = gebruiker.Email,
+                HuidigeRol = huidigeRol,
+                NieuweRol = model.Rol
+            };
+
+            return View("BevestigRolWijziging", bevestigingModel);
         }
 
 
-        
+
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> BevestigRolWijziging(
-        BevestigRolWijzigingViewModel model)
+    BevestigRolWijzigingViewModel model)
         {
             var gebruiker = await userManager.FindByIdAsync(model.GebruikerId);
 
@@ -191,14 +246,16 @@ namespace Zwemclub.Controllers
         "Voorzitter"
             ];
 
-            if (!toegestaneRollen.Contains(model.NieuweRol))
+            if (string.IsNullOrWhiteSpace(model.NieuweRol) ||
+                !toegestaneRollen.Contains(model.NieuweRol))
+            {
                 return BadRequest();
+            }
 
+            // De actuele rollen opnieuw uit de database ophalen.
             var huidigeRollen = await userManager.GetRolesAsync(gebruiker);
-            var huidigeRol = huidigeRollen.FirstOrDefault() ?? string.Empty;
 
-            
-            if (huidigeRol == model.NieuweRol)
+            if (huidigeRollen.Contains(model.NieuweRol))
             {
                 TempData["Success"] = "De gebruiker heeft deze rol al.";
 
@@ -207,49 +264,49 @@ namespace Zwemclub.Controllers
                     new { id = gebruiker.Id });
             }
 
-            
-            var verwijderResultaat = await userManager.RemoveFromRolesAsync(
-                gebruiker, huidigeRollen);
+            // Oude rollen verwijderen.
+            if (huidigeRollen.Any())
+            {
+                var verwijderResultaat = await userManager.RemoveFromRolesAsync(
+                    gebruiker,
+                    huidigeRollen);
 
-            if (!verwijderResultaat.Succeeded)
-                return BadRequest("De huidige rol kon niet verwijderd worden.");
+                if (!verwijderResultaat.Succeeded)
+                {
+                    TempData["Error"] =
+                        "De huidige gebruikersrol kon niet verwijderd worden.";
 
-            
+                    return RedirectToAction(
+                        nameof(GebruikerDetail),
+                        new { id = gebruiker.Id });
+                }
+            }
+
+            // Nieuwe rol toevoegen.
             var toevoegResultaat = await userManager.AddToRoleAsync(
-                gebruiker, model.NieuweRol);
+                gebruiker,
+                model.NieuweRol);
 
             if (!toevoegResultaat.Succeeded)
             {
-                
+                // Probeer de oorspronkelijke rollen te herstellen.
                 if (huidigeRollen.Any())
-                    await userManager.AddToRolesAsync(gebruiker, huidigeRollen);
+                {
+                    await userManager.AddToRolesAsync(
+                        gebruiker,
+                        huidigeRollen);
+                }
 
-                return BadRequest("De nieuwe rol kon niet worden toegevoegd.");
+                TempData["Error"] =
+                    "De nieuwe gebruikersrol kon niet worden toegevoegd.";
+
+                return RedirectToAction(
+                    nameof(GebruikerDetail),
+                    new { id = gebruiker.Id });
             }
 
-            
-            gebruiker.Voornaam = model.Voornaam;
-            gebruiker.Naam = model.Naam;
-            gebruiker.Geboortedatum = model.Geboortedatum;
-            gebruiker.GeslachtId = model.GeslachtId;
-            gebruiker.FederatieNummer = model.FederatieNummer;
-            gebruiker.PhoneNumber = model.Telefoonnummer;
-            gebruiker.IsActief = model.IsActief;
-
-            var updateResultaat = await userManager.UpdateAsync(gebruiker);
-
-            if (!updateResultaat.Succeeded)
-            {
-                
-                await userManager.RemoveFromRoleAsync(gebruiker, model.NieuweRol);
-
-                if (huidigeRollen.Any())
-                    await userManager.AddToRolesAsync(gebruiker, huidigeRollen);
-
-                return BadRequest("De gebruikersgegevens konden niet worden bijgewerkt.");
-            }
-
-            TempData["Success"] = "De gebruikersgegevens en rol zijn bijgewerkt.";
+            TempData["Success"] =
+                "De gebruikersrol werd succesvol gewijzigd.";
 
             return RedirectToAction(
                 nameof(GebruikerDetail),
@@ -257,37 +314,23 @@ namespace Zwemclub.Controllers
         }
 
 
-        
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AnnuleerRolWijziging(
-        BevestigRolWijzigingViewModel model)
+            string gebruikerId)
         {
-            var gebruiker = await userManager.FindByIdAsync(model.GebruikerId);
+            var gebruiker = await userManager.FindByIdAsync(gebruikerId);
 
             if (gebruiker == null)
                 return NotFound();
 
-            var huidigeRollen = await userManager.GetRolesAsync(gebruiker);
-            var huidigeRol = huidigeRollen.FirstOrDefault() ?? string.Empty;
+            TempData["Success"] =
+                "De rolwijziging werd geannuleerd. De gebruikersgegevens zijn wel opgeslagen.";
 
-            var editModel = new GebruikerBeheerDetailViewModel
-            {
-                Id = gebruiker.Id,
-                Voornaam = model.Voornaam,
-                Naam = model.Naam,
-                Geboortedatum = model.Geboortedatum,
-                GeslachtId = model.GeslachtId,
-                FederatieNummer = model.FederatieNummer,
-                Telefoonnummer = model.Telefoonnummer,
-                IsActief = model.IsActief,
-                Rol = huidigeRol,
-                HuidigeRol = huidigeRol
-            };
-
-            await VulGeslachtenAsync(editModel);
-
-            return View("GebruikerDetail", editModel);
+            return RedirectToAction(
+                nameof(GebruikerDetail),
+                new { id = gebruiker.Id });
         }
 
         private async Task VulGeslachtenAsync(

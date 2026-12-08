@@ -4,7 +4,7 @@ using Zwemclub.ViewModels.Mail;
 
 namespace Zwemclub.Controllers
 {
-    public class MailController(IUnitOfWork unitOfWork,IEmailService emailService) : Controller
+    public class MailController(IUnitOfWork unitOfWork) : Controller
     {
         
         public async Task<IActionResult> Index()

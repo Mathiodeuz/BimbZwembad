@@ -3,6 +3,7 @@ namespace Zwemclub.Data.Repository
     public class GenericRepository<TEntity>(ZwemclubContext context) : IGenericRepository<TEntity>
         where TEntity : class
     {
+
         public async Task<IEnumerable<TEntity>> GetAllAsync()
         {
             return await context.Set<TEntity>().ToListAsync();

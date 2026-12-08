@@ -987,6 +987,11 @@ namespace Zwemclub.Data
             .HasIndex(m => m.Naam)
             .IsUnique()
             .HasFilter("[IsVerwijderd] = 0");
+
+            modelBuilder.Entity<CustomUser>()
+                .HasIndex(u => u.FederatieNummer)
+                .IsUnique()
+                .HasFilter("[FederatieNummer] IS NOT NULL");
         }
     }
 }

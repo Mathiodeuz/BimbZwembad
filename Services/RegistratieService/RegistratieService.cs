@@ -2,15 +2,17 @@
 
 namespace Zwemclub.Services.RegistratieService
 {
-    public class RegistratieService(UserManager<CustomUser> userManager, 
+    public class RegistratieService(UserManager<CustomUser> userManager,
         IUnitOfWork unitOfWork,
         IWebHostEnvironment environment) : IRegistratieService
     {
         public async Task<IdentityResult> RegistreerAsync(RegistratieViewModel model)
         {
-            if (model.Rol is not ("Zwemmer" or "Ouder"))
+            if (model.Rol is not ("Zwemmer" or "Ouder" or "Kind"))
                 return IdentityResult.Failed(new IdentityError { Description = "Ongeldige rol." });
+
             var nummer = await unitOfWork.Gebruikers.GetVolgendeUniekNummerAsync();
+            var uniekNummer = $"ZC-{nummer:D4}";
 
             var geslachten = await unitOfWork.Geslachten.GetAllAsync();
 
@@ -26,18 +28,22 @@ namespace Zwemclub.Services.RegistratieService
                 });
             }
 
+            var heeftEmail = !string.IsNullOrWhiteSpace(model.Email);
+            var email = heeftEmail ? model.Email!.Trim() : null;
+            var userName = heeftEmail ? email! : uniekNummer;
+
             var user = new CustomUser
             {
-                UserName = model.Email,          
-                Email = model.Email,
-                PhoneNumber = model.Telefoon,
+                UserName = userName,
+                Email = email,
+                PhoneNumber = string.IsNullOrWhiteSpace(model.Telefoon) ? null : model.Telefoon.Trim(),
                 Voornaam = model.Voornaam,
                 Naam = model.Naam,
                 ProfielFoto = model.ProfielFotoPad,
                 Geboortedatum = model.Geboortedatum,
                 GeslachtId = model.GeslachtId!.Value,
-                UniekNummer = $"ZC-{nummer:D4}",
-                IsActief = true,                 
+                UniekNummer = uniekNummer,
+                IsActief = true,
                 IsVerwijderd = false
             };
 
@@ -61,8 +67,6 @@ namespace Zwemclub.Services.RegistratieService
                 user.ProfielFoto = $"/uploads/profiel/{bestandsnaam}";
             }
 
-
-
             var result = await userManager.CreateAsync(user, model.Wachtwoord);
             if (!result.Succeeded)
                 return result;
@@ -70,12 +74,12 @@ namespace Zwemclub.Services.RegistratieService
             var rolResult = await userManager.AddToRoleAsync(user, model.Rol);
             if (!rolResult.Succeeded)
             {
-                await userManager.DeleteAsync(user);   
+                await userManager.DeleteAsync(user);
                 return rolResult;
             }
 
             return IdentityResult.Success;
         }
     }
-    }
+}
 

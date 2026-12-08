@@ -19,7 +19,7 @@ builder.Services.AddDbContext<ZwemclubContext>(options =>
 builder.Services.AddIdentity<CustomUser, IdentityRole>(options =>
 {
     options.Password.RequiredLength = 8;
-    options.User.RequireUniqueEmail = true;
+    options.User.RequireUniqueEmail = false;
 })
     .AddEntityFrameworkStores<ZwemclubContext>()
     .AddDefaultTokenProviders();

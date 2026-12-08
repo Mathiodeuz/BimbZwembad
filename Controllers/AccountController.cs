@@ -13,7 +13,7 @@ using Zwemclub.ViewModels.Gebruiker;
 namespace Zwemclub.Controllers
 {
     [AllowAnonymous]
-    public class AccountController(UserManager<CustomUser> userManager, 
+    public class AccountController(UserManager<CustomUser> userManager,
         SignInManager<CustomUser> signInManager,
         IRegistratieService registratieService,
         IWebHostEnvironment environment,
@@ -21,28 +21,25 @@ namespace Zwemclub.Controllers
         IGebruikerVerwijderService gebruikerVerwijderService) : Controller
     {
         private const string SessieSleutel = "Registratie";
+
         [HttpGet]
         public IActionResult Login(string? returnUrl = null)
         {
             ViewData["ReturnUrl"] = returnUrl;
             return View(new LoginViewModel());
         }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(LoginViewModel model, string? returnUrl = null)
         {
-
             ViewData["ReturnUrl"] = returnUrl;
             if (!ModelState.IsValid)
                 return View(model);
 
-
-
             var user = await userManager.FindByEmailAsync(model.Email);
 
-           
-
-            if (user is null)   
+            if (user is null)
             {
                 ModelState.AddModelError("", "Account niet gevonden.");
                 return View(model);
@@ -66,7 +63,6 @@ namespace Zwemclub.Controllers
             }
 
             await signInManager.SignInAsync(user, isPersistent: false);
-            
 
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
                 return LocalRedirect(returnUrl);
@@ -88,38 +84,49 @@ namespace Zwemclub.Controllers
 
             if (rollen.Contains("Voorzitter")) return RedirectToAction("Index", "Beheer");
             if (rollen.Contains("Trainer")) return RedirectToAction("Index", "Trainer");
-            return RedirectToAction("Index", "Home");  
+            return RedirectToAction("Index", "Home");
         }
+
         [HttpGet]
         public IActionResult KiesRol() => View();
+
         [HttpGet]
         public IActionResult Register(string rol)
         {
             if (User.Identity?.IsAuthenticated == true)
                 return RedirectToAction("Index", "Home");
-            if (rol is not ("Zwemmer" or "Ouder"))
+            if (rol is not ("Zwemmer" or "Ouder" or "Kind"))
                 return RedirectToAction(nameof(KiesRol));
             return View(new RegistratieViewModel { Rol = rol });
         }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(RegistratieViewModel model)
         {
-            if (model.Rol is not ("Zwemmer" or "Ouder"))
+            if (model.Rol is not ("Zwemmer" or "Ouder" or "Kind"))
                 return RedirectToAction(nameof(KiesRol));
 
-            if (model.Rol == "Zwemmer" && model.Geboortedatum is null)
-                ModelState.AddModelError(nameof(model.Geboortedatum), "Geboortedatum is verplicht voor een zwemmer.");
+            var isKind = string.Equals(model.Rol, "Kind", StringComparison.OrdinalIgnoreCase);
 
-            if (ModelState.IsValid && await userManager.FindByEmailAsync(model.Email) is not null)
+            if (model.Rol is "Zwemmer" or "Kind" && model.Geboortedatum is null)
+                ModelState.AddModelError(nameof(model.Geboortedatum),
+                    isKind ? "Geboortedatum is verplicht voor een kind." : "Geboortedatum is verplicht voor een zwemmer.");
+
+            if (!isKind && string.IsNullOrWhiteSpace(model.Email))
+                ModelState.AddModelError(nameof(model.Email), "E-mailadres is verplicht.");
+
+            if (!string.IsNullOrWhiteSpace(model.Email) &&
+                ModelState.IsValid && await userManager.FindByEmailAsync(model.Email) is not null)
                 ModelState.AddModelError(nameof(model.Email), "Dit e-mailadres is al in gebruik.");
 
             if (!ModelState.IsValid)
                 return View(model);
+
             var testUser = new CustomUser
             {
-                UserName = model.Email,
-                Email = model.Email
+                UserName = !string.IsNullOrWhiteSpace(model.Email) ? model.Email : $"kind-{Guid.NewGuid():N}",
+                Email = string.IsNullOrWhiteSpace(model.Email) ? null : model.Email
             };
 
             foreach (var validator in userManager.PasswordValidators)
@@ -139,12 +146,10 @@ namespace Zwemclub.Controllers
                 }
             }
 
-            
             if (!ModelState.IsValid)
             {
                 return View(model);
             }
-
 
             if (model.ProfielFoto is not null)
             {
@@ -184,8 +189,6 @@ namespace Zwemclub.Controllers
                 model.ProfielFotoPad = bestandspad;
             }
 
-
-
             HttpContext.Session.SetJson(SessieSleutel, model);
             return RedirectToAction(nameof(Bevestig));
         }
@@ -214,23 +217,31 @@ namespace Zwemclub.Controllers
                         ? "Dit e-mailadres is al in gebruik."
                         : fout.Description);
 
-                return View(nameof(Bevestig), model);   
+                return View(nameof(Bevestig), model);
             }
 
             HttpContext.Session.Remove(SessieSleutel);
 
-            var user = await userManager.FindByEmailAsync(model.Email);
-            await signInManager.SignInAsync(user!, isPersistent: false);
-            return await RedirectNaarDashboard(user!);
+            var user = !string.IsNullOrWhiteSpace(model.Email)
+                ? await userManager.FindByEmailAsync(model.Email)
+                : await userManager.Users.OrderByDescending(u => u.Id).FirstOrDefaultAsync(u =>
+                    u.Voornaam == model.Voornaam && u.Naam == model.Naam);
+
+            if (user is not null)
+            {
+                await signInManager.SignInAsync(user, isPersistent: false);
+                return await RedirectNaarDashboard(user);
+            }
+
+            return RedirectToAction(nameof(Login));
         }
 
-        public IActionResult GeenToegang()=>RedirectToAction("ToegangGeweigerd","Home");
-
+        public IActionResult GeenToegang() => RedirectToAction("ToegangGeweigerd", "Home");
 
         [HttpGet]
         public async Task<IActionResult> Edit()
         {
-            var user = await userManager.GetUserAsync(User); ;
+            var user = await userManager.GetUserAsync(User);
 
             if (user is null)
                 return Challenge();
@@ -251,7 +262,6 @@ namespace Zwemclub.Controllers
             return View(model);
         }
 
-        
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(EditProfielViewModel model)
@@ -281,7 +291,6 @@ namespace Zwemclub.Controllers
                 return View(model);
             }
 
-            
             var usernameResult = await userManager.SetUserNameAsync(user, model.Email);
 
             if (!usernameResult.Succeeded)
@@ -326,7 +335,6 @@ namespace Zwemclub.Controllers
                     await foto.CopyToAsync(stream);
                 }
 
-                
                 if (!string.IsNullOrEmpty(user.ProfielFoto))
                 {
                     var oudPad = Path.Combine(
@@ -337,11 +345,8 @@ namespace Zwemclub.Controllers
                         System.IO.File.Delete(oudPad);
                 }
 
-                
                 user.ProfielFoto = $"/uploads/profiel/{bestandsnaam}";
             }
-
-
 
             var updateResult = await userManager.UpdateAsync(user);
 
@@ -375,7 +380,6 @@ namespace Zwemclub.Controllers
                 return RedirectToAction(nameof(Edit));
             }
 
-            
             var rollen = await userManager.GetRolesAsync(user);
             var roleResult = await userManager.RemoveFromRolesAsync(user, rollen);
 
@@ -385,7 +389,6 @@ namespace Zwemclub.Controllers
                 return RedirectToAction(nameof(Edit));
             }
 
-            
             await signInManager.SignOutAsync();
 
             return RedirectToAction("Index", "Home");
@@ -394,7 +397,6 @@ namespace Zwemclub.Controllers
         [HttpGet]
         public async Task<IActionResult> Profiel()
         {
-
             var userId = userManager.GetUserId(User);
 
             var user = await userManager.Users
@@ -419,10 +421,10 @@ namespace Zwemclub.Controllers
 
             return View(model);
         }
+
         [HttpGet]
         public async Task<IActionResult> Forgot()
         {
-            
             return View();
         }
 
@@ -436,19 +438,14 @@ namespace Zwemclub.Controllers
 
             var user = await userManager.FindByEmailAsync(model.Email);
 
-            
             if (user is not null && user.IsActief && user.IsVerwijderd != true)
             {
-                
                 var token = await userManager.GeneratePasswordResetTokenAsync(user);
 
-                
-                
                 var encodedToken = WebEncoders.Base64UrlEncode(
                     Encoding.UTF8.GetBytes(token)
                 );
 
-                
                 var resetLink = Url.Action(
                     nameof(Reset),
                     "Account",
@@ -460,8 +457,6 @@ namespace Zwemclub.Controllers
                     protocol: Request.Scheme
                 );
 
-
-                
                 var vervangingen = new Dictionary<string, string>
                 {
                     { "Voornaam", user.Voornaam ?? "gebruiker" },
@@ -473,12 +468,7 @@ namespace Zwemclub.Controllers
                     user.Email!,
                     vervangingen
                 );
-
-
-
-                
             }
-
 
             TempData["Success"] =
                 "Als dit e-mailadres bij een account hoort, ontvang je een e-mail met een link om je wachtwoord opnieuw in te stellen.";
@@ -486,14 +476,11 @@ namespace Zwemclub.Controllers
             return RedirectToAction(nameof(BevestigingForgot));
         }
 
-
-        
         [HttpGet]
         public IActionResult BevestigingForgot()
         {
             return View();
         }
-
 
         [HttpGet]
         public IActionResult Reset(string email, string token)
@@ -503,14 +490,12 @@ namespace Zwemclub.Controllers
                 var decodedToken = Encoding.UTF8.GetString(
                     WebEncoders.Base64UrlDecode(token)
                 );
-                
 
                 var model = new WachtwoordResettenViewModel
                 {
                     Email = email,
                     Token = decodedToken
                 };
-                //anders pakt deze de base64-encoded token die in Forgot post.
                 ModelState.Remove(nameof(model.Token));
 
                 return View(model);
@@ -520,8 +505,6 @@ namespace Zwemclub.Controllers
                 return View("ResetLinkOngeldig");
             }
         }
-
-
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -541,15 +524,11 @@ namespace Zwemclub.Controllers
                 return View(model);
             }
 
-
             var result = await userManager.ResetPasswordAsync(
                 user,
                 model.Token,
                 model.NieuwWachtwoord
             );
-
-            
-
 
             if (!result.Succeeded)
             {
@@ -568,7 +547,7 @@ namespace Zwemclub.Controllers
 
             return RedirectToAction(nameof(Login));
         }
-        
+
         [HttpGet]
         public async Task<IActionResult> BevestigVerwijdering(string id)
         {
@@ -598,7 +577,6 @@ namespace Zwemclub.Controllers
             return View(model);
         }
 
-        
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> VerwijderGebruiker(

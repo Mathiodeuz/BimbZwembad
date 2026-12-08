@@ -379,7 +379,7 @@ namespace Zwemclub.Controllers
                         IsDefinitiefBevestigd = true
                     }
                 ],
-                ["r1109701@student.thomasmore.be"] =
+                ["zwemmertest@test.com"] =
                 [
                     new()
                     {

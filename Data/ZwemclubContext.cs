@@ -199,6 +199,7 @@ namespace Zwemclub.Data
                 new IdentityRole { Id = "rol-voorzitter", Name = "Voorzitter", NormalizedName = "VOORZITTER", ConcurrencyStamp = "rol-voorzitter-v1" },
                 new IdentityRole { Id = "rol-trainer", Name = "Trainer", NormalizedName = "TRAINER", ConcurrencyStamp = "rol-trainer-v1" },
                 new IdentityRole { Id = "rol-ouder", Name = "Ouder", NormalizedName = "OUDER", ConcurrencyStamp = "rol-ouder-v1" },
+                new IdentityRole { Id = "rol-kind", Name = "Kind", NormalizedName = "KIND", ConcurrencyStamp = "rol-kind-v1" },
                 new IdentityRole { Id = "rol-zwemmer", Name = "Zwemmer", NormalizedName = "ZWEMMER", ConcurrencyStamp = "rol-zwemmer-v1" });
 
             modelBuilder.Entity<Geslacht>().HasData(
@@ -968,7 +969,7 @@ namespace Zwemclub.Data
 
 
             //soft deletes
-            modelBuilder.Entity<CustomUser>().HasQueryFilter(u => u.IsVerwijderd != true); //dit is een bool?
+            modelBuilder.Entity<CustomUser>().HasQueryFilter(u => u.IsVerwijderd != true);
             modelBuilder.Entity<Wedstrijd>().HasQueryFilter(w => !w.IsVerwijderd);
             modelBuilder.Entity<WedstrijdReeks>().HasQueryFilter(r => !r.IsVerwijderd);
             modelBuilder.Entity<InschrijvingWedstrijd>().HasQueryFilter(i => !i.IsVerwijderd);

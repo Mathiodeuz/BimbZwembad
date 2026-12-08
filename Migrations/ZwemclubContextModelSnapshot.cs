@@ -72,6 +72,13 @@ namespace Zwemclub.Migrations
                         },
                         new
                         {
+                            Id = "rol-kind",
+                            ConcurrencyStamp = "rol-kind-v1",
+                            Name = "Kind",
+                            NormalizedName = "KIND"
+                        },
+                        new
+                        {
                             Id = "rol-zwemmer",
                             ConcurrencyStamp = "rol-zwemmer-v1",
                             Name = "Zwemmer",

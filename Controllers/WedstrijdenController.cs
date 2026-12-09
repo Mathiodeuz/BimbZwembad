@@ -8,7 +8,7 @@ using Zwemclub.ViewModels;
 
 namespace Zwemclub.Controllers
 {
-    [Authorize(Roles = "Zwemmer")]
+    [Authorize(Roles = "Zwemmer,Kind")]
     public class WedstrijdenController(
         UserManager<CustomUser> userManager,
         IUnitOfWork unitOfWork,
@@ -369,10 +369,62 @@ namespace Zwemclub.Controllers
             TempData["BevestigdeTestInschrijvingen"] = string.Join("||", items);
         }
 
-        private static List<WedstrijdDeelnameItemViewModel> GetHardcodedWedstrijdenVoorAccount(CustomUser user)
+        public static List<WedstrijdDeelnameItemViewModel> GetHardcodedWedstrijdenVoorAccount(CustomUser user)
         {
             var vandaag = DateOnly.FromDateTime(DateTime.Today);
+            var uniekNummerKey = (user.UniekNummer ?? string.Empty).Trim().ToUpperInvariant();
             var emailKey = (user.Email ?? string.Empty).Trim().ToLowerInvariant();
+
+            var opUniekNummer = new Dictionary<string, List<WedstrijdDeelnameItemViewModel>>
+            {
+                ["ZC-9908"] =
+                [
+                    new()
+                    {
+                        InschrijvingId = 3001,
+                        WedstrijdId = 301,
+                        WedstrijdNaam = "Jeugdtrofee Vosselaar",
+                        Datum = vandaag.AddDays(18),
+                        DeadlineInschrijven = DateTime.Today.AddDays(10),
+                        Startuur = "09:30",
+                        Reeks = "50 meter vrije slag",
+                        Locatie = "Zwembad Vosselaar",
+                        Status = InschrijvingStatusType.Ingeschreven,
+                        IsDefinitiefBevestigd = false
+                    },
+                    new()
+                    {
+                        InschrijvingId = 3002,
+                        WedstrijdId = 302,
+                        WedstrijdNaam = "Kempen Jeugdmeeting",
+                        Datum = vandaag.AddDays(38),
+                        DeadlineInschrijven = DateTime.Today.AddDays(28),
+                        Startuur = "13:00",
+                        Reeks = "100 meter schoolslag",
+                        Locatie = "Zwembad Turnhout",
+                        Status = InschrijvingStatusType.Bevestigd,
+                        IsDefinitiefBevestigd = true
+                    },
+                    new()
+                    {
+                        InschrijvingId = 3003,
+                        WedstrijdId = 303,
+                        WedstrijdNaam = "Voorjaarsmeeting Zwemclub",
+                        Datum = vandaag.AddDays(52),
+                        DeadlineInschrijven = DateTime.Today.AddDays(40),
+                        Startuur = "10:15",
+                        Reeks = "50 meter rugslag",
+                        Locatie = "Sportoase Leuven",
+                        Status = InschrijvingStatusType.Ingeschreven,
+                        IsDefinitiefBevestigd = false
+                    }
+                ]
+            };
+
+            if (!string.IsNullOrEmpty(uniekNummerKey) && opUniekNummer.TryGetValue(uniekNummerKey, out var wedstrijdenOpNummer))
+            {
+                return wedstrijdenOpNummer;
+            }
 
             var accountSpecifiek = new Dictionary<string, List<WedstrijdDeelnameItemViewModel>>
             {

@@ -966,6 +966,24 @@ namespace Zwemclub.Data
         IsSjabloon = true,
         IsVerwijderd = false
     });
+            modelBuilder.Entity<Mail>().HasData(
+              new Mail
+             {
+               Id = 5,
+               Naam = "KindZestienJaar",
+               Onderwerp = "{{KindNaam}} is 16 jaar geworden",
+               Body = """
+            <p>Beste {{OuderNaam}},</p>
+
+            <p>{{KindNaam}} is 16 jaar geworden. Gelieve een eigen e-mailadres
+            en eventueel een gsm-nummer te koppelen aan het account.</p>
+
+            <p>Sportieve groeten,<br/>
+            Het Zwemclub-team</p>
+            """,
+               IsSjabloon = true,
+               IsVerwijderd = false
+             });
 
 
             //soft deletes

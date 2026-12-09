@@ -12,5 +12,7 @@
         public string? GeslachtsNaam { get; set; }
         public string? FederatieNummer { get; set; }
         public string UniekNummer { get; set; } = string.Empty;
+        public bool HeeftGekoppeldeOuder { get; set; }
+
     }
 }

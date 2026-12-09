@@ -33,6 +33,7 @@
         public string ZwemmerNaam { get; set; } = string.Empty;
         public string ZwemmerEmail { get; set; } = string.Empty;
         public bool IsHardcodedVoorAccount { get; set; }
+        public bool MagBevestigenEnAnnuleren { get; set; } = true;
         public List<WedstrijdDeelnameItemViewModel> AankomendeWedstrijden { get; set; } = [];
         public List<WedstrijdDeelnameItemViewModel> EerdereWedstrijden { get; set; } = [];
     }

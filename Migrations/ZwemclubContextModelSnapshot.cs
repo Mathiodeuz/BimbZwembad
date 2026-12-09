@@ -393,6 +393,10 @@ namespace Zwemclub.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("FederatieNummer")
+                        .IsUnique()
+                        .HasFilter("[FederatieNummer] IS NOT NULL");
+
                     b.HasIndex("GeslachtId");
 
                     b.HasIndex("NormalizedEmail")
@@ -1202,6 +1206,15 @@ namespace Zwemclub.Migrations
                             IsVerwijderd = false,
                             Naam = "InschrijvingWedstrijdDefinitief",
                             Onderwerp = "Je wedstrijdinschrijving is definitief bevestigd!"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Body = "<p>Beste {{OuderNaam}},</p>\r\n\r\n<p>{{KindNaam}} is 16 jaar geworden. Gelieve een eigen e-mailadres\r\nen eventueel een gsm-nummer te koppelen aan het account.</p>\r\n\r\n<p>Sportieve groeten,<br/>\r\nHet Zwemclub-team</p>",
+                            IsSjabloon = true,
+                            IsVerwijderd = false,
+                            Naam = "KindZestienJaar",
+                            Onderwerp = "{{KindNaam}} is 16 jaar geworden"
                         });
                 });
 

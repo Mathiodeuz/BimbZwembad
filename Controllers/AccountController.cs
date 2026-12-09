@@ -1,6 +1,8 @@
 using AspNetCoreGeneratedDocument;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.EntityFrameworkCore;
 using System.Text;
+using Zwemclub.Data.UnitOfWork;
 using Zwemclub.Services.EmailService;
 using Zwemclub.Services.GebruikerVerwijderService;
 using Zwemclub.Services.RegistratieService;
@@ -16,7 +18,8 @@ namespace Zwemclub.Controllers
         IRegistratieService registratieService,
         IWebHostEnvironment environment,
         IEmailService emailService,
-        IGebruikerVerwijderService gebruikerVerwijderService) : Controller
+        IGebruikerVerwijderService gebruikerVerwijderService,
+        IUnitOfWork unitOfWork) : Controller
     {
         private const string SessieSleutel = "Registratie";
 
@@ -35,7 +38,13 @@ namespace Zwemclub.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
-            var user = await userManager.FindByEmailAsync(model.Email);
+            var invoer = model.Email.Trim();
+
+            var user = await userManager.FindByEmailAsync(invoer)
+                       ?? await userManager.FindByNameAsync(invoer)
+                       ?? await userManager.Users.FirstOrDefaultAsync(u =>
+                           u.UniekNummer != null &&
+                           u.UniekNummer.ToUpper() == invoer.ToUpper());
 
             if (user is null)
             {
@@ -89,7 +98,6 @@ namespace Zwemclub.Controllers
         public IActionResult KiesRol() => View();
 
         [HttpGet]
-        [HttpGet]
         public IActionResult Register(string rol)
         {
             if (User.Identity?.IsAuthenticated == true)
@@ -109,7 +117,6 @@ namespace Zwemclub.Controllers
             return View(new RegistratieViewModel { Rol = rol });
         }
 
-
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(RegistratieViewModel model)
@@ -117,7 +124,6 @@ namespace Zwemclub.Controllers
             if (model.Rol is not ("Zwemmer" or "Ouder" or "Kind"))
                 return RedirectToAction(nameof(KiesRol));
 
-            
             var bestaandModel = HttpContext.Session
                 .GetJson<RegistratieViewModel>(SessieSleutel);
 
@@ -157,7 +163,6 @@ namespace Zwemclub.Controllers
                     "Dit e-mailadres is al in gebruik.");
             }
 
-            
             if (model.ProfielFoto is not null &&
                 model.ProfielFoto.Length > 0)
             {
@@ -208,7 +213,6 @@ namespace Zwemclub.Controllers
                 }
             }
 
-            
             var testUser = new CustomUser
             {
                 UserName = !string.IsNullOrWhiteSpace(model.Email)
@@ -238,7 +242,6 @@ namespace Zwemclub.Controllers
                 }
             }
 
-            
             HttpContext.Session.SetJson(SessieSleutel, model);
 
             if (!ModelState.IsValid)
@@ -253,7 +256,6 @@ namespace Zwemclub.Controllers
             var model = HttpContext.Session.GetJson<RegistratieViewModel>(SessieSleutel);
             return model is null ? RedirectToAction(nameof(KiesRol)) : View(model);
         }
-
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -275,11 +277,9 @@ namespace Zwemclub.Controllers
                         : fout.Description);
                 }
 
-                
                 return View(nameof(Register), model);
             }
 
-            
             HttpContext.Session.Remove(SessieSleutel);
 
             var user = !string.IsNullOrWhiteSpace(model.Email)
@@ -298,7 +298,6 @@ namespace Zwemclub.Controllers
 
             return RedirectToAction(nameof(Login));
         }
-
 
         public IActionResult GeenToegang() => RedirectToAction("ToegangGeweigerd", "Home");
 
@@ -326,7 +325,6 @@ namespace Zwemclub.Controllers
             return View(model);
         }
 
-
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(EditProfielViewModel model)
@@ -336,20 +334,17 @@ namespace Zwemclub.Controllers
             if (user is null)
                 return Challenge();
 
-            // Keep the current profile photo available if validation fails.
             model.HuidigeProfielFoto = user.ProfielFoto;
 
             if (!ModelState.IsValid)
                 return View(model);
 
-            // Update personal information.
             user.Voornaam = model.Voornaam;
             user.Naam = model.Naam;
             user.PhoneNumber = model.Telefoon;
             user.Geboortedatum = model.Geboortedatum;
             user.GeslachtId = model.GeslachtId;
 
-            // Update email address.
             var emailResult = await userManager.SetEmailAsync(user, model.Email);
 
             if (!emailResult.Succeeded)
@@ -360,7 +355,6 @@ namespace Zwemclub.Controllers
                 return View(model);
             }
 
-            // Update username to match the email address.
             var usernameResult = await userManager.SetUserNameAsync(user, model.Email);
 
             if (!usernameResult.Succeeded)
@@ -371,7 +365,6 @@ namespace Zwemclub.Controllers
                 return View(model);
             }
 
-            // Handle profile photo upload.
             if (model.ProfielFotoUpload is not null &&
                 model.ProfielFotoUpload.Length > 0)
             {
@@ -410,7 +403,6 @@ namespace Zwemclub.Controllers
                     await foto.CopyToAsync(stream);
                 }
 
-                // Delete previous profile photo.
                 if (!string.IsNullOrEmpty(user.ProfielFoto))
                 {
                     var oudPad = Path.Combine(
@@ -425,7 +417,6 @@ namespace Zwemclub.Controllers
                 user.ProfielFoto = $"/uploads/profiel/{bestandsnaam}";
             }
 
-            // Save all remaining profile changes.
             var updateResult = await userManager.UpdateAsync(user);
 
             if (!updateResult.Succeeded)
@@ -437,14 +428,12 @@ namespace Zwemclub.Controllers
                 return View(model);
             }
 
-            // Refresh the authentication cookie with the updated user information.
             await signInManager.RefreshSignInAsync(user);
 
             TempData["Success"] = "Je profiel werd succesvol bijgewerkt.";
 
             return RedirectToAction(nameof(Profiel));
         }
-
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -489,6 +478,9 @@ namespace Zwemclub.Controllers
             if (user is null)
                 return Challenge();
 
+            var koppelingen = await unitOfWork.VoogdZwemmers.GetAllAsync();
+            var heeftGekoppeldeOuder = koppelingen.Any(vz => vz.ZwemmerId == user.Id);
+
             var model = new ProfielViewModel
             {
                 Voornaam = user.Voornaam ?? "",
@@ -499,10 +491,107 @@ namespace Zwemclub.Controllers
                 GeslachtsNaam = user.Geslacht?.Naam,
                 UniekNummer = user.UniekNummer,
                 FederatieNummer = user.FederatieNummer,
-                ProfielFoto = user.ProfielFoto
+                ProfielFoto = user.ProfielFoto,
+                HeeftGekoppeldeOuder = heeftGekoppeldeOuder
             };
 
             return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> OntkoppelOuder(string? nieuwWachtwoord, string? bevestigWachtwoord)
+        {
+            var zwemmer = await userManager.GetUserAsync(User);
+            if (zwemmer is null)
+                return Challenge();
+
+            var koppelingen = await unitOfWork.VoogdZwemmers.GetAllAsync();
+            var koppeling = koppelingen.FirstOrDefault(vz => vz.ZwemmerId == zwemmer.Id);
+
+            if (koppeling is null)
+            {
+                TempData["Error"] = "Er is geen ouderaccount gekoppeld aan je profiel.";
+                return RedirectToAction(nameof(Profiel));
+            }
+
+            var heeftWachtwoordIngevuld = !string.IsNullOrWhiteSpace(nieuwWachtwoord) ||
+                                           !string.IsNullOrWhiteSpace(bevestigWachtwoord);
+
+            if (heeftWachtwoordIngevuld)
+            {
+                if (string.IsNullOrWhiteSpace(nieuwWachtwoord))
+                {
+                    TempData["Error"] = "Vul een nieuw wachtwoord in.";
+                    return RedirectToAction(nameof(Profiel));
+                }
+
+                if (nieuwWachtwoord != bevestigWachtwoord)
+                {
+                    TempData["Error"] = "De ingevulde wachtwoorden komen niet overeen.";
+                    return RedirectToAction(nameof(Profiel));
+                }
+
+                var heeftAlWachtwoord = await userManager.HasPasswordAsync(zwemmer);
+                if (heeftAlWachtwoord)
+                {
+                    var removeResult = await userManager.RemovePasswordAsync(zwemmer);
+                    if (!removeResult.Succeeded)
+                    {
+                        TempData["Error"] = string.Join(" ", removeResult.Errors.Select(e => e.Description));
+                        return RedirectToAction(nameof(Profiel));
+                    }
+                }
+
+                var addResult = await userManager.AddPasswordAsync(zwemmer, nieuwWachtwoord);
+                if (!addResult.Succeeded)
+                {
+                    TempData["Error"] = string.Join(" ", addResult.Errors.Select(e => e.Description));
+                    return RedirectToAction(nameof(Profiel));
+                }
+            }
+
+            unitOfWork.VoogdZwemmers.Delete(koppeling);
+            await unitOfWork.SaveChangesAsync();
+
+            await ZetOmNaarZwemmerIndienZestienPlusAsync(zwemmer);
+
+            TempData["Success"] = heeftWachtwoordIngevuld
+                ? $"De koppeling met je ouder is verwijderd en je eigen wachtwoord is ingesteld. Je unieke nummer ({zwemmer.UniekNummer}) blijft behouden."
+                : $"De koppeling met je ouder is verwijderd. Je unieke nummer ({zwemmer.UniekNummer}) blijft behouden.";
+
+            return RedirectToAction(nameof(Profiel));
+        }
+
+        private static bool IsZestienOfOuder(DateOnly? geboortedatum)
+        {
+            if (!geboortedatum.HasValue)
+                return false;
+
+            var vandaag = DateOnly.FromDateTime(DateTime.Today);
+            var geboorte = geboortedatum.Value;
+            var leeftijd = vandaag.Year - geboorte.Year;
+
+            if (geboorte > vandaag.AddYears(-leeftijd))
+                leeftijd--;
+
+            return leeftijd >= 16;
+        }
+
+        private async Task ZetOmNaarZwemmerIndienZestienPlusAsync(CustomUser gebruiker)
+        {
+            if (!IsZestienOfOuder(gebruiker.Geboortedatum))
+                return;
+
+            if (await userManager.IsInRoleAsync(gebruiker, "Kind"))
+            {
+                await userManager.RemoveFromRoleAsync(gebruiker, "Kind");
+            }
+
+            if (!await userManager.IsInRoleAsync(gebruiker, "Zwemmer"))
+            {
+                await userManager.AddToRoleAsync(gebruiker, "Zwemmer");
+            }
         }
 
         [HttpGet]

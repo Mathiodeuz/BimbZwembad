@@ -10,7 +10,7 @@ using Zwemclub.ViewModels.Gebruiker;
 
 namespace Zwemclub.Controllers
 {
-    [AllowAnonymous]
+    
     public class AccountController(UserManager<CustomUser> userManager,
         SignInManager<CustomUser> signInManager,
         IRegistratieService registratieService,
@@ -20,6 +20,7 @@ namespace Zwemclub.Controllers
     {
         private const string SessieSleutel = "Registratie";
 
+        [AllowAnonymous]
         [HttpGet]
         public IActionResult Login(string? returnUrl = null)
         {
@@ -28,6 +29,7 @@ namespace Zwemclub.Controllers
         }
 
         [HttpPost]
+        [AllowAnonymous]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(LoginViewModel model, string? returnUrl = null)
         {
@@ -69,13 +71,14 @@ namespace Zwemclub.Controllers
         }
 
         [HttpPost]
+        [Authorize]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
         {
             await signInManager.SignOutAsync();
             return RedirectToAction("Index", "Home");
         }
-
+        
         private async Task<IActionResult> RedirectNaarDashboard(CustomUser user)
         {
             var rollen = await userManager.GetRolesAsync(user);
@@ -84,11 +87,11 @@ namespace Zwemclub.Controllers
             if (rollen.Contains("Trainer")) return RedirectToAction("Index", "Trainer");
             return RedirectToAction("Index", "Home");
         }
-
+        [AllowAnonymous]
         [HttpGet]
         public IActionResult KiesRol() => View();
 
-        [HttpGet]
+        [AllowAnonymous]
         [HttpGet]
         public IActionResult Register(string rol)
         {
@@ -111,6 +114,7 @@ namespace Zwemclub.Controllers
 
 
         [HttpPost]
+        [AllowAnonymous]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(RegistratieViewModel model)
         {
@@ -246,7 +250,7 @@ namespace Zwemclub.Controllers
 
             return RedirectToAction(nameof(Bevestig));
         }
-
+        [AllowAnonymous]
         [HttpGet]
         public IActionResult Bevestig()
         {
@@ -256,6 +260,7 @@ namespace Zwemclub.Controllers
 
 
         [HttpPost]
+        [AllowAnonymous]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> BevestigPost()
         {
@@ -299,9 +304,10 @@ namespace Zwemclub.Controllers
             return RedirectToAction(nameof(Login));
         }
 
-
+        [AllowAnonymous]
         public IActionResult GeenToegang() => RedirectToAction("ToegangGeweigerd", "Home");
 
+        [Authorize]
         [HttpGet]
         public async Task<IActionResult> Edit()
         {
@@ -328,6 +334,7 @@ namespace Zwemclub.Controllers
 
 
         [HttpPost]
+        [Authorize]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(EditProfielViewModel model)
         {
@@ -447,6 +454,7 @@ namespace Zwemclub.Controllers
 
 
         [HttpPost]
+        [Authorize]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete()
         {
@@ -476,7 +484,7 @@ namespace Zwemclub.Controllers
 
             return RedirectToAction("Index", "Home");
         }
-
+        [Authorize]
         [HttpGet]
         public async Task<IActionResult> Profiel()
         {
@@ -504,7 +512,7 @@ namespace Zwemclub.Controllers
 
             return View(model);
         }
-
+        [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult> Forgot()
         {
@@ -512,6 +520,7 @@ namespace Zwemclub.Controllers
         }
 
         [HttpPost]
+        [AllowAnonymous]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Forgot(
         WachtwoordVergetenViewModel model)
@@ -558,13 +567,13 @@ namespace Zwemclub.Controllers
 
             return RedirectToAction(nameof(BevestigingForgot));
         }
-
+        [AllowAnonymous]
         [HttpGet]
         public IActionResult BevestigingForgot()
         {
             return View();
         }
-
+        [AllowAnonymous]
         [HttpGet]
         public IActionResult Reset(string email, string token)
         {
@@ -590,6 +599,7 @@ namespace Zwemclub.Controllers
         }
 
         [HttpPost]
+        [AllowAnonymous]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Reset(
         WachtwoordResettenViewModel model)
@@ -630,7 +640,7 @@ namespace Zwemclub.Controllers
 
             return RedirectToAction(nameof(Login));
         }
-
+        [Authorize]
         [HttpGet]
         public async Task<IActionResult> BevestigVerwijdering(string id)
         {
@@ -661,6 +671,7 @@ namespace Zwemclub.Controllers
         }
 
         [HttpPost]
+        [Authorize]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> VerwijderGebruiker(
         BevestigVerwijderingViewModel model)
@@ -743,6 +754,7 @@ namespace Zwemclub.Controllers
             return View(model);
         }
 
+        [AllowAnonymous]
         [HttpGet]
         public IActionResult TijdelijkeProfielFoto()
         {

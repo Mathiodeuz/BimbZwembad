@@ -6,7 +6,7 @@ using Zwemclub.ViewModels.Gebruiker;
 
 namespace Zwemclub.Controllers
 {
-    
+    [Authorize(Roles = "Voorzitter")]
     public class GebruikerController(UserManager<CustomUser> userManager
         ,IUnitOfWork unitOfWork,
         IGebruikerVerwijderService gebruikerVerwijderService) : Controller
@@ -138,9 +138,10 @@ namespace Zwemclub.Controllers
             string[] toegestaneRollen =
             [
                 "Zwemmer",
-        "Ouder",
-        "Trainer",
-        "Voorzitter"
+                "Ouder",
+                "Trainer",
+                "Kind",
+                "Voorzitter"
             ];
 
             if (!toegestaneRollen.Contains(model.Rol))
@@ -231,7 +232,7 @@ namespace Zwemclub.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> BevestigRolWijziging(
-    BevestigRolWijzigingViewModel model)
+        BevestigRolWijzigingViewModel model)
         {
             var gebruiker = await userManager.FindByIdAsync(model.GebruikerId);
 
@@ -241,9 +242,10 @@ namespace Zwemclub.Controllers
             string[] toegestaneRollen =
             [
                 "Zwemmer",
-        "Ouder",
-        "Trainer",
-        "Voorzitter"
+                "Ouder",
+                "Trainer",
+                "Kind",
+                "Voorzitter"
             ];
 
             if (string.IsNullOrWhiteSpace(model.NieuweRol) ||

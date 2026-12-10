@@ -5,6 +5,7 @@ using Zwemclub.ViewModels.VoorzitterWedstrijdViewModels;
 
 namespace Zwemclub.Controllers
 {
+    [Authorize(Roles = "Voorzitter")]
     public class VoorzitterWedstrijdController(
        IUnitOfWork unitOfWork,
        IEmailService emailService,

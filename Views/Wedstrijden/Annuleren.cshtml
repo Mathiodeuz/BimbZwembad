@@ -1,6 +1,8 @@
 ﻿@model Zwemclub.ViewModels.Wedstrijden.AnnuleerInschrijvingViewModel
 @{
     ViewData["Title"] = "Inschrijving annuleren";
+    var kindId = ViewData["KindId"] as string;
+    var isOuderView = !string.IsNullOrWhiteSpace(kindId);
 }
 
 <div class="container py-4" style="max-width: 640px;">
@@ -22,8 +24,15 @@
         </div>
     </div>
 
-    <form asp-action="Annuleren" method="post">
+    <form asp-controller="@(isOuderView ? "Kinderen" : "Wedstrijden")"
+          asp-action="Annuleren"
+          asp-route-kindId="@kindId"
+          method="post">
         @Html.AntiForgeryToken()
+        @if (isOuderView)
+        {
+            <input type="hidden" name="kindId" value="@kindId" />
+        }
         <input type="hidden" asp-for="InschrijvingId" />
 
         <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
@@ -35,6 +44,18 @@
         </div>
 
         <button type="submit" class="btn btn-danger">Annulering bevestigen</button>
-        <a asp-action="MijnWedstrijden" class="btn btn-secondary ms-2">Terug</a>
+        @if (isOuderView)
+        {
+            <a asp-controller="Kinderen"
+               asp-action="WedstrijdenKind"
+               asp-route-kindId="@kindId"
+               class="btn btn-secondary ms-2">Terug</a>
+        }
+        else
+        {
+            <a asp-controller="Wedstrijden"
+               asp-action="MijnWedstrijden"
+               class="btn btn-secondary ms-2">Terug</a>
+        }
     </form>
 </div>

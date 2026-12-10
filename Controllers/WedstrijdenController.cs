@@ -9,7 +9,7 @@ using Zwemclub.ViewModels.Wedstrijden;
 
 namespace Zwemclub.Controllers
 {
-    [Authorize(Roles = "Zwemmer,Voorzitter")]
+    [Authorize(Roles = "Zwemmer,Kind,Voorzitter")]
     public class WedstrijdenController(
         UserManager<CustomUser> userManager,
         IUnitOfWork unitOfWork,

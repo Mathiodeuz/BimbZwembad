@@ -12,8 +12,8 @@ using Zwemclub.Data;
 namespace Zwemclub.Migrations
 {
     [DbContext(typeof(ZwemclubContext))]
-    [Migration("20261208134734_testtesttest")]
-    partial class testtesttest
+    [Migration("20261209174145_Aanpassingen")]
+    partial class Aanpassingen
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -395,6 +395,10 @@ namespace Zwemclub.Migrations
                         .HasColumnType("nvarchar(256)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("FederatieNummer")
+                        .IsUnique()
+                        .HasFilter("[FederatieNummer] IS NOT NULL");
 
                     b.HasIndex("GeslachtId");
 
@@ -1205,6 +1209,15 @@ namespace Zwemclub.Migrations
                             IsVerwijderd = false,
                             Naam = "InschrijvingWedstrijdDefinitief",
                             Onderwerp = "Je wedstrijdinschrijving is definitief bevestigd!"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Body = "<p>Beste {{OuderNaam}},</p>\r\n\r\n<p>{{KindNaam}} is 16 jaar geworden. Gelieve een eigen e-mailadres\r\nen eventueel een gsm-nummer te koppelen aan het account.</p>\r\n\r\n<p>Sportieve groeten,<br/>\r\nHet Zwemclub-team</p>",
+                            IsSjabloon = true,
+                            IsVerwijderd = false,
+                            Naam = "KindZestienJaar",
+                            Onderwerp = "{{KindNaam}} is 16 jaar geworden"
                         });
                 });
 

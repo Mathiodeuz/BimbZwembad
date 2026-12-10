@@ -3,6 +3,11 @@
 @using Zwemclub.ViewModels.Wedstrijden
 @{
     ViewData["Title"] = "Mijn wedstrijden";
+    var kindId = ViewData["KindId"] as string;
+    var isOuderView = !string.IsNullOrWhiteSpace(kindId);
+    var magActiesUitvoeren = isOuderView
+        ? Model.MagBevestigenEnAnnuleren
+        : (!User.IsInRole("Kind") && Model.MagBevestigenEnAnnuleren);
 }
 
 <div class="container py-4">
@@ -10,15 +15,23 @@
     <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
         <div>
             <h1 class="mb-1">Mijn wedstrijden</h1>
-            <p class="text-muted mb-0">
-                Ingelogd als <strong>@Model.ZwemmerNaam</strong> (@Model.ZwemmerEmail)
-            </p>
+            @if (!string.IsNullOrWhiteSpace(Model.ZwemmerNaam))
+            {
+                <p class="text-muted mb-0">
+                    Overzicht voor <strong>@Model.ZwemmerNaam</strong>
+                </p>
+            }
         </div>
-
-        @if (Model.IsHardcodedVoorAccount)
-        {
-            <span class="badge bg-secondary">Testdata gekoppeld aan account</span>
-        }
+        <div class="d-flex gap-2">
+            @if (isOuderView)
+            {
+                <a asp-controller="Kinderen" asp-action="Index" class="btn btn-sm btn-outline-secondary">Terug naar kinderen</a>
+            }
+            @if (Model.IsHardcodedVoorAccount)
+            {
+                <span class="badge bg-secondary">Testdata gekoppeld aan account</span>
+            }
+        </div>
     </div>
 
     @if (TempData["Success"] is string successMsg)
@@ -29,6 +42,19 @@
     @if (TempData["Error"] is string errorMsg)
     {
         <div class="alert alert-warning">@errorMsg</div>
+    }
+    @if (!magActiesUitvoeren)
+    {
+        <div class="alert alert-info">
+            @if (isOuderView)
+            {
+                <span>Dit account heeft de rol <strong>Zwemmer</strong>. Je kunt de wedstrijden bekijken, maar bevestigen en annuleren is alleen mogelijk voor accounts met de rol <strong>Kind</strong>.</span>
+            }
+            else
+            {
+                <span>Je bekijkt dit overzicht met een kinderaccount. Bevestigen of annuleren van wedstrijden gebeurt via een ouder of trainer.</span>
+            }
+        </div>
     }
 
     @* AANKOMENDE WEDSTRIJDEN *@
@@ -97,38 +123,56 @@
                             </td>
 
                             <td class="text-end">
-                                @if (!item.IsGeannuleerd &&
-                                     !item.IsDefinitiefBevestigd &&
-                                     item.InschrijvingId.HasValue)
+                                @if (!magActiesUitvoeren)
                                 {
-                                    <button type="button"
-                                            class="btn btn-sm btn-success"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#bevestigWedstrijdModal"
-                                            data-inschrijving-id="@item.InschrijvingId.Value"
-                                            data-wedstrijd-naam="@item.WedstrijdNaam"
-                                            data-reeks="@item.Reeks">
-                                        Definitief bevestigen
-                                    </button>
+                                    <span class="text-muted small">Alleen bekijken</span>
                                 }
+                                else
+                                {
+                                    @if (!item.IsGeannuleerd && !item.IsDefinitiefBevestigd && item.InschrijvingId.HasValue)
+                                    {
+                                        <button type="button"
+                                                class="btn btn-sm btn-success"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#bevestigWedstrijdModal"
+                                                data-inschrijving-id="@item.InschrijvingId.Value"
+                                                data-wedstrijd-naam="@item.WedstrijdNaam"
+                                                data-reeks="@item.Reeks">
+                                            Definitief bevestigen
+                                        </button>
+                                    }
 
-                                @if (item.KanZelfstandigAnnuleren &&
-                                     !item.IsDefinitiefBevestigd)
-                                {
-                                    <a asp-action="Annuleren"
-                                       asp-route-inschrijvingId="@item.InschrijvingId"
-                                       class="btn btn-sm btn-outline-danger ms-1">
-                                        Annuleren
-                                    </a>
-                                }
-                                else if (item.IsDefinitiefBevestigd)
-                                {
-                                    <button type="button"
-                                            class="btn btn-sm btn-outline-secondary ms-1"
-                                            disabled
-                                            title="Een definitieve inschrijving kan niet meer zelfstandig geannuleerd worden.">
-                                        Definitief bevestigd
-                                    </button>
+                                    @if (item.KanZelfstandigAnnuleren && !item.IsDefinitiefBevestigd)
+                                    {
+                                        if (isOuderView)
+                                        {
+                                            <a asp-controller="Kinderen"
+                                               asp-action="Annuleren"
+                                               asp-route-kindId="@kindId"
+                                               asp-route-inschrijvingId="@item.InschrijvingId"
+                                               class="btn btn-sm btn-outline-danger ms-1">
+                                                Annuleren
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <a asp-controller="Wedstrijden"
+                                               asp-action="Annuleren"
+                                               asp-route-inschrijvingId="@item.InschrijvingId"
+                                               class="btn btn-sm btn-outline-danger ms-1">
+                                                Annuleren
+                                            </a>
+                                        }
+                                    }
+                                    else if (item.IsDefinitiefBevestigd)
+                                    {
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-secondary ms-1"
+                                                disabled
+                                                title="Een definitieve inschrijving kan niet meer zelfstandig geannuleren worden.">
+                                            Definitief bevestigd
+                                        </button>
+                                    }
                                 }
                             </td>
                         </tr>
@@ -241,82 +285,54 @@
 
 </div>
 
+@if (magActiesUitvoeren)
+{
+    <div class="modal fade" id="bevestigWedstrijdModal" tabindex="-1" aria-labelledby="bevestigWedstrijdModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form id="bevestigWedstrijdForm"
+                      asp-controller="@(isOuderView ? "Kinderen" : "Wedstrijden")"
+                      asp-action="Bevestigen"
+                      method="post">
+                    @Html.AntiForgeryToken()
+                    @if (isOuderView)
+                    {
+                        <input type="hidden" name="kindId" value="@kindId" />
+                    }
+                    <input type="hidden" id="modalInschrijvingId" name="inschrijvingId" value="" />
 
-@* MODAL DEFINITIEF BEVESTIGEN *@
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="bevestigWedstrijdModalLabel">Deelname definitief bevestigen</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Sluiten"></button>
+                    </div>
 
-<div class="modal fade"
-     id="bevestigWedstrijdModal"
-     tabindex="-1"
-     aria-labelledby="bevestigWedstrijdModalLabel"
-     aria-hidden="true">
+                    <div class="modal-body">
+                        <p class="mb-2">
+                            Weet je zeker dat je de deelname aan <strong id="modalWedstrijdNaam">deze wedstrijd</strong>
+                            (<span id="modalReeks"></span>) definitief wilt bevestigen?
+                        </p>
+                        <p class="small text-muted mb-0">
+                            Let op: zodra een inschrijving definitief is bevestigd, kun je deze niet meer zelfstandig annuleren.
+                        </p>
+                    </div>
 
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-
-            <form id="bevestigWedstrijdForm"
-                  asp-action="Bevestigen"
-                  method="post">
-
-                @Html.AntiForgeryToken()
-
-                <input type="hidden"
-                       id="modalInschrijvingId"
-                       name="inschrijvingId"
-                       value="" />
-
-                <div class="modal-header">
-                    <h5 class="modal-title" id="bevestigWedstrijdModalLabel">
-                        Deelname definitief bevestigen
-                    </h5>
-
-                    <button type="button"
-                            class="btn-close"
-                            data-bs-dismiss="modal"
-                            aria-label="Sluiten">
-                    </button>
-                </div>
-
-                <div class="modal-body">
-                    <p class="mb-2">
-                        Weet je zeker dat je jouw deelname aan
-                        <strong id="modalWedstrijdNaam">deze wedstrijd</strong>
-                        (<span id="modalReeks"></span>)
-                        definitief wilt bevestigen?
-                    </p>
-
-                    <p class="small text-muted mb-0">
-                        Let op: zodra een inschrijving definitief is bevestigd,
-                        kun je deze niet meer zelfstandig annuleren.
-                    </p>
-                </div>
-
-                <div class="modal-footer">
-                    <button type="button"
-                            class="btn btn-outline-secondary"
-                            data-bs-dismiss="modal">
-                        Annuleren
-                    </button>
-
-                    <button type="submit" class="btn btn-success">
-                        Ja, definitief bevestigen
-                    </button>
-                </div>
-
-            </form>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuleren</button>
+                        <button type="submit" class="btn btn-success">Ja, definitief bevestigen</button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
-</div>
 
+    @section Scripts {
+        <script>
+            document.querySelectorAll('[data-bs-target="#bevestigWedstrijdModal"]').forEach(button => {
+                button.addEventListener('click', (event) => {
+                    const clickedButton = event.currentTarget;
 
-@section Scripts {
-    <script>
-        const bevestigModal = document.getElementById('bevestigWedstrijdModal');
-
-        if (bevestigModal) {
-            bevestigModal.addEventListener('show.bs.modal', function (event) {
-                const clickedButton = event.relatedTarget;
-
-                if (!(clickedButton instanceof HTMLElement)) return;
+                const reeks =
+                    clickedButton.getAttribute('data-reeks') || '';
 
                 const inschrijvingId =
                     clickedButton.getAttribute('data-inschrijving-id') || '';
@@ -333,16 +349,19 @@
                 const modalWedstrijdNaam =
                     document.getElementById('modalWedstrijdNaam');
 
+                    const modalInschrijvingId = document.getElementById('modalInschrijvingId');
+                    const modalWedstrijdNaam = document.getElementById('modalWedstrijdNaam');
+                    const modalReeks = document.getElementById('modalReeks');
                 const modalReeks =
                     document.getElementById('modalReeks');
 
-                if (modalInschrijvingId instanceof HTMLInputElement) {
-                    modalInschrijvingId.value = inschrijvingId;
-                }
+                    if (modalInschrijvingId instanceof HTMLInputElement) {
+                        modalInschrijvingId.value = inschrijvingId;
+                    }
 
-                if (modalWedstrijdNaam) {
-                    modalWedstrijdNaam.textContent = wedstrijdNaam;
-                }
+                    if (modalWedstrijdNaam) {
+                        modalWedstrijdNaam.textContent = wedstrijdNaam;
+                    }
 
                 if (modalReeks) {
                     modalReeks.textContent = reeks;

@@ -56,6 +56,19 @@ builder.Services.Configure<SecurityStampValidatorOptions>(options =>
 });
 
 var app = builder.Build();
+using (var scope = app.Services.CreateScope())
+{
+    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+    string[] rollen = ["Kind", "Zwemmer", "Ouder", "Trainer", "Voorzitter"];
+
+    foreach (var rol in rollen)
+    {
+        if (!await roleManager.RoleExistsAsync(rol))
+        {
+            await roleManager.CreateAsync(new IdentityRole(rol));
+        }
+    }
+}
 await TestAccountSeeder.SeedAsync(app.Services);
 if (!app.Environment.IsDevelopment())
 {

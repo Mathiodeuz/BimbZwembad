@@ -4,6 +4,7 @@ using Zwemclub.Services.RegistratieService;
 using Zwemclub.Services.TrainerGroepService;
 using Zwemclub.Services.WedstrijdInschrijvingService;
 using Zwemclub.Services.WedstrijdResultaatService;
+using Zwemclub.Services.WedstrijdService;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -32,6 +33,7 @@ builder.Services.AddScoped<IWedstrijdInschrijvingService, WedstrijdInschrijvingS
 builder.Services.AddScoped<IGebruikerVerwijderService,GebruikerVerwijderService>();
 builder.Services.AddScoped<ITrainerGroepService, TrainerGroepService>();
 builder.Services.AddScoped<IWedstrijdResultaatService, WedstrijdResultaatService>();
+builder.Services.AddScoped<IWedstrijdService, WedstrijdService>();
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {

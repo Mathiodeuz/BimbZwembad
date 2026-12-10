@@ -1,5 +1,6 @@
-﻿@model Zwemclub.ViewModels.MijnWedstrijdenViewModel
+﻿@model Zwemclub.ViewModels.Wedstrijden.MijnWedstrijdenViewModel
 @using Zwemclub.ViewModels
+@using Zwemclub.ViewModels.Wedstrijden
 @{
     ViewData["Title"] = "Mijn wedstrijden";
     var kindId = ViewData["KindId"] as string;
@@ -10,6 +11,7 @@
 }
 
 <div class="container py-4">
+
     <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
         <div>
             <h1 class="mb-1">Mijn wedstrijden</h1>
@@ -36,6 +38,7 @@
     {
         <div class="alert alert-success">@successMsg</div>
     }
+
     @if (TempData["Error"] is string errorMsg)
     {
         <div class="alert alert-warning">@errorMsg</div>
@@ -53,6 +56,8 @@
             }
         </div>
     }
+
+    @* AANKOMENDE WEDSTRIJDEN *@
 
     <h2 class="h4 mt-4 mb-3">Aankomende wedstrijden</h2>
 
@@ -77,6 +82,7 @@
                         <th class="text-end">Acties</th>
                     </tr>
                 </thead>
+
                 <tbody>
                     @foreach (var item in Model.AankomendeWedstrijden)
                     {
@@ -86,17 +92,24 @@
                             <td class="fw-semibold">@item.WedstrijdNaam</td>
                             <td>@item.Reeks</td>
                             <td>@item.Locatie</td>
+
                             <td>
                                 @if (item.Status == InschrijvingStatusType.Geannuleerd)
                                 {
                                     <span class="badge bg-danger">Geannuleerd</span>
+
                                     @if (item.DatumAnnulatie.HasValue)
                                     {
-                                        <div class="small text-muted">@item.DatumAnnulatie.Value.ToString("dd-MM-yyyy")</div>
+                                        <div class="small text-muted">
+                                            @item.DatumAnnulatie.Value.ToString("dd-MM-yyyy")
+                                        </div>
                                     }
+
                                     @if (!string.IsNullOrWhiteSpace(item.AnnulatieReden))
                                     {
-                                        <div class="small text-muted">Reden: @item.AnnulatieReden</div>
+                                        <div class="small text-muted">
+                                            Reden: @item.AnnulatieReden
+                                        </div>
                                     }
                                 }
                                 else if (item.Status == InschrijvingStatusType.Bevestigd)
@@ -108,6 +121,7 @@
                                     <span class="badge bg-primary">Ingeschreven</span>
                                 }
                             </td>
+
                             <td class="text-end">
                                 @if (!magActiesUitvoeren)
                                 {
@@ -168,11 +182,20 @@
         </div>
     }
 
-    @if (Model.EerdereWedstrijden.Count > 0)
+    @* EERDERE WEDSTRIJDEN *@
+
+    <h2 class="h4 mb-3">Eerdere wedstrijden</h2>
+
+    @if (Model.EerdereWedstrijden.Count == 0)
     {
-        <h2 class="h4 mb-3">Eerdere wedstrijden</h2>
+        <div class="alert alert-info">
+            Je hebt nog geen eerdere wedstrijden.
+        </div>
+    }
+    else
+    {
         <div class="table-responsive">
-            <table class="table table-sm table-bordered align-middle">
+            <table class="table table-striped table-hover table-bordered align-middle">
                 <thead class="table-light">
                     <tr>
                         <th>Datum</th>
@@ -180,25 +203,86 @@
                         <th>Wedstrijd</th>
                         <th>Reeks</th>
                         <th>Locatie</th>
+                        <th>Mijn tijd</th>
+                        <th>Mijn plaats</th>
                         <th>Status</th>
                     </tr>
                 </thead>
+
                 <tbody>
                     @foreach (var item in Model.EerdereWedstrijden)
                     {
                         <tr>
                             <td>@item.Datum.ToString("dd-MM-yyyy")</td>
+
                             <td>@(item.Startuur ?? "-")</td>
-                            <td>@item.WedstrijdNaam</td>
+
+                            <td class="fw-semibold">
+                                @item.WedstrijdNaam
+                            </td>
+
                             <td>@item.Reeks</td>
+
                             <td>@item.Locatie</td>
-                            <td>@item.Status</td>
+
+                            @* BEHAALDE TIJD *@
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(item.BehaaldeTijd))
+                                {
+                                    <span class="fw-bold text-success">
+                                        @item.BehaaldeTijd
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">
+                                        Geen tijd geregistreerd
+                                    </span>
+                                }
+                            </td>
+
+                            @* BEHAALDE PLAATS *@
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(item.BehaaldePlaats))
+                                {
+                                    <span class="fw-semibold">
+                                        @item.BehaaldePlaats
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+
+                            @* STATUS *@
+                            <td>
+                                @if (item.Status == InschrijvingStatusType.Geannuleerd)
+                                {
+                                    <span class="badge bg-danger">
+                                        Geannuleerd
+                                    </span>
+                                }
+                                else if (item.Status == InschrijvingStatusType.Bevestigd)
+                                {
+                                    <span class="badge bg-success">
+                                        Bevestigd
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-primary">
+                                        Ingeschreven
+                                    </span>
+                                }
+                            </td>
                         </tr>
                     }
                 </tbody>
             </table>
         </div>
     }
+
 </div>
 
 @if (magActiesUitvoeren)
@@ -247,15 +331,29 @@
                 button.addEventListener('click', (event) => {
                     const clickedButton = event.currentTarget;
 
-                    if (!(clickedButton instanceof HTMLElement)) return;
+                const reeks =
+                    clickedButton.getAttribute('data-reeks') || '';
 
-                    const inschrijvingId = clickedButton.getAttribute('data-inschrijving-id') || '';
-                    const wedstrijdNaam = clickedButton.getAttribute('data-wedstrijd-naam') || 'deze wedstrijd';
-                    const reeks = clickedButton.getAttribute('data-reeks') || '';
+                const inschrijvingId =
+                    clickedButton.getAttribute('data-inschrijving-id') || '';
+
+                const wedstrijdNaam =
+                    clickedButton.getAttribute('data-wedstrijd-naam') || 'deze wedstrijd';
+
+                const reeks =
+                    clickedButton.getAttribute('data-reeks') || '';
+
+                const modalInschrijvingId =
+                    document.getElementById('modalInschrijvingId');
+
+                const modalWedstrijdNaam =
+                    document.getElementById('modalWedstrijdNaam');
 
                     const modalInschrijvingId = document.getElementById('modalInschrijvingId');
                     const modalWedstrijdNaam = document.getElementById('modalWedstrijdNaam');
                     const modalReeks = document.getElementById('modalReeks');
+                const modalReeks =
+                    document.getElementById('modalReeks');
 
                     if (modalInschrijvingId instanceof HTMLInputElement) {
                         modalInschrijvingId.value = inschrijvingId;
@@ -265,11 +363,10 @@
                         modalWedstrijdNaam.textContent = wedstrijdNaam;
                     }
 
-                    if (modalReeks) {
-                        modalReeks.textContent = reeks;
-                    }
-                });
+                if (modalReeks) {
+                    modalReeks.textContent = reeks;
+                }
             });
-        </script>
-    }
+        }
+    </script>
 }

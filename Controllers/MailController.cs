@@ -4,6 +4,7 @@ using Zwemclub.ViewModels.Mail;
 
 namespace Zwemclub.Controllers
 {
+    [Authorize(Roles = "Voorzitter")]
     public class MailController(IUnitOfWork unitOfWork) : Controller
     {
         

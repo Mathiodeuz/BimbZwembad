@@ -10,7 +10,7 @@ using Zwemclub.ViewModels.KinderenViewModels;
 
 namespace Zwemclub.Controllers
 {
-    [Authorize(Roles = "Ouder")]
+    [Authorize(Roles = "Ouder,Voorzitter")]
     public class KinderenController(
         UserManager<CustomUser> userManager,
         IUnitOfWork unitOfWork,

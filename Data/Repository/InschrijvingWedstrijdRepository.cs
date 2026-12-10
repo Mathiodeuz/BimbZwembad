@@ -1,7 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Zwemclub.Data;
 using Zwemclub.Models;
-using Zwemclub.ViewModels;
+using Zwemclub.ViewModels.Wedstrijden;
 
 namespace Zwemclub.Data.Repository
 {
@@ -45,41 +45,49 @@ namespace Zwemclub.Data.Repository
                             && !i.IsVerwijderd);
         }
 
-        public async Task<List<WedstrijdDeelnameItemViewModel>> GetWedstrijdenVoorZwemmerAsync(string zwemmerId)
+        /*public async Task<List<WedstrijdDeelnameItemViewModel>>
+    GetWedstrijdenVoorZwemmerAsync(string zwemmerId)
         {
-            return await (
-                from i in context.InschrijvingWedstrijden.AsNoTracking()
-                join wr in context.WedstrijdReeksen.AsNoTracking()
-                    on i.WedstrijdReeksId equals wr.Id
-                join w in context.Wedstrijden.AsNoTracking()
-                    on wr.WedstrijdId equals w.Id
-                join rt in context.ReeksTypes.AsNoTracking()
-                    on wr.ReeksTypeId equals rt.Id
-                join p in context.Plaatsen.AsNoTracking()
-                    on w.PlaatsId equals p.Id
-                where i.ZwemmerId == zwemmerId && !i.IsVerwijderd
-                select new WedstrijdDeelnameItemViewModel
+            return await context.InschrijvingWedstrijden
+                .AsNoTracking()
+                .Where(i =>
+                    i.ZwemmerId == zwemmerId &&
+                    !i.IsVerwijderd &&
+                    !i.WedstrijdReeks.IsVerwijderd &&
+                    !i.WedstrijdReeks.Wedstrijd.IsVerwijderd)
+                .Select(i => new WedstrijdDeelnameItemViewModel
                 {
                     InschrijvingId = i.Id,
-                    WedstrijdId = w.Id,
-                    WedstrijdNaam = w.Naam,
-                    Datum = w.Datum,
-                    DeadlineInschrijven = w.DeadlineInschrijven,
-                    Startuur = wr.Startuur,
-                    Reeks = rt.Naam,
-                    Locatie = $"{p.Naam} ({p.Gemeente})",
-                    UrlWedstrijd = w.UrlWedstrijd,
-                    IsDefinitiefBevestigd = i.DatumDefinitief != null,
+
+                    WedstrijdId = i.WedstrijdReeks.Wedstrijd.Id,
+                    WedstrijdNaam = i.WedstrijdReeks.Wedstrijd.Naam,
+                    Datum = i.WedstrijdReeks.Wedstrijd.Datum,
+                    DeadlineInschrijven =
+                        i.WedstrijdReeks.Wedstrijd.DeadlineInschrijven,
+
+                    Startuur = i.WedstrijdReeks.Startuur,
+
+                    Reeks = i.WedstrijdReeks.ReeksType.Naam,
+
+                    Locatie = i.WedstrijdReeks.Wedstrijd.Plaats.Naam,
+
+                    BehaaldeTijd = i.BehaaldeTijd,
+                    BehaaldePlaats = i.BehaaldePlaats,
+
                     IsGeannuleerd = i.DatumAnnulatie != null,
+                    IsDefinitiefBevestigd = i.DatumDefinitief != null,
+
                     DatumAnnulatie = i.DatumAnnulatie,
                     AnnulatieReden = i.RedenAnnulatie,
+
                     Status = i.DatumAnnulatie != null
                         ? InschrijvingStatusType.Geannuleerd
-                        : (i.DatumDefinitief != null
+                        : i.DatumDefinitief != null
                             ? InschrijvingStatusType.Bevestigd
-                            : InschrijvingStatusType.Ingeschreven)
-                }).ToListAsync();
-        }
+                            : InschrijvingStatusType.Ingeschreven
+                })
+                .ToListAsync();
+        }*/
 
         public async Task<IEnumerable<InschrijvingWedstrijd>> GetByTrainerAsync(string trainerId)
         {
@@ -114,6 +122,24 @@ namespace Zwemclub.Data.Repository
                 .OrderBy(i => i.Zwemmer.Naam)
                 .ThenBy(i => i.Zwemmer.Voornaam)
                 .ToListAsync();
+        }
+
+        public async Task<IEnumerable<InschrijvingWedstrijd>> GetWedstrijdenVoorZwemmerAsync(string zwemmerId)
+        {
+            return await context.InschrijvingWedstrijden
+        .AsNoTracking()
+        .Where(i =>
+            i.ZwemmerId == zwemmerId &&
+            !i.IsVerwijderd &&
+            !i.WedstrijdReeks.IsVerwijderd &&
+            !i.WedstrijdReeks.Wedstrijd.IsVerwijderd)
+        .Include(i => i.WedstrijdReeks)
+            .ThenInclude(r => r.Wedstrijd)
+                .ThenInclude(w => w.Plaats)
+        .Include(i => i.WedstrijdReeks)
+            .ThenInclude(r => r.ReeksType)
+        .OrderBy(i => i.WedstrijdReeks.Wedstrijd.Datum)
+        .ToListAsync();
         }
     }
 }

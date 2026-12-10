@@ -32,12 +32,43 @@
                          <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Contact" asp-action="Index">Contact</a>
                         </li>
-                        @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Ouder"))
+                        @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Trainer") || User.IsInRole("Voorzitter"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Trainer" asp-action="Index">Zwemmers</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Trainer" asp-action="Wedstrijden">Wedstrijden</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Trainer" asp-action="MijnInschrijvingen">Inschrijvingen</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="WedstrijdResultaten" asp-action="Index">Wedstrijdresultaten</a>
+                            </li>
+                        }
+
+                        @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Voorzitter"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Beheer" asp-action="Index">Beheer</a>
+                            </li>
+                        }
+
+                        @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Ouder") || User.IsInRole("Voorzitter"))
                         {
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-controller="Kinderen" asp-action="Index">Kinderen beheren</a>
                             </li>
                         }
+
+                        @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Zwemmer") || User.IsInRole("Voorzitter"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Wedstrijden" asp-action="MijnWedstrijden">Mijn Wedstrijden</a>
+                            </li>
+                        }
+                        
                         @if(User.Identity?.IsAuthenticated == true)
                             {
                             <li class="nav-item">

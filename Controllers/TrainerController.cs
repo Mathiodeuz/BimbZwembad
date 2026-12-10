@@ -5,7 +5,7 @@ using Zwemclub.ViewModels.Trainer;
 
 namespace Zwemclub.Controllers
 {
-    [Authorize(Roles = "Trainer")]
+    [Authorize(Roles = "Trainer,Voorzitter")]
     public class TrainerController(UserManager<CustomUser> userManager
         , ITrainerGroepService trainerGroepService,
         IWedstrijdInschrijvingService wedstrijdInschrijvingService,

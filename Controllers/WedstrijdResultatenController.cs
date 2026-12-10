@@ -8,7 +8,7 @@ using Zwemclub.ViewModels.WedstrijdResultaten;
 
 namespace Zwemclub.Controllers
 {
-    [Authorize(Roles = "Trainer")]
+    [Authorize(Roles = "Trainer,Voorzitter")]
     public class WedstrijdResultatenController(
         UserManager<CustomUser> userManager,
         IWedstrijdResultaatService resultaatService

@@ -1,4 +1,4 @@
-﻿namespace Zwemclub.ViewModels
+﻿namespace Zwemclub.ViewModels.Wedstrijden
 {
     public enum InschrijvingStatusType
     {
@@ -19,6 +19,10 @@
         public string Locatie { get; set; } = string.Empty;
         public string? UrlWedstrijd { get; set; }
 
+        public string? BehaaldeTijd { get; set; }
+        public string? BehaaldePlaats { get; set; }
+
+
         public InschrijvingStatusType Status { get; set; }
         public bool IsDefinitiefBevestigd { get; set; }
         public bool IsGeannuleerd { get; set; }
@@ -27,6 +31,8 @@
         public bool KanZelfstandigAnnuleren =>
             !IsGeannuleerd && !IsDefinitiefBevestigd && InschrijvingId.HasValue;
     }
+
+   
 
     public class MijnWedstrijdenViewModel
     {

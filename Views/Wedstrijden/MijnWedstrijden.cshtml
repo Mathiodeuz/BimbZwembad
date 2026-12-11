@@ -324,36 +324,24 @@
             </div>
         </div>
     </div>
+}
 
-    @section Scripts {
+@section Scripts {
+    @if (magActiesUitvoeren)
+    {
         <script>
             document.querySelectorAll('[data-bs-target="#bevestigWedstrijdModal"]').forEach(button => {
                 button.addEventListener('click', (event) => {
                     const clickedButton = event.currentTarget;
+                    if (!(clickedButton instanceof HTMLElement)) return;
 
-                const reeks =
-                    clickedButton.getAttribute('data-reeks') || '';
-
-                const inschrijvingId =
-                    clickedButton.getAttribute('data-inschrijving-id') || '';
-
-                const wedstrijdNaam =
-                    clickedButton.getAttribute('data-wedstrijd-naam') || 'deze wedstrijd';
-
-                const reeks =
-                    clickedButton.getAttribute('data-reeks') || '';
-
-                const modalInschrijvingId =
-                    document.getElementById('modalInschrijvingId');
-
-                const modalWedstrijdNaam =
-                    document.getElementById('modalWedstrijdNaam');
+                    const inschrijvingId = clickedButton.getAttribute('data-inschrijving-id') || '';
+                    const wedstrijdNaam = clickedButton.getAttribute('data-wedstrijd-naam') || 'deze wedstrijd';
+                    const reeks = clickedButton.getAttribute('data-reeks') || '';
 
                     const modalInschrijvingId = document.getElementById('modalInschrijvingId');
                     const modalWedstrijdNaam = document.getElementById('modalWedstrijdNaam');
                     const modalReeks = document.getElementById('modalReeks');
-                const modalReeks =
-                    document.getElementById('modalReeks');
 
                     if (modalInschrijvingId instanceof HTMLInputElement) {
                         modalInschrijvingId.value = inschrijvingId;
@@ -363,10 +351,12 @@
                         modalWedstrijdNaam.textContent = wedstrijdNaam;
                     }
 
-                if (modalReeks) {
-                    modalReeks.textContent = reeks;
-                }
+                    if (modalReeks) {
+                        modalReeks.textContent = reeks;
+                    }
+                });
             });
-        }
-    </script>
+        </script>
+    }
 }
+

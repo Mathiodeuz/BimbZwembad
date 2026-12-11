@@ -7,6 +7,7 @@ using Zwemclub.Models;
 using Zwemclub.Services.EmailService;
 using Zwemclub.ViewModels;
 using Zwemclub.ViewModels.KinderenViewModels;
+using Zwemclub.ViewModels.Wedstrijden;
 
 namespace Zwemclub.Controllers
 {
@@ -74,7 +75,7 @@ namespace Zwemclub.Controllers
 
             var dbWedstrijden = await unitOfWork.InschrijvingWedstrijden
                 .GetWedstrijdenVoorZwemmerAsync(kind.Id);
-            var isHardcoded = dbWedstrijden.Count == 0;
+            var isHardcoded = dbWedstrijden.Count() == 0;
             var wedstrijden = await GetAlleDeelnamesVoorKindAsync(kind);
 
             var vandaag = DateOnly.FromDateTime(DateTime.Today);
@@ -127,7 +128,7 @@ namespace Zwemclub.Controllers
 
             var dbWedstrijden = await unitOfWork.InschrijvingWedstrijden
                 .GetWedstrijdenVoorZwemmerAsync(kind.Id);
-            var isHardcoded = dbWedstrijden.Count == 0;
+            var isHardcoded = dbWedstrijden.Count() == 0;
 
             var alleDeelnames = await GetAlleDeelnamesVoorKindAsync(kind);
             var deelname = alleDeelnames.FirstOrDefault(d => d.InschrijvingId == inschrijvingId);
@@ -250,8 +251,8 @@ namespace Zwemclub.Controllers
             }
 
             var dbWedstrijden = await unitOfWork.InschrijvingWedstrijden
-                .GetWedstrijdenVoorZwemmerAsync(kind.Id);
-            var isHardcoded = dbWedstrijden.Count == 0;
+               .GetWedstrijdenVoorZwemmerAsync(kind.Id);
+            var isHardcoded = dbWedstrijden.Count() == 0;
 
             var alleDeelnames = await GetAlleDeelnamesVoorKindAsync(kind);
             var deelname = alleDeelnames.FirstOrDefault(d => d.InschrijvingId == model.InschrijvingId);
@@ -334,7 +335,7 @@ namespace Zwemclub.Controllers
             var dbWedstrijden = await unitOfWork.InschrijvingWedstrijden
                 .GetWedstrijdenVoorZwemmerAsync(kind.Id);
 
-            var deelnames = dbWedstrijden.Count > 0
+            var deelnames = dbWedstrijden.Count() > 0
                 ? dbWedstrijden
                 : GetHardcodedWedstrijdenVoorKind(kind);
 

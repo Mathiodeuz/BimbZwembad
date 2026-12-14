@@ -1,10 +1,12 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
 using Zwemclub.Data.UnitOfWork;
 using Zwemclub.Models;
 using Zwemclub.Services.EmailService;
+using Zwemclub.Services.WedstrijdService;
 using Zwemclub.ViewModels;
 using Zwemclub.ViewModels.KinderenViewModels;
 using Zwemclub.ViewModels.Wedstrijden;
@@ -15,12 +17,18 @@ namespace Zwemclub.Controllers
     public class KinderenController(
         UserManager<CustomUser> userManager,
         IUnitOfWork unitOfWork,
-        IEmailService emailService) : Controller
+        IEmailService emailService,
+        IWedstrijdService wedstrijdService) : Controller
     {
+        // =========================================================
+        // KINDEREN OVERZICHT
+        // =========================================================
+
         [HttpGet]
         public async Task<IActionResult> Index()
         {
             var ouder = await userManager.GetUserAsync(User);
+
             if (ouder is null)
                 return Challenge();
 
@@ -30,10 +38,13 @@ namespace Zwemclub.Controllers
             var gebruikersPerId = alleGebruikers.ToDictionary(g => g.Id);
 
             var kinderen = alleKoppelingen
-                .Where(vz => vz.VoogdId == ouder.Id && gebruikersPerId.ContainsKey(vz.ZwemmerId))
+                .Where(vz =>
+                    vz.VoogdId == ouder.Id &&
+                    gebruikersPerId.ContainsKey(vz.ZwemmerId))
                 .Select(vz =>
                 {
                     var kind = gebruikersPerId[vz.ZwemmerId];
+
                     return new GekoppeldKindItemViewModel
                     {
                         KindId = kind.Id,
@@ -42,28 +53,38 @@ namespace Zwemclub.Controllers
                         Geboortedatum = kind.Geboortedatum
                     };
                 })
-                .ToList()
                 .OrderBy(k => k.VolledigeNaam)
                 .ToList();
 
             var ouderNaam = $"{ouder.Voornaam} {ouder.Naam}".Trim();
+
             var vm = new KinderenBeheerViewModel
             {
-                OuderNaam = string.IsNullOrWhiteSpace(ouderNaam) ? (ouder.Email ?? "Ouder") : ouderNaam,
+                OuderNaam = string.IsNullOrWhiteSpace(ouderNaam)
+                    ? (ouder.Email ?? "Ouder")
+                    : ouderNaam,
+
                 Kinderen = kinderen
             };
 
             return View(vm);
         }
 
+        // =========================================================
+        // WEDSTRIJDEN VAN EEN KIND
+        // =========================================================
+
         [HttpGet]
         public async Task<IActionResult> WedstrijdenKind(string kindId)
         {
             var ouder = await userManager.GetUserAsync(User);
+
             if (ouder is null)
                 return Challenge();
 
-            var (kind, foutmelding) = await HaalGekoppeldKindOpAsync(ouder.Id, kindId);
+            var (kind, foutmelding) =
+                await HaalGekoppeldKindOpAsync(ouder.Id, kindId);
+
             if (kind is null)
             {
                 TempData["Error"] = foutmelding;
@@ -71,11 +92,7 @@ namespace Zwemclub.Controllers
             }
 
             var isKindRol = await userManager.IsInRoleAsync(kind, "Kind");
-            var magBevestigenEnAnnuleren = isKindRol;
 
-            var dbWedstrijden = await unitOfWork.InschrijvingWedstrijden
-                .GetWedstrijdenVoorZwemmerAsync(kind.Id);
-            var isHardcoded = dbWedstrijden.Count() == 0;
             var wedstrijden = await GetAlleDeelnamesVoorKindAsync(kind);
 
             var vandaag = DateOnly.FromDateTime(DateTime.Today);
@@ -86,14 +103,17 @@ namespace Zwemclub.Controllers
                 ZwemmerNaam = string.IsNullOrWhiteSpace(volledigeNaam)
                     ? (kind.UniekNummer ?? kind.Email ?? "Kind")
                     : volledigeNaam,
+
                 ZwemmerEmail = kind.Email ?? string.Empty,
-                IsHardcodedVoorAccount = isHardcoded,
-                MagBevestigenEnAnnuleren = magBevestigenEnAnnuleren,
+
+                MagBevestigenEnAnnuleren = isKindRol,
+
                 AankomendeWedstrijden = wedstrijden
                     .Where(w => w.Datum >= vandaag)
                     .OrderBy(w => w.Datum)
                     .ThenBy(w => w.Startuur)
                     .ToList(),
+
                 EerdereWedstrijden = wedstrijden
                     .Where(w => w.Datum < vandaag)
                     .OrderByDescending(w => w.Datum)
@@ -102,18 +122,28 @@ namespace Zwemclub.Controllers
             };
 
             ViewData["KindId"] = kind.Id;
+
             return View("~/Views/Wedstrijden/MijnWedstrijden.cshtml", vm);
         }
 
+        // =========================================================
+        // WEDSTRIJD BEVESTIGEN
+        // =========================================================
+
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Bevestigen(string kindId, int inschrijvingId)
+        public async Task<IActionResult> Bevestigen(
+            string kindId,
+            int inschrijvingId)
         {
             var ouder = await userManager.GetUserAsync(User);
+
             if (ouder is null)
                 return Challenge();
 
-            var (kind, foutmelding) = await HaalGekoppeldKindOpAsync(ouder.Id, kindId);
+            var (kind, foutmelding) =
+                await HaalGekoppeldKindOpAsync(ouder.Id, kindId);
+
             if (kind is null)
             {
                 TempData["Error"] = foutmelding;
@@ -122,69 +152,88 @@ namespace Zwemclub.Controllers
 
             if (!await userManager.IsInRoleAsync(kind, "Kind"))
             {
-                TempData["Error"] = "Dit account heeft de rol Zwemmer: je kunt de wedstrijden bekijken, maar niet zelf bevestigen of annuleren.";
-                return RedirectToAction(nameof(WedstrijdenKind), new { kindId = kind.Id });
+                TempData["Error"] =
+                    "Dit account heeft de rol Zwemmer: je kunt de wedstrijden bekijken, maar niet zelf bevestigen of annuleren.";
+
+                return RedirectToAction(
+                    nameof(WedstrijdenKind),
+                    new { kindId = kind.Id });
             }
 
-            var dbWedstrijden = await unitOfWork.InschrijvingWedstrijden
-                .GetWedstrijdenVoorZwemmerAsync(kind.Id);
-            var isHardcoded = dbWedstrijden.Count() == 0;
+            var deelnames = await GetAlleDeelnamesVoorKindAsync(kind);
 
-            var alleDeelnames = await GetAlleDeelnamesVoorKindAsync(kind);
-            var deelname = alleDeelnames.FirstOrDefault(d => d.InschrijvingId == inschrijvingId);
+            var deelname = deelnames.FirstOrDefault(
+                d => d.InschrijvingId == inschrijvingId);
 
             if (deelname is null)
             {
                 TempData["Error"] = "Deze inschrijving kon niet worden gevonden.";
-                return RedirectToAction(nameof(WedstrijdenKind), new { kindId = kind.Id });
+
+                return RedirectToAction(
+                    nameof(WedstrijdenKind),
+                    new { kindId = kind.Id });
             }
 
             if (deelname.IsGeannuleerd)
             {
-                TempData["Error"] = "Een geannuleerde inschrijving kan niet meer bevestigd worden.";
-                return RedirectToAction(nameof(WedstrijdenKind), new { kindId = kind.Id });
+                TempData["Error"] =
+                    "Een geannuleerde inschrijving kan niet meer bevestigd worden.";
+
+                return RedirectToAction(
+                    nameof(WedstrijdenKind),
+                    new { kindId = kind.Id });
             }
 
             if (deelname.IsDefinitiefBevestigd)
             {
-                TempData["Error"] = "Deze inschrijving is al definitief bevestigd.";
-                return RedirectToAction(nameof(WedstrijdenKind), new { kindId = kind.Id });
+                TempData["Error"] =
+                    "Deze inschrijving is al definitief bevestigd.";
+
+                return RedirectToAction(
+                    nameof(WedstrijdenKind),
+                    new { kindId = kind.Id });
             }
 
-            var bevestigingsdatum = DateTime.Now;
+            var inschrijving = await unitOfWork.InschrijvingWedstrijden
+                .GetByIdAsync(inschrijvingId);
 
-            if (!isHardcoded)
+            if (inschrijving is null ||
+                inschrijving.ZwemmerId != kind.Id ||
+                inschrijving.IsVerwijderd ||
+                inschrijving.DatumAnnulatie != null)
             {
-                var inschrijving = await unitOfWork.InschrijvingWedstrijden.GetByIdAsync(inschrijvingId);
-                if (inschrijving is null || inschrijving.ZwemmerId != kind.Id || inschrijving.IsVerwijderd)
-                    return NotFound();
-
-                if (inschrijving.DatumAnnulatie != null)
-                {
-                    TempData["Error"] = "Een geannuleerde inschrijving kan niet meer bevestigd worden.";
-                    return RedirectToAction(nameof(WedstrijdenKind), new { kindId = kind.Id });
-                }
-
-                inschrijving.DatumDefinitief = bevestigingsdatum;
-                await unitOfWork.SaveChangesAsync();
-            }
-            else
-            {
-                SlaBevestigdTestItemOp(inschrijvingId);
+                return NotFound();
             }
 
-            TempData["Success"] = $"De deelname van '{kind.Voornaam} {kind.Naam}' aan '{deelname.WedstrijdNaam}' ({deelname.Reeks}) is definitief bevestigd.";
-            return RedirectToAction(nameof(WedstrijdenKind), new { kindId = kind.Id });
+            inschrijving.DatumDefinitief = DateTime.Now;
+
+            await unitOfWork.SaveChangesAsync();
+
+            TempData["Success"] =
+                $"De deelname van '{kind.Voornaam} {kind.Naam}' aan '{deelname.WedstrijdNaam}' ({deelname.Reeks}) is definitief bevestigd.";
+
+            return RedirectToAction(
+                nameof(WedstrijdenKind),
+                new { kindId = kind.Id });
         }
 
+        // =========================================================
+        // WEDSTRIJD ANNULEREN - GET
+        // =========================================================
+
         [HttpGet]
-        public async Task<IActionResult> Annuleren(string kindId, int inschrijvingId)
+        public async Task<IActionResult> Annuleren(
+            string kindId,
+            int inschrijvingId)
         {
             var ouder = await userManager.GetUserAsync(User);
+
             if (ouder is null)
                 return Challenge();
 
-            var (kind, foutmelding) = await HaalGekoppeldKindOpAsync(ouder.Id, kindId);
+            var (kind, foutmelding) =
+                await HaalGekoppeldKindOpAsync(ouder.Id, kindId);
+
             if (kind is null)
             {
                 TempData["Error"] = foutmelding;
@@ -193,51 +242,79 @@ namespace Zwemclub.Controllers
 
             if (!await userManager.IsInRoleAsync(kind, "Kind"))
             {
-                TempData["Error"] = "Dit account heeft de rol Zwemmer: je kunt de wedstrijden bekijken, maar niet zelf bevestigen of annuleren.";
-                return RedirectToAction(nameof(WedstrijdenKind), new { kindId = kind.Id });
+                TempData["Error"] =
+                    "Dit account heeft de rol Zwemmer: je kunt de wedstrijden bekijken, maar niet zelf bevestigen of annuleren.";
+
+                return RedirectToAction(
+                    nameof(WedstrijdenKind),
+                    new { kindId = kind.Id });
             }
 
-            var alleDeelnames = await GetAlleDeelnamesVoorKindAsync(kind);
-            var deelname = alleDeelnames.FirstOrDefault(d => d.InschrijvingId == inschrijvingId);
+            var deelnames = await GetAlleDeelnamesVoorKindAsync(kind);
+
+            var deelname = deelnames.FirstOrDefault(
+                d => d.InschrijvingId == inschrijvingId);
 
             if (deelname is null)
             {
                 TempData["Error"] = "Deze inschrijving kon niet worden gevonden.";
-                return RedirectToAction(nameof(WedstrijdenKind), new { kindId = kind.Id });
+
+                return RedirectToAction(
+                    nameof(WedstrijdenKind),
+                    new { kindId = kind.Id });
             }
 
             if (deelname.IsDefinitiefBevestigd)
             {
-                TempData["Error"] = "Een definitieve inschrijving kan niet meer zelfstandig geannuleerd worden.";
-                return RedirectToAction(nameof(WedstrijdenKind), new { kindId = kind.Id });
+                TempData["Error"] =
+                    "Een definitieve inschrijving kan niet meer zelfstandig geannuleerd worden.";
+
+                return RedirectToAction(
+                    nameof(WedstrijdenKind),
+                    new { kindId = kind.Id });
             }
 
             if (deelname.IsGeannuleerd)
             {
                 TempData["Error"] = "Deze inschrijving is al geannuleerd.";
-                return RedirectToAction(nameof(WedstrijdenKind), new { kindId = kind.Id });
+
+                return RedirectToAction(
+                    nameof(WedstrijdenKind),
+                    new { kindId = kind.Id });
             }
 
             ViewData["KindId"] = kind.Id;
-            return View("~/Views/Wedstrijden/Annuleren.cshtml", new AnnuleerInschrijvingViewModel
-            {
-                InschrijvingId = inschrijvingId,
-                WedstrijdNaam = deelname.WedstrijdNaam,
-                Datum = deelname.Datum,
-                Reeks = deelname.Reeks,
-                Locatie = deelname.Locatie
-            });
+
+            return View(
+                "~/Views/Wedstrijden/Annuleren.cshtml",
+                new AnnuleerInschrijvingViewModel
+                {
+                    InschrijvingId = inschrijvingId,
+                    WedstrijdNaam = deelname.WedstrijdNaam,
+                    Datum = deelname.Datum,
+                    Reeks = deelname.Reeks,
+                    Locatie = deelname.Locatie
+                });
         }
+
+        // =========================================================
+        // WEDSTRIJD ANNULEREN - POST
+        // =========================================================
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Annuleren(string kindId, AnnuleerInschrijvingViewModel model)
+        public async Task<IActionResult> Annuleren(
+            string kindId,
+            AnnuleerInschrijvingViewModel model)
         {
             var ouder = await userManager.GetUserAsync(User);
+
             if (ouder is null)
                 return Challenge();
 
-            var (kind, foutmelding) = await HaalGekoppeldKindOpAsync(ouder.Id, kindId);
+            var (kind, foutmelding) =
+                await HaalGekoppeldKindOpAsync(ouder.Id, kindId);
+
             if (kind is null)
             {
                 TempData["Error"] = foutmelding;
@@ -246,33 +323,45 @@ namespace Zwemclub.Controllers
 
             if (!await userManager.IsInRoleAsync(kind, "Kind"))
             {
-                TempData["Error"] = "Dit account heeft de rol Zwemmer: je kunt de wedstrijden bekijken, maar niet zelf bevestigen of annuleren.";
-                return RedirectToAction(nameof(WedstrijdenKind), new { kindId = kind.Id });
+                TempData["Error"] =
+                    "Dit account heeft de rol Zwemmer: je kunt de wedstrijden bekijken, maar niet zelf bevestigen of annuleren.";
+
+                return RedirectToAction(
+                    nameof(WedstrijdenKind),
+                    new { kindId = kind.Id });
             }
 
-            var dbWedstrijden = await unitOfWork.InschrijvingWedstrijden
-               .GetWedstrijdenVoorZwemmerAsync(kind.Id);
-            var isHardcoded = dbWedstrijden.Count() == 0;
+            var deelnames = await GetAlleDeelnamesVoorKindAsync(kind);
 
-            var alleDeelnames = await GetAlleDeelnamesVoorKindAsync(kind);
-            var deelname = alleDeelnames.FirstOrDefault(d => d.InschrijvingId == model.InschrijvingId);
+            var deelname = deelnames.FirstOrDefault(
+                d => d.InschrijvingId == model.InschrijvingId);
 
             if (deelname is null)
             {
                 TempData["Error"] = "Inschrijving niet gevonden.";
-                return RedirectToAction(nameof(WedstrijdenKind), new { kindId = kind.Id });
+
+                return RedirectToAction(
+                    nameof(WedstrijdenKind),
+                    new { kindId = kind.Id });
             }
 
             if (deelname.IsDefinitiefBevestigd)
             {
-                TempData["Error"] = "Een definitieve inschrijving kan niet meer zelfstandig geannuleerd worden.";
-                return RedirectToAction(nameof(WedstrijdenKind), new { kindId = kind.Id });
+                TempData["Error"] =
+                    "Een definitieve inschrijving kan niet meer zelfstandig geannuleerd worden.";
+
+                return RedirectToAction(
+                    nameof(WedstrijdenKind),
+                    new { kindId = kind.Id });
             }
 
             if (deelname.IsGeannuleerd)
             {
                 TempData["Error"] = "Deze inschrijving is al geannuleerd.";
-                return RedirectToAction(nameof(WedstrijdenKind), new { kindId = kind.Id });
+
+                return RedirectToAction(
+                    nameof(WedstrijdenKind),
+                    new { kindId = kind.Id });
             }
 
             if (!ModelState.IsValid)
@@ -281,146 +370,103 @@ namespace Zwemclub.Controllers
                 model.Datum = deelname.Datum;
                 model.Reeks = deelname.Reeks;
                 model.Locatie = deelname.Locatie;
+
                 ViewData["KindId"] = kind.Id;
+
                 return View("~/Views/Wedstrijden/Annuleren.cshtml", model);
             }
 
-            var annulatiedatum = DateTime.Now;
-            var reden = model.AnnulatieReden.Trim();
+            var inschrijving = await unitOfWork.InschrijvingWedstrijden
+                .GetByIdAsync(model.InschrijvingId);
 
-            if (!isHardcoded)
+            if (inschrijving is null ||
+                inschrijving.ZwemmerId != kind.Id ||
+                inschrijving.IsVerwijderd)
             {
-                var inschrijving = await unitOfWork.InschrijvingWedstrijden.GetByIdAsync(model.InschrijvingId);
-                if (inschrijving is null || inschrijving.ZwemmerId != kind.Id || inschrijving.IsVerwijderd)
-                    return NotFound();
-
-                if (inschrijving.DatumDefinitief != null)
-                {
-                    TempData["Error"] = "Een definitieve inschrijving kan niet meer zelfstandig geannuleerd worden.";
-                    return RedirectToAction(nameof(WedstrijdenKind), new { kindId = kind.Id });
-                }
-
-                inschrijving.DatumAnnulatie = annulatiedatum;
-                inschrijving.RedenAnnulatie = reden;
-                await unitOfWork.SaveChangesAsync();
-            }
-            else
-            {
-                SlaGeannuleerdTestItemOp(model.InschrijvingId, annulatiedatum, reden);
+                return NotFound();
             }
 
-            TempData["Success"] = $"De inschrijving van '{kind.Voornaam} {kind.Naam}' voor '{deelname.WedstrijdNaam}' ({deelname.Reeks}) is geannuleerd.";
-            return RedirectToAction(nameof(WedstrijdenKind), new { kindId = kind.Id });
+            if (inschrijving.DatumDefinitief != null)
+            {
+                TempData["Error"] =
+                    "Een definitieve inschrijving kan niet meer zelfstandig geannuleerd worden.";
+
+                return RedirectToAction(
+                    nameof(WedstrijdenKind),
+                    new { kindId = kind.Id });
+            }
+
+            if (inschrijving.DatumAnnulatie != null)
+            {
+                TempData["Error"] = "Deze inschrijving is al geannuleerd.";
+
+                return RedirectToAction(
+                    nameof(WedstrijdenKind),
+                    new { kindId = kind.Id });
+            }
+
+            inschrijving.DatumAnnulatie = DateTime.Now;
+            inschrijving.RedenAnnulatie = model.AnnulatieReden.Trim();
+
+            await unitOfWork.SaveChangesAsync();
+
+            TempData["Success"] =
+                $"De inschrijving van '{kind.Voornaam} {kind.Naam}' voor '{deelname.WedstrijdNaam}' ({deelname.Reeks}) is geannuleerd.";
+
+            return RedirectToAction(
+                nameof(WedstrijdenKind),
+                new { kindId = kind.Id });
         }
 
-        private async Task<(CustomUser? Kind, string Foutmelding)> HaalGekoppeldKindOpAsync(string ouderId, string? kindId)
+        // =========================================================
+        // WEDSTRIJDEN OPHALEN VIA WEDSTRIJDSERVICE
+        // =========================================================
+
+        private async Task<List<WedstrijdDeelnameItemViewModel>>
+            GetAlleDeelnamesVoorKindAsync(CustomUser kind)
+        {
+            return await wedstrijdService
+                .GetWedstrijdenVoorZwemmerAsync(kind.Id);
+        }
+
+        // =========================================================
+        // KIND KOPPELING CONTROLEREN
+        // =========================================================
+
+        private async Task<(CustomUser? Kind, string Foutmelding)>
+            HaalGekoppeldKindOpAsync(string ouderId, string? kindId)
         {
             if (string.IsNullOrWhiteSpace(kindId))
                 return (null, "Geen kind geselecteerd.");
 
             var koppelingen = await unitOfWork.VoogdZwemmers.GetAllAsync();
-            var heeftKoppeling = koppelingen.Any(vz => vz.VoogdId == ouderId && vz.ZwemmerId == kindId);
+
+            var heeftKoppeling = koppelingen.Any(vz =>
+                vz.VoogdId == ouderId &&
+                vz.ZwemmerId == kindId);
+
             if (!heeftKoppeling)
-                return (null, "Er is geen actieve koppeling gevonden tussen jouw account en dit kind.");
+            {
+                return (
+                    null,
+                    "Er is geen actieve koppeling gevonden tussen jouw account en dit kind.");
+            }
 
             var kind = await userManager.FindByIdAsync(kindId);
+
             if (kind is null || kind.IsVerwijderd == true)
-                return (null, "Het account van het kind kon niet worden gevonden.");
+            {
+                return (
+                    null,
+                    "Het account van het kind kon niet worden gevonden.");
+            }
 
             return (kind, string.Empty);
         }
 
-        private async Task<List<WedstrijdDeelnameItemViewModel>> GetAlleDeelnamesVoorKindAsync(CustomUser kind)
-        {
-            var dbWedstrijden = await unitOfWork.InschrijvingWedstrijden
-                .GetWedstrijdenVoorZwemmerAsync(kind.Id);
-
-            var deelnames = dbWedstrijden.Count() > 0
-                ? dbWedstrijden
-                : GetHardcodedWedstrijdenVoorKind(kind);
-
-            var geannuleerdeTestItems = LeesGeannuleerdeTestItems();
-            var bevestigdeTestItems = LeesBevestigdeTestItems();
-
-            foreach (var item in deelnames)
-            {
-                if (!item.InschrijvingId.HasValue)
-                    continue;
-
-                if (geannuleerdeTestItems.TryGetValue(item.InschrijvingId.Value, out var testAnnulering))
-                {
-                    item.IsGeannuleerd = true;
-                    item.Status = InschrijvingStatusType.Geannuleerd;
-                    item.DatumAnnulatie = testAnnulering.DatumAnnulatie;
-                    item.AnnulatieReden = testAnnulering.Reden;
-                }
-                else if (bevestigdeTestItems.Contains(item.InschrijvingId.Value))
-                {
-                    item.IsDefinitiefBevestigd = true;
-                    item.Status = InschrijvingStatusType.Bevestigd;
-                }
-            }
-
-            return deelnames;
-        }
-
-        private static List<WedstrijdDeelnameItemViewModel> GetHardcodedWedstrijdenVoorKind(CustomUser kind)
-        {
-            return WedstrijdenController.GetHardcodedWedstrijdenVoorAccount(kind);
-        }
-
-        private Dictionary<int, (DateTime DatumAnnulatie, string Reden)> LeesGeannuleerdeTestItems()
-        {
-            var resultaat = new Dictionary<int, (DateTime, string)>();
-            if (TempData.Peek("GeannuleerdeTestInschrijvingen") is string raw && !string.IsNullOrWhiteSpace(raw))
-            {
-                foreach (var entry in raw.Split("||", StringSplitOptions.RemoveEmptyEntries))
-                {
-                    var parts = entry.Split("::", 3);
-                    if (parts.Length == 3 &&
-                        int.TryParse(parts[0], out var id) &&
-                        DateTime.TryParse(parts[1], out var datum))
-                    {
-                        resultaat[id] = (datum, parts[2]);
-                    }
-                }
-            }
-            return resultaat;
-        }
-
-        private void SlaGeannuleerdTestItemOp(int inschrijvingId, DateTime datumAnnulatie, string reden)
-        {
-            var items = LeesGeannuleerdeTestItems();
-            items[inschrijvingId] = (datumAnnulatie, reden);
-
-            var serialized = string.Join("||", items.Select(kvp =>
-                $"{kvp.Key}::{kvp.Value.DatumAnnulatie:O}::{kvp.Value.Reden.Replace("||", " ").Replace("::", " ")}"));
-
-            TempData["GeannuleerdeTestInschrijvingen"] = serialized;
-        }
-
-        private HashSet<int> LeesBevestigdeTestItems()
-        {
-            var resultaat = new HashSet<int>();
-            if (TempData.Peek("BevestigdeTestInschrijvingen") is string raw && !string.IsNullOrWhiteSpace(raw))
-            {
-                foreach (var entry in raw.Split("||", StringSplitOptions.RemoveEmptyEntries))
-                {
-                    if (int.TryParse(entry, out var id))
-                    {
-                        resultaat.Add(id);
-                    }
-                }
-            }
-            return resultaat;
-        }
-
-        private void SlaBevestigdTestItemOp(int inschrijvingId)
-        {
-            var items = LeesBevestigdeTestItems();
-            items.Add(inschrijvingId);
-            TempData["BevestigdeTestInschrijvingen"] = string.Join("||", items);
-        }
+        // =========================================================
+        // NIEUW KIND AANMAKEN
+        // =========================================================
 
         [HttpGet]
         public IActionResult Toevoegen()
@@ -433,22 +479,26 @@ namespace Zwemclub.Controllers
         public async Task<IActionResult> Toevoegen(NieuwKindViewModel model)
         {
             var ouder = await userManager.GetUserAsync(User);
+
             if (ouder is null)
                 return Challenge();
 
             if (!model.Geboortedatum.HasValue)
             {
-                ModelState.AddModelError(nameof(model.Geboortedatum), "Geboortedatum is verplicht.");
+                ModelState.AddModelError(
+                    nameof(model.Geboortedatum),
+                    "Geboortedatum is verplicht.");
             }
-            else if (model.Geboortedatum.Value > DateOnly.FromDateTime(DateTime.Today))
+            else if (model.Geboortedatum.Value >
+                     DateOnly.FromDateTime(DateTime.Today))
             {
-                ModelState.AddModelError(nameof(model.Geboortedatum), "Geboortedatum kan niet in de toekomst liggen.");
+                ModelState.AddModelError(
+                    nameof(model.Geboortedatum),
+                    "Geboortedatum kan niet in de toekomst liggen.");
             }
 
             if (!ModelState.IsValid)
-            {
                 return View(model);
-            }
 
             var uniekNummer = await GenereerUniekNummerAsync();
             var internEmail = $"{uniekNummer.ToLowerInvariant()}@kind.zwemclub.local";
@@ -457,13 +507,16 @@ namespace Zwemclub.Controllers
             {
                 UserName = uniekNummer,
                 NormalizedUserName = uniekNummer.ToUpperInvariant(),
+
                 Email = internEmail,
                 NormalizedEmail = internEmail.ToUpperInvariant(),
                 EmailConfirmed = false,
+
                 Voornaam = model.Voornaam.Trim(),
                 Naam = model.Naam.Trim(),
                 Geboortedatum = model.Geboortedatum,
                 GeslachtId = model.GeslachtId,
+
                 UniekNummer = uniekNummer,
                 IsActief = true,
                 IsVerwijderd = false,
@@ -471,20 +524,30 @@ namespace Zwemclub.Controllers
             };
 
             var createResult = await userManager.CreateAsync(kind);
+
             if (!createResult.Succeeded)
             {
                 foreach (var error in createResult.Errors)
-                {
                     ModelState.AddModelError(string.Empty, error.Description);
-                }
+
                 return View(model);
             }
 
-            var toeTeWijzenRol = IsZestienOfOuder(kind.Geboortedatum) ? "Zwemmer" : "Kind";
-            var roleResult = await userManager.AddToRoleAsync(kind, toeTeWijzenRol);
+            var toeTeWijzenRol =
+                IsZestienOfOuder(kind.Geboortedatum)
+                    ? "Zwemmer"
+                    : "Kind";
+
+            var roleResult = await userManager.AddToRoleAsync(
+                kind,
+                toeTeWijzenRol);
+
             if (!roleResult.Succeeded)
             {
-                ModelState.AddModelError(string.Empty, $"Kon de rol {toeTeWijzenRol} niet toewijzen aan het kind.");
+                ModelState.AddModelError(
+                    string.Empty,
+                    $"Kon de rol {toeTeWijzenRol} niet toewijzen aan het kind.");
+
                 return View(model);
             }
 
@@ -498,35 +561,53 @@ namespace Zwemclub.Controllers
             await unitOfWork.VoogdZwemmers.AddAsync(koppeling);
             await unitOfWork.SaveChangesAsync();
 
-            TempData["Success"] = $"Kind '{kind.Voornaam} {kind.Naam}' is aangemaakt (Uniek nummer: {uniekNummer}) en gekoppeld aan je account.";
+            TempData["Success"] =
+                $"Kind '{kind.Voornaam} {kind.Naam}' is aangemaakt (Uniek nummer: {uniekNummer}) en gekoppeld aan je account.";
+
             return RedirectToAction(nameof(Index));
         }
+
+        // =========================================================
+        // KIND ONTKOPPELEN - GET
+        // =========================================================
 
         [HttpGet]
         public async Task<IActionResult> Ontkoppelen(string? kindId)
         {
             if (string.IsNullOrWhiteSpace(kindId))
             {
-                TempData["Error"] = "Kies eerst een gekoppelde zwemmer om te ontkoppelen.";
+                TempData["Error"] =
+                    "Kies eerst een gekoppelde zwemmer om te ontkoppelen.";
+
                 return RedirectToAction(nameof(Index));
             }
 
             var ouder = await userManager.GetUserAsync(User);
+
             if (ouder is null)
                 return Challenge();
 
             var koppelingen = await unitOfWork.VoogdZwemmers.GetAllAsync();
-            var koppeling = koppelingen.FirstOrDefault(vz => vz.VoogdId == ouder.Id && vz.ZwemmerId == kindId);
+
+            var koppeling = koppelingen.FirstOrDefault(vz =>
+                vz.VoogdId == ouder.Id &&
+                vz.ZwemmerId == kindId);
+
             if (koppeling is null)
             {
-                TempData["Error"] = "Er is geen actieve koppeling gevonden tussen jouw account en deze zwemmer.";
+                TempData["Error"] =
+                    "Er is geen actieve koppeling gevonden tussen jouw account en deze zwemmer.";
+
                 return RedirectToAction(nameof(Index));
             }
 
             var zwemmer = await userManager.FindByIdAsync(kindId);
+
             if (zwemmer is null || zwemmer.IsVerwijderd == true)
             {
-                TempData["Error"] = "Het account van de zwemmer kon niet worden gevonden.";
+                TempData["Error"] =
+                    "Het account van de zwemmer kon niet worden gevonden.";
+
                 return RedirectToAction(nameof(Index));
             }
 
@@ -541,30 +622,42 @@ namespace Zwemclub.Controllers
                 KindId = zwemmer.Id,
                 VolledigeNaam = $"{zwemmer.Voornaam} {zwemmer.Naam}".Trim(),
                 UniekNummer = zwemmer.UniekNummer ?? string.Empty,
-                Email = IsInternDummyEmail(zwemmer.Email) ? null : zwemmer.Email,
+                Email = IsInternDummyEmail(zwemmer.Email)
+                    ? null
+                    : zwemmer.Email,
                 Telefoonnummer = zwemmer.PhoneNumber
             };
 
             return View(vm);
         }
 
+        // =========================================================
+        // KIND ONTKOPPELEN - POST
+        // =========================================================
+
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Ontkoppelen(OntkoppelKindViewModel model)
+        public async Task<IActionResult> Ontkoppelen(
+            OntkoppelKindViewModel model)
         {
             var ouder = await userManager.GetUserAsync(User);
+
             if (ouder is null)
                 return Challenge();
 
             if (string.IsNullOrWhiteSpace(model.KindId))
             {
-                TempData["Error"] = "Kies een gekoppeld kind om te ontkoppelen.";
+                TempData["Error"] =
+                    "Kies een gekoppeld kind om te ontkoppelen.";
+
                 return RedirectToAction(nameof(Index));
             }
 
             if (!model.BevestigOntkoppelen)
             {
-                TempData["Error"] = "Vink de bevestiging aan om de koppeling te verbreken.";
+                TempData["Error"] =
+                    "Vink de bevestiging aan om de koppeling te verbreken.";
+
                 return RedirectToAction(nameof(Index));
             }
 
@@ -573,7 +666,9 @@ namespace Zwemclub.Controllers
 
             if (!emailIngevuld && !telefoonIngevuld)
             {
-                TempData["Error"] = "Vul minstens een e-mailadres of een telefoonnummer in voor de zwemmer.";
+                TempData["Error"] =
+                    "Vul minstens een e-mailadres of een telefoonnummer in voor de zwemmer.";
+
                 return RedirectToAction(nameof(Index));
             }
 
@@ -583,16 +678,25 @@ namespace Zwemclub.Controllers
             if (emailIngevuld)
             {
                 var emailValidator = new EmailAddressAttribute();
-                if (!emailValidator.IsValid(emailTrimmed) || IsInternDummyEmail(emailTrimmed))
+
+                if (!emailValidator.IsValid(emailTrimmed) ||
+                    IsInternDummyEmail(emailTrimmed))
                 {
-                    TempData["Error"] = "Geef een geldig e-mailadres op voor de zwemmer.";
+                    TempData["Error"] =
+                        "Geef een geldig e-mailadres op voor de zwemmer.";
+
                     return RedirectToAction(nameof(Index));
                 }
 
-                var bestaandeMetEmail = await userManager.FindByEmailAsync(emailTrimmed!);
-                if (bestaandeMetEmail is not null && bestaandeMetEmail.Id != model.KindId)
+                var bestaandeMetEmail =
+                    await userManager.FindByEmailAsync(emailTrimmed!);
+
+                if (bestaandeMetEmail is not null &&
+                    bestaandeMetEmail.Id != model.KindId)
                 {
-                    TempData["Error"] = "Dit e-mailadres is al in gebruik door een ander account.";
+                    TempData["Error"] =
+                        "Dit e-mailadres is al in gebruik door een ander account.";
+
                     return RedirectToAction(nameof(Index));
                 }
             }
@@ -600,25 +704,37 @@ namespace Zwemclub.Controllers
             if (telefoonIngevuld)
             {
                 var phoneValidator = new PhoneAttribute();
+
                 if (!phoneValidator.IsValid(telefoonTrimmed))
                 {
-                    TempData["Error"] = "Geef een geldig telefoonnummer op voor de zwemmer.";
+                    TempData["Error"] =
+                        "Geef een geldig telefoonnummer op voor de zwemmer.";
+
                     return RedirectToAction(nameof(Index));
                 }
             }
 
             var koppelingen = await unitOfWork.VoogdZwemmers.GetAllAsync();
-            var koppeling = koppelingen.FirstOrDefault(vz => vz.VoogdId == ouder.Id && vz.ZwemmerId == model.KindId);
+
+            var koppeling = koppelingen.FirstOrDefault(vz =>
+                vz.VoogdId == ouder.Id &&
+                vz.ZwemmerId == model.KindId);
+
             if (koppeling is null)
             {
-                TempData["Error"] = "Er is geen actieve koppeling gevonden tussen jouw account en deze zwemmer.";
+                TempData["Error"] =
+                    "Er is geen actieve koppeling gevonden tussen jouw account en deze zwemmer.";
+
                 return RedirectToAction(nameof(Index));
             }
 
             var zwemmer = await userManager.FindByIdAsync(model.KindId);
+
             if (zwemmer is null || zwemmer.IsVerwijderd == true)
             {
-                TempData["Error"] = "Het account van de zwemmer kon niet worden gevonden.";
+                TempData["Error"] =
+                    "Het account van de zwemmer kon niet worden gevonden.";
+
                 return RedirectToAction(nameof(Index));
             }
 
@@ -634,25 +750,33 @@ namespace Zwemclub.Controllers
             }
 
             var updateResult = await userManager.UpdateAsync(zwemmer);
+
             if (!updateResult.Succeeded)
             {
-                TempData["Error"] = string.Join(" ", updateResult.Errors.Select(e => e.Description));
+                TempData["Error"] = string.Join(
+                    " ",
+                    updateResult.Errors.Select(e => e.Description));
+
                 return RedirectToAction(nameof(Index));
             }
 
             unitOfWork.VoogdZwemmers.Delete(koppeling);
+
             await unitOfWork.SaveChangesAsync();
 
             await ZetOmNaarZwemmerIndienZestienPlusAsync(zwemmer);
 
             if (emailIngevuld && !string.IsNullOrWhiteSpace(emailTrimmed))
             {
-                var token = await userManager.GeneratePasswordResetTokenAsync(zwemmer);
+                var token =
+                    await userManager.GeneratePasswordResetTokenAsync(zwemmer);
+
                 var setPasswordUrl = Url.Action(
                     action: "WachtwoordInstellen",
                     controller: "Account",
                     values: new { userId = zwemmer.Id, token },
-                    protocol: Request.Scheme) ?? "/Account/WachtwoordInstellen";
+                    protocol: Request.Scheme)
+                    ?? "/Account/WachtwoordInstellen";
 
                 var vervangingen = new Dictionary<string, string>
                 {
@@ -669,11 +793,18 @@ namespace Zwemclub.Controllers
                     vervangingen: vervangingen);
             }
 
-            TempData["Success"] = $"'{zwemmer.Voornaam} {zwemmer.Naam}' ({zwemmer.UniekNummer}) is ontkoppeld. Het unieke nummer blijft behouden" +
-                (emailIngevuld ? " en er is een e-mail verstuurd om een wachtwoord in te stellen." : ".");
+            TempData["Success"] =
+                $"'{zwemmer.Voornaam} {zwemmer.Naam}' ({zwemmer.UniekNummer}) is ontkoppeld. Het unieke nummer blijft behouden" +
+                (emailIngevuld
+                    ? " en er is een e-mail verstuurd om een wachtwoord in te stellen."
+                    : ".");
 
             return RedirectToAction(nameof(Index));
         }
+
+        // =========================================================
+        // BESTAAND KIND ONTKOPPELEN / ACCOUNT HELPERS
+        // =========================================================
 
         private static bool IsZestienOfOuder(DateOnly? geboortedatum)
         {
@@ -682,6 +813,7 @@ namespace Zwemclub.Controllers
 
             var vandaag = DateOnly.FromDateTime(DateTime.Today);
             var geboorte = geboortedatum.Value;
+
             var leeftijd = vandaag.Year - geboorte.Year;
 
             if (geboorte > vandaag.AddYears(-leeftijd))
@@ -690,7 +822,8 @@ namespace Zwemclub.Controllers
             return leeftijd >= 16;
         }
 
-        private async Task ZetOmNaarZwemmerIndienZestienPlusAsync(CustomUser gebruiker)
+        private async Task ZetOmNaarZwemmerIndienZestienPlusAsync(
+            CustomUser gebruiker)
         {
             if (!IsZestienOfOuder(gebruiker.Geboortedatum))
                 return;
@@ -708,27 +841,40 @@ namespace Zwemclub.Controllers
 
         private static bool IsInternDummyEmail(string? email) =>
             !string.IsNullOrWhiteSpace(email) &&
-            email.EndsWith("@kind.zwemclub.local", StringComparison.OrdinalIgnoreCase);
+            email.EndsWith(
+                "@kind.zwemclub.local",
+                StringComparison.OrdinalIgnoreCase);
 
-        private static bool HeeftGeldigeContactgegevens(CustomUser zwemmer, out string foutmelding)
+        private static bool HeeftGeldigeContactgegevens(
+            CustomUser zwemmer,
+            out string foutmelding)
         {
             foutmelding = string.Empty;
 
-            var heeftEchtEmail = !string.IsNullOrWhiteSpace(zwemmer.Email) && !IsInternDummyEmail(zwemmer.Email);
-            var heeftTelefoon = !string.IsNullOrWhiteSpace(zwemmer.PhoneNumber);
+            var heeftEchtEmail =
+                !string.IsNullOrWhiteSpace(zwemmer.Email) &&
+                !IsInternDummyEmail(zwemmer.Email);
+
+            var heeftTelefoon =
+                !string.IsNullOrWhiteSpace(zwemmer.PhoneNumber);
 
             if (!heeftEchtEmail && !heeftTelefoon)
             {
-                foutmelding = "Ontkoppelen is niet mogelijk: het zwemmer-account heeft nog geen geldig e-mailadres of telefoonnummer.";
+                foutmelding =
+                    "Ontkoppelen is niet mogelijk: het zwemmer-account heeft nog geen geldig e-mailadres of telefoonnummer.";
+
                 return false;
             }
 
             if (heeftEchtEmail)
             {
                 var emailValidator = new EmailAddressAttribute();
+
                 if (!emailValidator.IsValid(zwemmer.Email))
                 {
-                    foutmelding = "Foutief e-mailadres op het zwemmer-account. Controleer de gegevens voordat je ontkoppelt.";
+                    foutmelding =
+                        "Foutief e-mailadres op het zwemmer-account. Controleer de gegevens voordat je ontkoppelt.";
+
                     return false;
                 }
             }
@@ -736,9 +882,12 @@ namespace Zwemclub.Controllers
             if (heeftTelefoon)
             {
                 var phoneValidator = new PhoneAttribute();
+
                 if (!phoneValidator.IsValid(zwemmer.PhoneNumber))
                 {
-                    foutmelding = "Foutief telefoonnummer op het zwemmer-account. Controleer de gegevens voordat je ontkoppelt.";
+                    foutmelding =
+                        "Foutief telefoonnummer op het zwemmer-account. Controleer de gegevens voordat je ontkoppelt.";
+
                     return false;
                 }
             }
@@ -748,16 +897,21 @@ namespace Zwemclub.Controllers
 
         private async Task<string> GenereerUniekNummerAsync()
         {
-            var bestaandeGebruikers = await unitOfWork.Gebruikers.GetAllAsync();
+            var bestaandeGebruikers =
+                await unitOfWork.Gebruikers.GetAllAsync();
 
             var hoogsteVolgnummer = 0;
+
             foreach (var gebruiker in bestaandeGebruikers)
             {
                 if (!string.IsNullOrWhiteSpace(gebruiker.UniekNummer) &&
                     gebruiker.UniekNummer.StartsWith("ZC-"))
                 {
-                    var deel = gebruiker.UniekNummer["ZC-".Length..];
-                    if (int.TryParse(deel, out var getal) && getal > hoogsteVolgnummer)
+                    var deel =
+                        gebruiker.UniekNummer["ZC-".Length..];
+
+                    if (int.TryParse(deel, out var getal) &&
+                        getal > hoogsteVolgnummer)
                     {
                         hoogsteVolgnummer = getal;
                     }
@@ -767,66 +921,100 @@ namespace Zwemclub.Controllers
             return $"ZC-{(hoogsteVolgnummer + 1):D4}";
         }
 
+        // =========================================================
+        // BESTAAND KIND KOPPELEN - GET
+        // =========================================================
+
         [HttpGet]
         public IActionResult BestaandKindKoppelen()
         {
             return View(new BestaandKindKoppelenViewModel());
         }
 
+        // =========================================================
+        // BESTAAND KIND KOPPELEN - POST
+        // =========================================================
+
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> BestaandKindKoppelen(BestaandKindKoppelenViewModel model)
+        public async Task<IActionResult> BestaandKindKoppelen(
+            BestaandKindKoppelenViewModel model)
         {
             var ouder = await userManager.GetUserAsync(User);
+
             if (ouder is null)
                 return Challenge();
 
-            if (model.Geboortedatum.HasValue && model.Geboortedatum.Value > DateOnly.FromDateTime(DateTime.Today))
+            if (model.Geboortedatum.HasValue &&
+                model.Geboortedatum.Value >
+                DateOnly.FromDateTime(DateTime.Today))
             {
-                ModelState.AddModelError(nameof(model.Geboortedatum), "Geboortedatum kan niet in de toekomst liggen.");
+                ModelState.AddModelError(
+                    nameof(model.Geboortedatum),
+                    "Geboortedatum kan niet in de toekomst liggen.");
             }
 
             if (!ModelState.IsValid)
-            {
                 return View(model);
-            }
 
             var ingevoerdNummer = model.UniekNummer.Trim();
 
-            var alleGebruikers = await unitOfWork.Gebruikers.GetAllAsync();
+            var alleGebruikers =
+                await unitOfWork.Gebruikers.GetAllAsync();
+
             var kind = alleGebruikers.FirstOrDefault(g =>
                 g.IsVerwijderd != true &&
                 !string.IsNullOrWhiteSpace(g.UniekNummer) &&
-                string.Equals(g.UniekNummer.Trim(), ingevoerdNummer, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(
+                    g.UniekNummer.Trim(),
+                    ingevoerdNummer,
+                    StringComparison.OrdinalIgnoreCase) &&
                 g.Geboortedatum == model.Geboortedatum);
 
             if (kind is null)
             {
-                ModelState.AddModelError(string.Empty, "Geen actief kindaccount gevonden met deze combinatie van uniek nummer en geboortedatum.");
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Geen actief kindaccount gevonden met deze combinatie van uniek nummer en geboortedatum.");
+
                 return View(model);
             }
 
             if (kind.Id == ouder.Id)
             {
-                ModelState.AddModelError(string.Empty, "Je kunt je eigen account niet als kind koppelen.");
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Je kunt je eigen account niet als kind koppelen.");
+
                 return View(model);
             }
 
-            var isKindOfZwemmer = await userManager.IsInRoleAsync(kind, "Kind") ||
-                                  await userManager.IsInRoleAsync(kind, "Zwemmer");
+            var isKindOfZwemmer =
+                await userManager.IsInRoleAsync(kind, "Kind") ||
+                await userManager.IsInRoleAsync(kind, "Zwemmer");
 
             if (!isKindOfZwemmer)
             {
-                ModelState.AddModelError(string.Empty, "Dit account is geen kind- of zwemmeraccount.");
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Dit account is geen kind- of zwemmeraccount.");
+
                 return View(model);
             }
 
-            var alleKoppelingen = await unitOfWork.VoogdZwemmers.GetAllAsync();
-            var bestaatAl = alleKoppelingen.Any(vz => vz.VoogdId == ouder.Id && vz.ZwemmerId == kind.Id);
+            var alleKoppelingen =
+                await unitOfWork.VoogdZwemmers.GetAllAsync();
+
+            var bestaatAl = alleKoppelingen.Any(vz =>
+                vz.VoogdId == ouder.Id &&
+                vz.ZwemmerId == kind.Id);
 
             if (bestaatAl)
             {
-                ModelState.AddModelError(string.Empty, "Dit kind is al gekoppeld aan jouw account.");
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Dit kind is al gekoppeld aan jouw account.");
+
                 return View(model);
             }
 
@@ -840,7 +1028,9 @@ namespace Zwemclub.Controllers
             await unitOfWork.VoogdZwemmers.AddAsync(koppeling);
             await unitOfWork.SaveChangesAsync();
 
-            TempData["Success"] = $"'{kind.Voornaam} {kind.Naam}' ({kind.UniekNummer}) is gekoppeld aan je account.";
+            TempData["Success"] =
+                $"'{kind.Voornaam} {kind.Naam}' ({kind.UniekNummer}) is gekoppeld aan je account.";
+
             return RedirectToAction(nameof(Index));
         }
     }

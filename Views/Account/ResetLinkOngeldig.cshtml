@@ -1,0 +1,46 @@
+﻿@{
+    ViewData["Title"] = "Ongeldige resetlink";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm text-center">
+                <div class="card-body p-5">
+
+                    <div class="mb-4">
+                        <i class="bi bi-exclamation-circle text-danger"
+                           style="font-size: 3rem;"></i>
+                    </div>
+
+                    <h2 class="mb-3">Resetlink ongeldig</h2>
+
+                    <p class="text-muted">
+                        Deze link om je wachtwoord opnieuw in te stellen
+                        is ongeldig of verlopen.
+                    </p>
+
+                    <p class="text-muted mb-4">
+                        Vraag een nieuwe wachtwoordresetlink aan.
+                    </p>
+
+                    <a asp-controller="Account"
+                       asp-action="Forgot"
+                       class="btn btn-primary w-100">
+                        Nieuwe resetlink aanvragen
+                    </a>
+
+                    <div class="mt-3">
+                        <a asp-controller="Account"
+                           asp-action="Login"
+                           class="text-decoration-none">
+                            Terug naar aanmelden
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

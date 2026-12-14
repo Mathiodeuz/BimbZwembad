@@ -1,4 +1,5 @@
-﻿@model IEnumerable<Zwemclub.Models.WedstrijdReeks>
+﻿@using System.Globalization
+@model IEnumerable<Zwemclub.Models.WedstrijdReeks>
 
 @{
     ViewData["Title"] = "Wedstrijdreeksen";
@@ -39,6 +40,17 @@
 
             @foreach (var reeks in Model)
             {
+                var geldigStartuur = TimeOnly.TryParse(
+                    reeks.Startuur,
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.None,
+                    out var startUur);
+
+                var beschikbaar =
+                    reeks.Wedstrijd != null &&
+                    geldigStartuur &&
+                    DateTime.Now >= reeks.Wedstrijd.Datum.ToDateTime(startUur);
+
                 <div class="list-group-item p-3">
 
                     <div class="d-flex justify-content-between
@@ -56,17 +68,47 @@
                             <div class="text-muted small">
                                 Geslacht: @reeks.Geslacht?.Naam
                             </div>
+
+                            <div class="mt-2">
+                                @if (beschikbaar)
+                                {
+                                    <span class="badge bg-success">
+                                        Resultaten beschikbaar
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">
+                                        Beschikbaar vanaf @reeks.Startuur
+                                    </span>
+                                }
+                            </div>
                         </div>
 
-                        <a asp-controller="WedstrijdResultaten"
-                           asp-action="Invoeren"
-                           asp-route-reeksId="@reeks.Id"
-                           class="btn btn-primary">
+                        <div>
+                            @if (beschikbaar)
+                            {
+                                <a asp-controller="WedstrijdResultaten"
+                                   asp-action="Invoeren"
+                                   asp-route-reeksId="@reeks.Id"
+                                   class="btn btn-primary">
 
-                            Resultaten invoeren
-                            <i class="bi bi-arrow-right"></i>
+                                    Resultaten invoeren
+                                    <i class="bi bi-arrow-right"></i>
 
-                        </a>
+                                </a>
+                            }
+                            else
+                            {
+                                <button class="btn btn-secondary"
+                                        disabled>
+
+                                    Nog niet beschikbaar
+                                    <i class="bi bi-lock"></i>
+
+                                </button>
+                            }
+                        </div>
 
                     </div>
 

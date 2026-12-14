@@ -7,7 +7,7 @@
             return await (from u in context.Users
                           join ur in context.UserRoles on u.Id equals ur.UserId
                           join r in context.Roles on ur.RoleId equals r.Id
-                          where r.Name == "Zwemmer" && u.IsActief && u.IsVerwijderd != true
+                          where (r.Name == "Zwemmer" || r.Name == "Kind") && u.IsActief && u.IsVerwijderd != true
                           select u).ToListAsync();
         }
 
@@ -25,7 +25,7 @@
                 from u in context.Users
                 join ur in context.UserRoles on u.Id equals ur.UserId
                 join r in context.Roles on ur.RoleId equals r.Id
-                where r.Name == "Zwemmer"
+                where (r.Name == "Zwemmer" || r.Name == "Kind")
                       && u.IsActief
                       && u.IsVerwijderd != true
                       && !metCoach.Contains(u.Id)

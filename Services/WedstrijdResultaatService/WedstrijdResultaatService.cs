@@ -23,7 +23,7 @@ namespace Zwemclub.Services.WedstrijdResultaatService
             return wedstrijden
                 .Where(w =>
                     !w.IsVerwijderd &&
-                    w.Datum < vandaag)
+                    w.Datum <= vandaag)
                 .OrderByDescending(w => w.Datum)
                 .ToList();
         }
@@ -41,7 +41,7 @@ namespace Zwemclub.Services.WedstrijdResultaatService
 
             if (wedstrijd == null ||
                 wedstrijd.IsVerwijderd ||
-                wedstrijd.Datum >= DateOnly.FromDateTime(DateTime.Today))
+                wedstrijd.Datum > DateOnly.FromDateTime(DateTime.Today))
             {
                 throw new InvalidOperationException(
                     "Deze wedstrijd is niet beschikbaar voor resultaatinvoer.");
@@ -51,9 +51,17 @@ namespace Zwemclub.Services.WedstrijdResultaatService
                 await unitOfWork.WedstrijdReeksen
                     .GetByWedstrijdAsync(wedstrijdId);
 
-            return reeksen
-                .Where(r => !r.IsVerwijderd)
-                .ToList();
+            var actieveReeksen = reeksen
+            .Where(r => !r.IsVerwijderd)
+            .ToList();
+
+            // Zorg ervoor dat de wedstrijddatum beschikbaar is in de view.
+            foreach (var reeks in actieveReeksen)
+            {
+                reeks.Wedstrijd = wedstrijd;
+            }
+
+            return actieveReeksen;
         }
 
         // --------------------------------------------------
@@ -198,6 +206,7 @@ namespace Zwemclub.Services.WedstrijdResultaatService
         // Hulpmethoden
         // --------------------------------------------------
 
+
         private async Task<(Wedstrijd Wedstrijd, WedstrijdReeks Reeks)>
             GetWedstrijdEnReeksAsync(int wedstrijdReeksId)
         {
@@ -213,13 +222,9 @@ namespace Zwemclub.Services.WedstrijdResultaatService
                 await unitOfWork.Wedstrijden
                     .GetWithReeksenAsync(basisReeks.WedstrijdId);
 
-            if (wedstrijd == null ||
-                wedstrijd.IsVerwijderd ||
-                wedstrijd.Datum >= DateOnly.FromDateTime(DateTime.Today))
-            {
+            if (wedstrijd == null || wedstrijd.IsVerwijderd)
                 throw new InvalidOperationException(
-                    "De wedstrijd is nog niet afgelopen of werd niet gevonden.");
-            }
+                    "De wedstrijd werd niet gevonden.");
 
             var reeksen =
                 await unitOfWork.WedstrijdReeksen
@@ -234,8 +239,30 @@ namespace Zwemclub.Services.WedstrijdResultaatService
                 throw new InvalidOperationException(
                     "De wedstrijdreeks behoort niet tot deze wedstrijd.");
 
+            // Controleer of het startuur geldig is.
+            if (!TimeOnly.TryParse(
+                reeks.Startuur,
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.None,
+                out var startUur))
+            {
+                throw new InvalidOperationException(
+                    "Het startuur van deze wedstrijdreeks is ongeldig.");
+            }
+
+            // Combineer wedstrijddatum en startuur.
+            var startMoment = wedstrijd.Datum.ToDateTime(startUur);
+
+            // Resultaten zijn beschikbaar vanaf het startuur.
+            if (DateTime.Now < startMoment)
+            {
+                throw new InvalidOperationException(
+                    $"Resultaten invoeren is pas mogelijk vanaf {startUur:HH:mm}.");
+            }
+
             return (wedstrijd, reeks);
         }
+
 
         private static bool ProbeerTijdTeParsen(
             string? invoer,

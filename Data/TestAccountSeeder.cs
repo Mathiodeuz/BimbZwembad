@@ -17,7 +17,17 @@
 
             var testAccounts = new[]
             {
-                (Gebruikersnaam: "zwemclub-zwemmer-3", Rol: "Zwemmer"),
+                (Gebruikersnaam: "zwemclub-ouder-5", Rol: "Ouder"),
+                (Gebruikersnaam: "zwemclub-ouder-6", Rol: "Ouder"),
+                (Gebruikersnaam: "zwemclub-ouder-7", Rol: "Ouder"),
+                (Gebruikersnaam: "zwemclub-zwemmer-12", Rol: "Kind"),
+                (Gebruikersnaam: "zwemclub-zwemmer-13", Rol: "Kind"),
+                (Gebruikersnaam: "zwemclub-zwemmer-14", Rol: "Kind"),
+                (Gebruikersnaam: "zwemclub-zwemmer-15", Rol: "Kind"),
+                (Gebruikersnaam: "zwemclub-zwemmer-16", Rol: "Kind"),
+                (Gebruikersnaam: "zwemclub-zwemmer-17", Rol: "Kind"),
+                (Gebruikersnaam: "zwemclub-zwemmer-18", Rol: "Kind"),
+                (Gebruikersnaam: "zwemclub-zwemmer-19", Rol: "Zwemmer"),
                 (Gebruikersnaam: "zwemclub-trainer", Rol: "Trainer"),
                 (Gebruikersnaam: "zwemclub-trainer-2", Rol: "Trainer"),
                 (Gebruikersnaam: "zwemclub-trainer-4", Rol: "Trainer"),

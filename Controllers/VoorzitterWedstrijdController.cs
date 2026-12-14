@@ -114,7 +114,8 @@ namespace Zwemclub.Controllers
             // E-mailgegevens voorbereiden
             var vervangingen = new Dictionary<string, string>
             {
-                { "WedstrijdNaam", wedstrijd.Naam },
+                
+                { "Wedstrijd", wedstrijd.Naam },
                 { "WedstrijdDatum", wedstrijd.Datum.ToString("dd-MM-yyyy") },
                 { "DeadlineInschrijven", wedstrijd.DeadlineInschrijven.ToString("dd-MM-yyyy HH:mm") },
                 { "Locatie", plaats.Naam },
@@ -136,7 +137,7 @@ namespace Zwemclub.Controllers
                 try
                 {
                     await emailService.SendTemplateEmailAsync(
-                        "NieuweWedstrijd",
+                        "TrainerWedstrijdNotificatie",
                         trainer.Email,
                         vervangingen
                     );

@@ -17,7 +17,7 @@ namespace Zwemclub.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.14")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -242,6 +242,56 @@ namespace Zwemclub.Migrations
                         {
                             UserId = "zwemclub-trainer-3",
                             RoleId = "rol-trainer"
+                        },
+                        new
+                        {
+                            UserId = "zwemclub-ouder-5",
+                            RoleId = "rol-ouder"
+                        },
+                        new
+                        {
+                            UserId = "zwemclub-ouder-6",
+                            RoleId = "rol-ouder"
+                        },
+                        new
+                        {
+                            UserId = "zwemclub-ouder-7",
+                            RoleId = "rol-ouder"
+                        },
+                        new
+                        {
+                            UserId = "zwemclub-zwemmer-12",
+                            RoleId = "rol-zwemmer"
+                        },
+                        new
+                        {
+                            UserId = "zwemclub-zwemmer-13",
+                            RoleId = "rol-zwemmer"
+                        },
+                        new
+                        {
+                            UserId = "zwemclub-zwemmer-14",
+                            RoleId = "rol-zwemmer"
+                        },
+                        new
+                        {
+                            UserId = "zwemclub-zwemmer-15",
+                            RoleId = "rol-zwemmer"
+                        },
+                        new
+                        {
+                            UserId = "zwemclub-zwemmer-16",
+                            RoleId = "rol-zwemmer"
+                        },
+                        new
+                        {
+                            UserId = "zwemclub-zwemmer-17",
+                            RoleId = "rol-zwemmer"
+                        },
+                        new
+                        {
+                            UserId = "zwemclub-zwemmer-18",
+                            RoleId = "rol-zwemmer"
                         });
                 });
 
@@ -883,6 +933,238 @@ namespace Zwemclub.Migrations
                             UniekNummer = "ZC-0021",
                             UserName = "zwemmer-11@zwemclub.example",
                             Voornaam = "Finn"
+                        },
+                        new
+                        {
+                            Id = "zwemclub-ouder-5",
+                            AccessFailedCount = 0,
+                            ConcurrencyStamp = "ouder-5-concurrency-v1",
+                            Email = "ouder5@test.be",
+                            EmailConfirmed = true,
+                            Geboortedatum = new DateOnly(1978, 8, 21),
+                            IsActief = true,
+                            IsVerwijderd = false,
+                            LockoutEnabled = false,
+                            Naam = "Janssens",
+                            NormalizedEmail = "OUDER5@TEST.BE",
+                            NormalizedUserName = "ZWEMCLUB-OUDER-5",
+                            PhoneNumberConfirmed = false,
+                            SecurityStamp = "ouder-5-security-v1",
+                            TwoFactorEnabled = false,
+                            UniekNummer = "ZC-0022",
+                            UserName = "zwemclub-ouder-5",
+                            Voornaam = "Peter"
+                        },
+                        new
+                        {
+                            Id = "zwemclub-ouder-6",
+                            AccessFailedCount = 0,
+                            ConcurrencyStamp = "ouder-6-concurrency-v1",
+                            Email = "ouder6@test.be",
+                            EmailConfirmed = true,
+                            Geboortedatum = new DateOnly(1983, 3, 14),
+                            IsActief = true,
+                            IsVerwijderd = false,
+                            LockoutEnabled = false,
+                            Naam = "Peeters",
+                            NormalizedEmail = "OUDER6@TEST.BE",
+                            NormalizedUserName = "ZWEMCLUB-OUDER-6",
+                            PhoneNumberConfirmed = false,
+                            SecurityStamp = "ouder-6-security-v1",
+                            TwoFactorEnabled = false,
+                            UniekNummer = "ZC-0023",
+                            UserName = "zwemclub-ouder-6",
+                            Voornaam = "Sofie"
+                        },
+                        new
+                        {
+                            Id = "zwemclub-ouder-7",
+                            AccessFailedCount = 0,
+                            ConcurrencyStamp = "ouder-7-concurrency-v1",
+                            Email = "ouder7@test.be",
+                            EmailConfirmed = true,
+                            Geboortedatum = new DateOnly(1980, 6, 9),
+                            IsActief = true,
+                            IsVerwijderd = false,
+                            LockoutEnabled = false,
+                            Naam = "Vermeulen",
+                            NormalizedEmail = "OUDER7@TEST.BE",
+                            NormalizedUserName = "ZWEMCLUB-OUDER-7",
+                            PhoneNumberConfirmed = false,
+                            SecurityStamp = "ouder-7-security-v1",
+                            TwoFactorEnabled = false,
+                            UniekNummer = "ZC-0024",
+                            UserName = "zwemclub-ouder-7",
+                            Voornaam = "Tom"
+                        },
+                        new
+                        {
+                            Id = "zwemclub-zwemmer-12",
+                            AccessFailedCount = 0,
+                            ConcurrencyStamp = "zwemmer-12-concurrency-v1",
+                            Email = "zwemmer12@test.be",
+                            EmailConfirmed = true,
+                            Geboortedatum = new DateOnly(2013, 6, 10),
+                            IsActief = true,
+                            IsVerwijderd = false,
+                            LockoutEnabled = false,
+                            Naam = "Janssens",
+                            NormalizedEmail = "ZWEMMER12@TEST.BE",
+                            NormalizedUserName = "ZWEMCLUB-ZWEMMER-12",
+                            PhoneNumberConfirmed = false,
+                            SecurityStamp = "zwemmer-12-security-v1",
+                            TwoFactorEnabled = false,
+                            UniekNummer = "ZC-0025",
+                            UserName = "zwemclub-zwemmer-12",
+                            Voornaam = "Thomas"
+                        },
+                        new
+                        {
+                            Id = "zwemclub-zwemmer-13",
+                            AccessFailedCount = 0,
+                            ConcurrencyStamp = "zwemmer-13-concurrency-v1",
+                            Email = "zwemmer13@test.be",
+                            EmailConfirmed = true,
+                            Geboortedatum = new DateOnly(2015, 2, 17),
+                            IsActief = true,
+                            IsVerwijderd = false,
+                            LockoutEnabled = false,
+                            Naam = "Janssens",
+                            NormalizedEmail = "ZWEMMER13@TEST.BE",
+                            NormalizedUserName = "ZWEMCLUB-ZWEMMER-13",
+                            PhoneNumberConfirmed = false,
+                            SecurityStamp = "zwemmer-13-security-v1",
+                            TwoFactorEnabled = false,
+                            UniekNummer = "ZC-0026",
+                            UserName = "zwemclub-zwemmer-13",
+                            Voornaam = "Emma"
+                        },
+                        new
+                        {
+                            Id = "zwemclub-zwemmer-14",
+                            AccessFailedCount = 0,
+                            ConcurrencyStamp = "zwemmer-14-concurrency-v1",
+                            Email = "zwemmer14@test.be",
+                            EmailConfirmed = true,
+                            Geboortedatum = new DateOnly(2011, 9, 8),
+                            IsActief = true,
+                            IsVerwijderd = false,
+                            LockoutEnabled = false,
+                            Naam = "Peeters",
+                            NormalizedEmail = "ZWEMMER14@TEST.BE",
+                            NormalizedUserName = "ZWEMCLUB-ZWEMMER-14",
+                            PhoneNumberConfirmed = false,
+                            SecurityStamp = "zwemmer-14-security-v1",
+                            TwoFactorEnabled = false,
+                            UniekNummer = "ZC-0027",
+                            UserName = "zwemclub-zwemmer-14",
+                            Voornaam = "Lucas"
+                        },
+                        new
+                        {
+                            Id = "zwemclub-zwemmer-15",
+                            AccessFailedCount = 0,
+                            ConcurrencyStamp = "zwemmer-15-concurrency-v1",
+                            Email = "zwemmer15@test.be",
+                            EmailConfirmed = true,
+                            Geboortedatum = new DateOnly(2014, 11, 23),
+                            IsActief = true,
+                            IsVerwijderd = false,
+                            LockoutEnabled = false,
+                            Naam = "Peeters",
+                            NormalizedEmail = "ZWEMMER15@TEST.BE",
+                            NormalizedUserName = "ZWEMCLUB-ZWEMMER-15",
+                            PhoneNumberConfirmed = false,
+                            SecurityStamp = "zwemmer-15-security-v1",
+                            TwoFactorEnabled = false,
+                            UniekNummer = "ZC-0028",
+                            UserName = "zwemclub-zwemmer-15",
+                            Voornaam = "Julie"
+                        },
+                        new
+                        {
+                            Id = "zwemclub-zwemmer-16",
+                            AccessFailedCount = 0,
+                            ConcurrencyStamp = "zwemmer-16-concurrency-v1",
+                            Email = "zwemmer16@test.be",
+                            EmailConfirmed = true,
+                            Geboortedatum = new DateOnly(2013, 1, 5),
+                            IsActief = true,
+                            IsVerwijderd = false,
+                            LockoutEnabled = false,
+                            Naam = "Vermeulen",
+                            NormalizedEmail = "ZWEMMER16@TEST.BE",
+                            NormalizedUserName = "ZWEMCLUB-ZWEMMER-16",
+                            PhoneNumberConfirmed = false,
+                            SecurityStamp = "zwemmer-16-security-v1",
+                            TwoFactorEnabled = false,
+                            UniekNummer = "ZC-0029",
+                            UserName = "zwemclub-zwemmer-16",
+                            Voornaam = "Noah"
+                        },
+                        new
+                        {
+                            Id = "zwemclub-zwemmer-17",
+                            AccessFailedCount = 0,
+                            ConcurrencyStamp = "zwemmer-17-concurrency-v1",
+                            Email = "zwemmer17@test.be",
+                            EmailConfirmed = true,
+                            Geboortedatum = new DateOnly(2016, 7, 19),
+                            IsActief = true,
+                            IsVerwijderd = false,
+                            LockoutEnabled = false,
+                            Naam = "Vermeulen",
+                            NormalizedEmail = "ZWEMMER17@TEST.BE",
+                            NormalizedUserName = "ZWEMCLUB-ZWEMMER-17",
+                            PhoneNumberConfirmed = false,
+                            SecurityStamp = "zwemmer-17-security-v1",
+                            TwoFactorEnabled = false,
+                            UniekNummer = "ZC-0030",
+                            UserName = "zwemclub-zwemmer-17",
+                            Voornaam = "Mila"
+                        },
+                        new
+                        {
+                            Id = "zwemclub-zwemmer-18",
+                            AccessFailedCount = 0,
+                            ConcurrencyStamp = "zwemmer-18-concurrency-v1",
+                            Email = "zwemmer18@test.be",
+                            EmailConfirmed = true,
+                            Geboortedatum = new DateOnly(2012, 4, 12),
+                            IsActief = true,
+                            IsVerwijderd = false,
+                            LockoutEnabled = false,
+                            Naam = "Vermeulen",
+                            NormalizedEmail = "ZWEMMER18@TEST.BE",
+                            NormalizedUserName = "ZWEMCLUB-ZWEMMER-18",
+                            PhoneNumberConfirmed = false,
+                            SecurityStamp = "zwemmer-18-security-v1",
+                            TwoFactorEnabled = false,
+                            UniekNummer = "ZC-0031",
+                            UserName = "zwemclub-zwemmer-18",
+                            Voornaam = "Liam"
+                        },
+                        new
+                        {
+                            Id = "zwemclub-zwemmer-19",
+                            AccessFailedCount = 0,
+                            ConcurrencyStamp = "zwemmer-19-concurrency-v1",
+                            Email = "zwemmer19@test.be",
+                            EmailConfirmed = true,
+                            Geboortedatum = new DateOnly(2012, 4, 12),
+                            GeslachtId = 1,
+                            IsActief = true,
+                            IsVerwijderd = false,
+                            LockoutEnabled = false,
+                            Naam = "Springers",
+                            NormalizedEmail = "ZWEMMER19@TEST.BE",
+                            NormalizedUserName = "ZWEMCLUB-ZWEMMER-19",
+                            PhoneNumberConfirmed = false,
+                            SecurityStamp = "zwemmer-19-security-v1",
+                            TwoFactorEnabled = false,
+                            UniekNummer = "ZC-0032",
+                            UserName = "zwemclub-zwemmer-19",
+                            Voornaam = "Matske"
                         });
                 });
 
@@ -987,7 +1269,6 @@ namespace Zwemclub.Migrations
                             Id = 1,
                             DatumInschrijving = new DateTime(2026, 10, 20, 18, 0, 0, 0, DateTimeKind.Unspecified),
                             IsVerwijderd = false,
-                            TrainerId = "",
                             WedstrijdReeksId = 1,
                             ZwemmerId = "zwemclub-zwemmer"
                         },
@@ -997,7 +1278,6 @@ namespace Zwemclub.Migrations
                             DatumDefinitief = new DateTime(2026, 10, 24, 12, 0, 0, 0, DateTimeKind.Unspecified),
                             DatumInschrijving = new DateTime(2026, 10, 23, 18, 0, 0, 0, DateTimeKind.Unspecified),
                             IsVerwijderd = false,
-                            TrainerId = "",
                             WedstrijdReeksId = 4,
                             ZwemmerId = "zwemclub-zwemmer"
                         },
@@ -1007,7 +1287,6 @@ namespace Zwemclub.Migrations
                             DatumDefinitief = new DateTime(2026, 10, 24, 12, 0, 0, 0, DateTimeKind.Unspecified),
                             DatumInschrijving = new DateTime(2026, 10, 23, 18, 0, 0, 0, DateTimeKind.Unspecified),
                             IsVerwijderd = false,
-                            TrainerId = "",
                             WedstrijdReeksId = 1,
                             ZwemmerId = "zwemclub-zwemmer-2"
                         },
@@ -1017,7 +1296,6 @@ namespace Zwemclub.Migrations
                             DatumDefinitief = new DateTime(2026, 10, 24, 12, 0, 0, 0, DateTimeKind.Unspecified),
                             DatumInschrijving = new DateTime(2026, 10, 23, 18, 0, 0, 0, DateTimeKind.Unspecified),
                             IsVerwijderd = false,
-                            TrainerId = "",
                             WedstrijdReeksId = 4,
                             ZwemmerId = "zwemclub-zwemmer-2"
                         },
@@ -1027,7 +1305,6 @@ namespace Zwemclub.Migrations
                             DatumDefinitief = new DateTime(2026, 10, 24, 12, 0, 0, 0, DateTimeKind.Unspecified),
                             DatumInschrijving = new DateTime(2026, 10, 23, 18, 0, 0, 0, DateTimeKind.Unspecified),
                             IsVerwijderd = false,
-                            TrainerId = "",
                             WedstrijdReeksId = 2,
                             ZwemmerId = "zwemclub-zwemmer-3"
                         },
@@ -1037,7 +1314,6 @@ namespace Zwemclub.Migrations
                             DatumDefinitief = new DateTime(2026, 10, 24, 12, 0, 0, 0, DateTimeKind.Unspecified),
                             DatumInschrijving = new DateTime(2026, 10, 23, 18, 0, 0, 0, DateTimeKind.Unspecified),
                             IsVerwijderd = false,
-                            TrainerId = "",
                             WedstrijdReeksId = 5,
                             ZwemmerId = "zwemclub-zwemmer-3"
                         },
@@ -1047,7 +1323,6 @@ namespace Zwemclub.Migrations
                             DatumDefinitief = new DateTime(2026, 10, 24, 12, 0, 0, 0, DateTimeKind.Unspecified),
                             DatumInschrijving = new DateTime(2026, 10, 23, 18, 0, 0, 0, DateTimeKind.Unspecified),
                             IsVerwijderd = false,
-                            TrainerId = "",
                             WedstrijdReeksId = 3,
                             ZwemmerId = "zwemclub-zwemmer-4"
                         },
@@ -1057,7 +1332,6 @@ namespace Zwemclub.Migrations
                             DatumDefinitief = new DateTime(2026, 10, 24, 12, 0, 0, 0, DateTimeKind.Unspecified),
                             DatumInschrijving = new DateTime(2026, 10, 23, 18, 0, 0, 0, DateTimeKind.Unspecified),
                             IsVerwijderd = false,
-                            TrainerId = "",
                             WedstrijdReeksId = 6,
                             ZwemmerId = "zwemclub-zwemmer-4"
                         },
@@ -1067,7 +1341,6 @@ namespace Zwemclub.Migrations
                             DatumDefinitief = new DateTime(2026, 10, 24, 12, 0, 0, 0, DateTimeKind.Unspecified),
                             DatumInschrijving = new DateTime(2026, 10, 23, 18, 0, 0, 0, DateTimeKind.Unspecified),
                             IsVerwijderd = false,
-                            TrainerId = "",
                             WedstrijdReeksId = 1,
                             ZwemmerId = "zwemclub-zwemmer-5"
                         },
@@ -1077,7 +1350,6 @@ namespace Zwemclub.Migrations
                             DatumDefinitief = new DateTime(2026, 10, 24, 12, 0, 0, 0, DateTimeKind.Unspecified),
                             DatumInschrijving = new DateTime(2026, 10, 23, 18, 0, 0, 0, DateTimeKind.Unspecified),
                             IsVerwijderd = false,
-                            TrainerId = "",
                             WedstrijdReeksId = 4,
                             ZwemmerId = "zwemclub-zwemmer-5"
                         },
@@ -1087,7 +1359,6 @@ namespace Zwemclub.Migrations
                             DatumDefinitief = new DateTime(2026, 10, 24, 12, 0, 0, 0, DateTimeKind.Unspecified),
                             DatumInschrijving = new DateTime(2026, 10, 23, 18, 0, 0, 0, DateTimeKind.Unspecified),
                             IsVerwijderd = false,
-                            TrainerId = "",
                             WedstrijdReeksId = 2,
                             ZwemmerId = "zwemclub-zwemmer-6"
                         },
@@ -1097,7 +1368,6 @@ namespace Zwemclub.Migrations
                             DatumDefinitief = new DateTime(2026, 10, 24, 12, 0, 0, 0, DateTimeKind.Unspecified),
                             DatumInschrijving = new DateTime(2026, 10, 23, 18, 0, 0, 0, DateTimeKind.Unspecified),
                             IsVerwijderd = false,
-                            TrainerId = "",
                             WedstrijdReeksId = 5,
                             ZwemmerId = "zwemclub-zwemmer-6"
                         },
@@ -1173,16 +1443,7 @@ namespace Zwemclub.Migrations
                     b.HasData(
                         new
                         {
-                            Id = 1,
-                            Body = "Je inschrijving voor de wedstrijd is bevestigd.",
-                            IsSjabloon = false,
-                            IsVerwijderd = false,
-                            Naam = "Inschrijving bevestigd",
-                            Onderwerp = "Je inschrijving bij Zwemclub"
-                        },
-                        new
-                        {
-                            Id = 2,
+                            Id = 15,
                             Body = "<p>Beste {{Voornaam}},</p><p>Je account ({{UniekNummer}}) is ontkoppeld. Stel via deze link je wachtwoord in: <a href=\"{{WachtwoordLink}}\">Wachtwoord instellen</a></p>",
                             IsSjabloon = true,
                             IsVerwijderd = false,
@@ -1191,8 +1452,8 @@ namespace Zwemclub.Migrations
                         },
                         new
                         {
-                            Id = 3,
-                            Body = "<p>Beste {{Voornaam}},</p>\r\n\r\n<p>Je trainer heeft je ingeschreven voor een wedstrijd!\r\nHieronder vind je alle informatie over je inschrijving.</p>\r\n\r\n<p>\r\n    <strong>Wedstrijd:</strong> {{WedstrijdNaam}}<br/>\r\n    <strong>Reeks:</strong> {{ReeksNaam}}<br/>\r\n    <strong>Datum:</strong> {{DatumWedstrijd}}<br/>\r\n    <strong>Startuur:</strong> {{Startuur}}<br/>\r\n    <strong>Locatie:</strong> {{Locatie}}\r\n</p>\r\n\r\n<p>Let op: je inschrijving is voorlopig en is nog niet definitief\r\nbevestigd door je trainer.</p>\r\n\r\n<p>Zodra je inschrijving definitief bevestigd is, ontvang je\r\nhiervan een nieuwe e-mail.</p>\r\n\r\n<p>Veel succes met de voorbereidingen!</p>\r\n\r\n<p>Sportieve groeten,<br/>\r\nHet Zwemclub-team</p>",
+                            Id = 16,
+                            Body = "<p>Beste {{Voornaam}},</p>\r\n<p>Je trainer heeft je ingeschreven voor een wedstrijd!\r\nHieronder vind je alle informatie over je inschrijving.</p>\r\n<p>\r\n    <strong>Wedstrijd:</strong> {{WedstrijdNaam}}<br/>\r\n    <strong>Reeks:</strong> {{ReeksNaam}}<br/>\r\n    <strong>Datum:</strong> {{DatumWedstrijd}}<br/>\r\n    <strong>Startuur:</strong> {{Startuur}}<br/>\r\n    <strong>Locatie:</strong> {{Locatie}}\r\n</p>\r\n<p>Let op: je inschrijving is voorlopig en is nog niet definitief\r\nbevestigd door je trainer.</p>\r\n<p>Zodra je inschrijving definitief bevestigd is, ontvang je\r\nhiervan een nieuwe e-mail.</p>\r\n<p>Veel succes met de voorbereidingen!</p>\r\n<p>Sportieve groeten,<br/>Het Zwemclub-team</p>",
                             IsSjabloon = true,
                             IsVerwijderd = false,
                             Naam = "InschrijvingWedstrijd",
@@ -1200,8 +1461,8 @@ namespace Zwemclub.Migrations
                         },
                         new
                         {
-                            Id = 4,
-                            Body = "<p>Beste {{Voornaam}},</p>\r\n\r\n<p>Goed nieuws! Je inschrijving voor onderstaande wedstrijd\r\nis definitief bevestigd door je trainer.</p>\r\n\r\n<p>Hieronder vind je alle informatie over de wedstrijd.</p>\r\n\r\n<p>\r\n    <strong>Wedstrijd:</strong> {{WedstrijdNaam}}<br/>\r\n    <strong>Reeks:</strong> {{ReeksNaam}}<br/>\r\n    <strong>Datum:</strong> {{DatumWedstrijd}}<br/>\r\n    <strong>Startuur:</strong> {{Startuur}}<br/>\r\n    <strong>Locatie:</strong> {{Locatie}}\r\n</p>\r\n\r\n<p>Je deelname is hiermee officieel bevestigd.</p>\r\n\r\n<p>Zorg ervoor dat je tijdig aanwezig bent en voldoende\r\nvoorbereid aan de start verschijnt.</p>\r\n\r\n<p>Veel succes en zwem ze!</p>\r\n\r\n<p>Sportieve groeten,<br/>\r\nHet Zwemclub-team</p>",
+                            Id = 17,
+                            Body = "<p>Beste {{Voornaam}},</p>\r\n<p>Goed nieuws! Je inschrijving voor onderstaande wedstrijd\r\nis definitief bevestigd door je trainer.</p>\r\n<p>Hieronder vind je alle informatie over de wedstrijd.</p>\r\n<p>\r\n    <strong>Wedstrijd:</strong> {{WedstrijdNaam}}<br/>\r\n    <strong>Reeks:</strong> {{ReeksNaam}}<br/>\r\n    <strong>Datum:</strong> {{DatumWedstrijd}}<br/>\r\n    <strong>Startuur:</strong> {{Startuur}}<br/>\r\n    <strong>Locatie:</strong> {{Locatie}}\r\n</p>\r\n<p>Je deelname is hiermee officieel bevestigd.</p>\r\n<p>Zorg ervoor dat je tijdig aanwezig bent en voldoende\r\nvoorbereid aan de start verschijnt.</p>\r\n<p>Veel succes en zwem ze!</p>\r\n<p>Sportieve groeten,<br/>Het Zwemclub-team</p>",
                             IsSjabloon = true,
                             IsVerwijderd = false,
                             Naam = "InschrijvingWedstrijdDefinitief",
@@ -1209,12 +1470,39 @@ namespace Zwemclub.Migrations
                         },
                         new
                         {
-                            Id = 5,
-                            Body = "<p>Beste {{OuderNaam}},</p>\r\n\r\n<p>{{KindNaam}} is 16 jaar geworden. Gelieve een eigen e-mailadres\r\nen eventueel een gsm-nummer te koppelen aan het account.</p>\r\n\r\n<p>Sportieve groeten,<br/>\r\nHet Zwemclub-team</p>",
+                            Id = 18,
+                            Body = "<p>Beste {{OuderNaam}},</p>\r\n<p>{{KindNaam}} is 16 jaar geworden. Gelieve een eigen e-mailadres\r\nen eventueel een gsm-nummer te koppelen aan het account.</p>\r\n<p>Sportieve groeten,<br/>Het Zwemclub-team</p>",
                             IsSjabloon = true,
                             IsVerwijderd = false,
                             Naam = "KindZestienJaar",
                             Onderwerp = "{{KindNaam}} is 16 jaar geworden"
+                        },
+                        new
+                        {
+                            Id = 19,
+                            Body = "<p>Beste {{Naam}},</p>\r\n<p>De wedstrijd {{Wedstrijd}} heeft u geannuleerd met reden {{AnnulatieReden}}.</p>\r\n<p>Sportieve groeten,<br/>Het Zwemclub-team</p>",
+                            IsSjabloon = true,
+                            IsVerwijderd = false,
+                            Naam = "AnnuleringWedstrijd",
+                            Onderwerp = "Annulering wedstrijd: {{Wedstrijd}}"
+                        },
+                        new
+                        {
+                            Id = 20,
+                            Body = "<p>Beste {{Naam}},</p>\r\n<p>Herstel uw wachtwoord met volgende link: {{WachtwoordResetLink}}</p>\r\n<p>Deze link is 24 uur geldig.</p>\r\n<p>Indien u deze mail niet heeft aangevraagd, gelieve deze te negeren.</p>\r\n<p>Sportieve groeten,<br/>Het Zwemclub-team</p>",
+                            IsSjabloon = true,
+                            IsVerwijderd = false,
+                            Naam = "WWReset",
+                            Onderwerp = "Wachtwoord Resetten"
+                        },
+                        new
+                        {
+                            Id = 21,
+                            Body = "<p>Beste,</p>\r\n\r\n<p>We willen je graag informeren over een aankomende zwemwedstrijd waaraan je kunt deelnemen!</p>\r\n\r\n<p><strong>Wedstrijdgegevens</strong></p>\r\n\r\n<ul>\r\n<li><strong>Wedstrijd:</strong> {{Wedstrijd}}</li>\r\n<li><strong>Datum:</strong> {{WedstrijdDatum}}</li>\r\n<li><strong>Locatie:</strong> {{Locatie}}</li>\r\n<li><strong>Adres:</strong> {{Adres}}</li>\r\n</ul>\r\n\r\n<p><strong>Inschrijven</strong></p>\r\n\r\n<p>Wil je deelnemen aan deze wedstrijd? Bespreek je deelname met je trainer, zodat je tijdig ingeschreven kunt worden.</p>\r\n\r\n<p>De deadline voor inschrijvingen is <strong>{{DeadlineInschrijven}}</strong>. Zorg ervoor dat je tijdig laat weten of je wilt deelnemen.</p>\r\n\r\n<p>Meer informatie over de wedstrijd vind je via onderstaande link:</p>\r\n\r\n<p><a href=\"{{WedstrijdUrl}}\">Bekijk de wedstrijdinformatie</a></p>\r\n\r\n<p>We hopen je te mogen verwelkomen op deze wedstrijd en wensen je alvast veel succes!</p>\r\n\r\n<p>Sportieve groeten,<br>\r\nHet Zwemclub-team</p>",
+                            IsSjabloon = true,
+                            IsVerwijderd = false,
+                            Naam = "TrainerWedstrijdNotificatie",
+                            Onderwerp = "Nieuwe wedstrijd: {{Wedstrijd}}"
                         });
                 });
 
@@ -1532,6 +1820,13 @@ namespace Zwemclub.Migrations
                             IsMailGestuurd = false,
                             VoogdId = "zwemclub-ouder-3",
                             ZwemmerId = "zwemclub-zwemmer-6"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            IsMailGestuurd = false,
+                            VoogdId = "zwemclub-ouder-5",
+                            ZwemmerId = "zwemclub-zwemmer-12"
                         });
                 });
 

@@ -60,6 +60,9 @@ namespace Zwemclub.Controllers
                 return View(model);
             }
 
+            
+
+
             var result = await signInManager.CheckPasswordSignInAsync(
                 user, model.Wachtwoord, lockoutOnFailure: true);
 
@@ -643,12 +646,12 @@ namespace Zwemclub.Controllers
 
                 var vervangingen = new Dictionary<string, string>
                 {
-                    { "Voornaam", user.Voornaam ?? "gebruiker" },
-                    { "ResetLink", resetLink }
+                    { "Naam", user.Voornaam ?? "gebruiker" },
+                    { "WachtwoordResetLink", resetLink }
                 };
 
                 await emailService.SendTemplateEmailAsync(
-                    "Wachtwoord Opnieuw Instellen",
+                    "WWReset",
                     user.Email!,
                     vervangingen
                 );
@@ -667,19 +670,31 @@ namespace Zwemclub.Controllers
         }
         [AllowAnonymous]
         [HttpGet]
-        public IActionResult Reset(string email, string token)
+        public async Task<IActionResult> Reset(string email, string token)
         {
             try
             {
                 var decodedToken = Encoding.UTF8.GetString(
-                    WebEncoders.Base64UrlDecode(token)
-                );
+                    WebEncoders.Base64UrlDecode(token));
+
+                var user = await userManager.FindByEmailAsync(email);
+
+                if (user is null ||
+                    !await userManager.VerifyUserTokenAsync(
+                        user,
+                        userManager.Options.Tokens.PasswordResetTokenProvider,
+                        UserManager<CustomUser>.ResetPasswordTokenPurpose,
+                        decodedToken))
+                {
+                    return View("ResetLinkOngeldig");
+                }
 
                 var model = new WachtwoordResettenViewModel
                 {
                     Email = email,
                     Token = decodedToken
                 };
+
                 ModelState.Remove(nameof(model.Token));
 
                 return View(model);

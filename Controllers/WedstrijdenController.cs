@@ -257,7 +257,7 @@ namespace Zwemclub.Controllers
         };
 
                 await emailService.SendTemplateEmailAsync(
-                    "Annulering WedstrijdInschrijving",
+                    "AnnuleringWedstrijd",
                     user.Email,
                     vervangingen);
             }

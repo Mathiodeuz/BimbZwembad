@@ -1,0 +1,249 @@
+﻿@model Zwemclub.ViewModels.Trainer.TrainerZwemmerDetailsViewModel
+
+@{
+    ViewData["Title"] = "Details zwemmer";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Details van de zwemmer</h2>
+
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            Terug naar overzicht
+        </a>
+    </div>
+
+    @* Meldingen *@
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    @* Persoonlijke gegevens *@
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Persoonlijke gegevens</h5>
+        </div>
+
+        <div class="card-body">
+            <dl class="row mb-0">
+
+                <dt class="col-sm-3">Naam</dt>
+                <dd class="col-sm-9">@Model.Zwemmer.Naam</dd>
+
+                <dt class="col-sm-3">Voornaam</dt>
+                <dd class="col-sm-9">@Model.Zwemmer.Voornaam</dd>
+
+                <dt class="col-sm-3">Uniek nummer</dt>
+                <dd class="col-sm-9">@Model.Zwemmer.UniekNummer</dd>
+
+                <dt class="col-sm-3">Federatienummer</dt>
+                <dd class="col-sm-9">
+                    @(string.IsNullOrWhiteSpace(Model.Zwemmer.FederatieNummer)
+                        ? "Niet ingevuld"
+                        : Model.Zwemmer.FederatieNummer)
+                </dd>
+
+                <dt class="col-sm-3">Geboortedatum</dt>
+                <dd class="col-sm-9">
+                    @(Model.Zwemmer.Geboortedatum?.ToString("dd/MM/yyyy")
+                        ?? "Niet ingevuld")
+                </dd>
+
+                <dt class="col-sm-3">Status zwemmer</dt>
+                <dd class="col-sm-9">
+                    @if (Model.Zwemmer.IsActief)
+                    {
+                        <span class="badge bg-success">Actief</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">Inactief</span>
+                    }
+                </dd>
+
+                <dt class="col-sm-3">Trainer</dt>
+                <dd class="col-sm-9">
+                    @if (Model.HeeftDezeTrainer)
+                    {
+                        <span class="badge bg-success">
+                            Behoort tot jouw groep
+                        </span>
+                    }
+                    else if (Model.HeeftActieveTrainer)
+                    {
+                        <span class="badge bg-info">
+                            Behoort tot een andere trainer
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">
+                            Geen trainer toegewezen
+                        </span>
+                    }
+                </dd>
+
+            </dl>
+        </div>
+    </div>
+
+    @* Acties *@
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Acties</h5>
+        </div>
+
+        <div class="card-body">
+
+            @if (!Model.Zwemmer.IsActief)
+            {
+                <div class="alert alert-warning mb-0">
+                    Deze zwemmer is inactief. Er zijn geen acties beschikbaar.
+                </div>
+            }
+            else if (Model.HeeftDezeTrainer)
+            {
+                <div class="d-flex flex-wrap gap-2">
+
+                    <form asp-action="Verwijderen" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               name="zwemmerId"
+                               value="@Model.Zwemmer.Id" />
+
+                        <button type="submit"
+                                class="btn btn-outline-danger"
+                                onclick="return confirm('Ben je zeker dat je deze zwemmer uit jouw groep wilt verwijderen?');">
+                            Verwijderen uit mijn groep
+                        </button>
+                    </form>
+
+                    <form asp-action="InactiefZetten" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               name="zwemmerId"
+                               value="@Model.Zwemmer.Id" />
+
+                        <button type="submit"
+                                class="btn btn-danger"
+                                onclick="return confirm('Ben je zeker dat je deze zwemmer inactief wilt zetten?');">
+                            Zwemmer inactief zetten
+                        </button>
+                    </form>
+
+                </div>
+            }
+            else if (!Model.HeeftActieveTrainer)
+            {
+                <form asp-action="Toevoegen" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="zwemmerId"
+                           value="@Model.Zwemmer.Id" />
+
+                    <button type="submit" class="btn btn-success">
+                        Toevoegen aan mijn groep
+                    </button>
+                </form>
+            }
+            else
+            {
+                <div class="alert alert-info mb-0">
+                    Deze zwemmer behoort momenteel tot een andere trainer.
+                    Je kunt deze zwemmer daarom niet aan jouw groep toevoegen.
+                </div>
+            }
+
+        </div>
+    </div>
+
+    @* Historiek *@
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Trainerhistoriek</h5>
+        </div>
+
+        <div class="card-body">
+
+            @if (Model.Historiek.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Trainer</th>
+                                <th>Datum vanaf</th>
+                                <th>Datum tot</th>
+                                <th>Status koppeling</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var koppeling in Model.Historiek)
+                            {
+                                <tr>
+                                    <td>
+                                        @if (koppeling.Trainer != null)
+                                        {
+                                            @($"{koppeling.Trainer.Voornaam} {koppeling.Trainer.Naam}")
+                                        }
+                                        else
+                                        {
+                                            <span>Onbekend</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @koppeling.DatumVanaf.ToString("dd/MM/yyyy")
+                                    </td>
+
+                                    <td>
+                                        @(koppeling.DatumTot?.ToString("dd/MM/yyyy")
+                                            ?? "Heden")
+                                    </td>
+
+                                    <td>
+                                        @if (koppeling.DatumTot == null)
+                                        {
+                                            <span class="badge bg-success">
+                                                Lopende koppeling
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+                                                Beëindigd
+                                            </span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p class="text-muted mb-0">
+                    Er is nog geen trainerhistoriek beschikbaar voor deze zwemmer.
+                </p>
+            }
+
+        </div>
+    </div>
+
+</div>

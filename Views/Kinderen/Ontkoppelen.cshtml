@@ -1,0 +1,43 @@
+﻿@model Zwemclub.ViewModels.KinderenViewModels.OntkoppelKindViewModel
+@{
+    ViewData["Title"] = "Kind ontkoppelen";
+}
+
+<div class="container py-4" style="max-width: 600px;">
+    <h1 class="mb-3">Kind ontkoppelen</h1>
+
+    <div class="alert alert-warning">
+        Let op: als je deze koppeling verbreekt, kun je de persoonlijke en wedstrijdgegevens van <strong>@Model.VolledigeNaam</strong> niet meer beheren. Het unieke nummer (<strong>@Model.UniekNummer</strong>) blijft wel behouden voor een eventuele latere herkoppeling.
+    </div>
+
+    <dl class="row mb-4">
+        <dt class="col-sm-4">Zwemmer</dt>
+        <dd class="col-sm-8">@Model.VolledigeNaam</dd>
+
+        <dt class="col-sm-4">Uniek nummer</dt>
+        <dd class="col-sm-8">@Model.UniekNummer</dd>
+
+        <dt class="col-sm-4">E-mailadres</dt>
+        <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Email) ? "-" : Model.Email)</dd>
+
+        <dt class="col-sm-4">Telefoonnummer</dt>
+        <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Telefoonnummer) ? "-" : Model.Telefoonnummer)</dd>
+    </dl>
+
+    <form asp-action="Ontkoppelen" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="KindId" />
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="form-check mb-4">
+            <input asp-for="BevestigOntkoppelen" class="form-check-input" />
+            <label asp-for="BevestigOntkoppelen" class="form-check-label">
+                Ik bevestig dat ik de koppeling met deze zwemmer wil verbreken.
+            </label>
+            <span asp-validation-for="BevestigOntkoppelen" class="text-danger d-block"></span>
+        </div>
+
+        <button type="submit" class="btn btn-danger">Koppeling verbreken</button>
+        <a asp-action="Index" class="btn btn-secondary ms-2">Annuleren</a>
+    </form>
+</div>

@@ -5,18 +5,25 @@
         <ImplicitUsings>enable</ImplicitUsings>
     </PropertyGroup>
     <ItemGroup>
+      <Compile Remove="Views\Dashboard\**" />
+      <Content Remove="Views\Dashboard\**" />
+      <EmbeddedResource Remove="Views\Dashboard\**" />
+      <None Remove="Views\Dashboard\**" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="MailKit" Version="5.0.0" />
         <PackageReference Include="Mapster" Version="10.0.13" />
-        <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.14" />
-        <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.14" />
-        <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.14" />
-        <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.14">
+        <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.16" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.16">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.14">
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.14" />
+        <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
     </ItemGroup>
 </Project>

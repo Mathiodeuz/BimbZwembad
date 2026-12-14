@@ -8,6 +8,11 @@ namespace Zwemclub.Models
         [MaxLength(450)]
         public string ZwemmerId { get; set; } = string.Empty;
 
+        [MaxLength(450)]
+        public string? TrainerId { get; set; } = string.Empty;
+
+        public CustomUser Trainer { get; set; } = null!;
+
         public int WedstrijdReeksId { get; set; }
 
         public DateTime DatumInschrijving { get; set; }

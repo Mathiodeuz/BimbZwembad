@@ -2,49 +2,47 @@ namespace Zwemclub.Data.UnitOfWork
 {
     public class UnitOfWork(ZwemclubContext context) : IUnitOfWork
     {
-        private IGenericRepository<CustomUser>? gebruikers;
-        private IGenericRepository<GebruikerCarpool>? gebruikerCarpools;
+        private IGebruikerRepository? gebruikers;
+        private ITrainerGroepRepository? trainerGroepen;
+        private IInschrijvingWedstrijdRepository? inschrijvingWedstrijden;
+        private IWedstrijdReeksRepository? wedstrijdReeksen;
+        private IVoogdZwemmerRepository? voogdZwemmers;
+        private IWedstrijdRepository? wedstrijden;
+        private IGenericRepository<VerzondenMail>? verzondenMails;
+
         private IGenericRepository<Parameter>? parameters;
-        private IGenericRepository<TrainerGroep>? trainerGroepen;
         private IGenericRepository<ReeksType>? reeksTypes;
-        private IGenericRepository<InschrijvingWedstrijd>? inschrijvingWedstrijden;
-        private IGenericRepository<WedstrijdReeks>? wedstrijdReeksen;
-        private IGenericRepository<Carpool>? carpools;
         private IGenericRepository<Mail>? mails;
-        private IGenericRepository<VoogdZwemmer>? voogdZwemmers;
         private IGenericRepository<Plaats>? plaatsen;
         private IGenericRepository<Geslacht>? geslachten;
-        private IGenericRepository<Wedstrijd>? wedstrijden;
+        private IGenericRepository<ContactBericht>? contactBerichten;
 
-        public IGenericRepository<CustomUser> Gebruikers =>
-            gebruikers ??= new GenericRepository<CustomUser>(context);
+        public IGebruikerRepository Gebruikers =>
+            gebruikers ??= new GebruikerRepository(context);
 
-        public IGenericRepository<GebruikerCarpool> GebruikerCarpools =>
-            gebruikerCarpools ??= new GenericRepository<GebruikerCarpool>(context);
+        public ITrainerGroepRepository TrainerGroepen =>
+            trainerGroepen ??= new TrainerGroepRepository(context);
+
+        public IInschrijvingWedstrijdRepository InschrijvingWedstrijden =>
+            inschrijvingWedstrijden ??= new InschrijvingWedstrijdRepository(context);
+
+        public IWedstrijdReeksRepository WedstrijdReeksen =>
+            wedstrijdReeksen ??= new WedstrijdReeksRepository(context);
+
+        public IVoogdZwemmerRepository VoogdZwemmers =>
+            voogdZwemmers ??= new VoogdZwemmerRepository(context);
+
+        public IWedstrijdRepository Wedstrijden =>
+            wedstrijden ??= new WedstrijdRepository(context);
 
         public IGenericRepository<Parameter> Parameters =>
             parameters ??= new GenericRepository<Parameter>(context);
 
-        public IGenericRepository<TrainerGroep> TrainerGroepen =>
-            trainerGroepen ??= new GenericRepository<TrainerGroep>(context);
-
         public IGenericRepository<ReeksType> ReeksTypes =>
             reeksTypes ??= new GenericRepository<ReeksType>(context);
 
-        public IGenericRepository<InschrijvingWedstrijd> InschrijvingWedstrijden =>
-            inschrijvingWedstrijden ??= new GenericRepository<InschrijvingWedstrijd>(context);
-
-        public IGenericRepository<WedstrijdReeks> WedstrijdReeksen =>
-            wedstrijdReeksen ??= new GenericRepository<WedstrijdReeks>(context);
-
-        public IGenericRepository<Carpool> Carpools =>
-            carpools ??= new GenericRepository<Carpool>(context);
-
         public IGenericRepository<Mail> Mails =>
             mails ??= new GenericRepository<Mail>(context);
-
-        public IGenericRepository<VoogdZwemmer> VoogdZwemmers =>
-            voogdZwemmers ??= new GenericRepository<VoogdZwemmer>(context);
 
         public IGenericRepository<Plaats> Plaatsen =>
             plaatsen ??= new GenericRepository<Plaats>(context);
@@ -52,11 +50,16 @@ namespace Zwemclub.Data.UnitOfWork
         public IGenericRepository<Geslacht> Geslachten =>
             geslachten ??= new GenericRepository<Geslacht>(context);
 
-        public IGenericRepository<Wedstrijd> Wedstrijden =>
-            wedstrijden ??= new GenericRepository<Wedstrijd>(context);
+        public IGenericRepository<ContactBericht> ContactBerichten =>
+            contactBerichten ??= new GenericRepository<ContactBericht>(context);
+
+        public IGenericRepository<VerzondenMail> VerzondenMails =>
+            verzondenMails ??= new GenericRepository<VerzondenMail>(context);
 
         public async Task SaveChangesAsync()
         {
+
+            
             await context.SaveChangesAsync();
         }
     }

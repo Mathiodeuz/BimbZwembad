@@ -3,35 +3,54 @@
     ViewData["Title"] = "Bestaand kind koppelen";
 }
 
-<div class="container py-4" style="max-width: 520px;">
-    <h1 class="mb-2">Bestaand kind koppelen</h1>
-    <p class="text-muted mb-4">
-        Vul het unieke nummer en de geboortedatum van het bestaande kindaccount in om het aan jouw ouderaccount te koppelen.
-    </p>
+<section class="py-4 py-md-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                    <div class="p-4 bg-info-subtle bg-opacity-25 border-bottom border-info-subtle">
+                        <h1 class="h3 fw-bold text-dark mb-1">Bestaand kind koppelen</h1>
+                        <p class="small text-secondary mb-0">
+                            Vul het unieke nummer en de geboortedatum van het bestaande account in om het aan jouw account te koppelen.
+                        </p>
+                    </div>
 
-    <form asp-action="BestaandKindKoppelen" method="post">
-        @Html.AntiForgeryToken()
+                    <div class="card-body p-4">
+                        <form asp-action="BestaandKindKoppelen" method="post" novalidate>
+                            @Html.AntiForgeryToken()
 
-        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                            @if (!ViewData.ModelState.IsValid)
+                            {
+                                <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3 mb-3"></div>
+                            }
 
-        <div class="mb-3">
-            <label asp-for="UniekNummer" class="form-label"></label>
-            <input asp-for="UniekNummer" class="form-control" placeholder="Bijv. ZC-0005" autocomplete="off" />
-            <span asp-validation-for="UniekNummer" class="text-danger"></span>
+                            <div class="mb-3">
+                                <label asp-for="UniekNummer" class="form-label fw-semibold"></label>
+                                <input asp-for="UniekNummer" class="form-control rounded-3" placeholder="Bijv. ZC-0005" autocomplete="off" />
+                                <span asp-validation-for="UniekNummer" class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Geboortedatum" class="form-label fw-semibold"></label>
+                                <input asp-for="Geboortedatum" type="date" class="form-control rounded-3" />
+                                <span asp-validation-for="Geboortedatum" class="text-danger small"></span>
+                            </div>
+
+                            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 mt-4">
+                                <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">
+                                    Annuleren
+                                </a>
+                                <button type="submit" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold">
+                                    Kind koppelen
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
         </div>
-
-        <div class="mb-3">
-            <label asp-for="Geboortedatum" class="form-label"></label>
-            <input asp-for="Geboortedatum" type="date" class="form-control" />
-            <span asp-validation-for="Geboortedatum" class="text-danger"></span>
-        </div>
-
-        <div class="d-flex gap-2 mt-4">
-            <button type="submit" class="btn btn-primary">Kind koppelen</button>
-            <a asp-action="Index" class="btn btn-outline-secondary">Annuleren</a>
-        </div>
-    </form>
-</div>
+    </div>
+</section>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

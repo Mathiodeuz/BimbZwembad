@@ -1,11 +1,90 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
+﻿@{
+    ViewData["Title"] = "Registreren";
 }
 
-<h1>Registreren</h1>
-<p>Ik ben een...</p>
-<a asp-action="Register" asp-route-rol="Zwemmer">Zwemmer</a>
-<a asp-action="Register" asp-route-rol="Ouder">Ouder</a>
-<a asp-action="Register" asp-route-rol="Kind">Kind</a>
+<section class="py-4 py-md-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-10 col-lg-8">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                    <div class="p-4 bg-info-subtle bg-opacity-25 border-bottom border-info-subtle text-center">
+                        <h1 class="h3 fw-bold text-dark mb-1">Registreren</h1>
+                    </div>
+
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="card h-100 border rounded-4 p-3 text-center">
+                                    <div class="card-body d-flex flex-column justify-content-between p-2">
+                                        <div>
+                                            <span class="badge text-bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2 mb-3">
+                                                Rol
+                                            </span>
+                                            <h2 class="h5 fw-bold text-dark mb-2">Zwemmer</h2>
+                                            <p class="small text-secondary mb-4">
+                                                Maak een eigen zwemmersaccount aan om trainingen en wedstrijden te volgen.
+                                            </p>
+                                        </div>
+                                        <a asp-action="Register"
+                                           asp-route-rol="Zwemmer"
+                                           class="btn btn-primary rounded-pill px-4 py-2 fw-semibold w-100">
+                                            Zwemmer
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="card h-100 border rounded-4 p-3 text-center">
+                                    <div class="card-body d-flex flex-column justify-content-between p-2">
+                                        <div>
+                                            <span class="badge text-bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2 mb-3">
+                                                Rol
+                                            </span>
+                                            <h2 class="h5 fw-bold text-dark mb-2">Ouder</h2>
+                                            <p class="small text-secondary mb-4">
+                                                Beheer je eigen account en ondersteun kinderen binnen de zwemclub.
+                                            </p>
+                                        </div>
+                                        <a asp-action="Register"
+                                           asp-route-rol="Ouder"
+                                           class="btn btn-primary rounded-pill px-4 py-2 fw-semibold w-100">
+                                            Ouder
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="card h-100 border rounded-4 p-3 text-center">
+                                    <div class="card-body d-flex flex-column justify-content-between p-2">
+                                        <div>
+                                            <span class="badge text-bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2 mb-3">
+                                                Rol
+                                            </span>
+                                            <h2 class="h5 fw-bold text-dark mb-2">Kind</h2>
+                                            <p class="small text-secondary mb-4">
+                                                Registreer een account voor een jonge zwemmer om mee te trainen.
+                                            </p>
+                                        </div>
+                                        <a asp-action="Register"
+                                           asp-route-rol="Kind"
+                                           class="btn btn-primary rounded-pill px-4 py-2 fw-semibold w-100">
+                                            Kind
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-footer bg-light border-0 text-center py-3">
+                        <span class="small text-secondary">Al een account?</span>
+                        <a asp-action="Login" class="small fw-semibold text-decoration-none ms-1">Meld je aan</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+

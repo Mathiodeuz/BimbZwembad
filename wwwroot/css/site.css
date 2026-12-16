@@ -18,7 +18,7 @@ html {
 }
 
 body {
-  margin-bottom: 60px;
+  margin-bottom: 0px;
 }
 
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
@@ -41,3 +41,47 @@ details > summary {
     details > summary::marker {
         content: "";
     }
+
+.zwemclub-navbar {
+    background: linear-gradient(90deg, #072c47 0%, #0b4f78 100%);
+    box-shadow: 0 4px 14px rgba(7, 44, 71, 0.16);
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
+}
+
+.zwemclub-navbar .navbar-brand {
+    color: #ffffff;
+    font-size: 1.2rem;
+}
+
+.zwemclub-navbar .brand-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #7dd3fc;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.zwemclub-navbar .nav-link {
+    color: rgba(255, 255, 255, 0.88);
+    border-radius: 8px;
+    padding: 0.45rem 0.7rem;
+    font-weight: 500;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.zwemclub-navbar .nav-link:hover,
+.zwemclub-navbar .nav-link:focus {
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.text-primary-dark {
+    color: #072c47 !important;
+}

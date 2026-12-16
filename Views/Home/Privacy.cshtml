@@ -1,6 +1,97 @@
 @{
-    ViewData["Title"] = "Privacy";
+    ViewData["Title"] = "Privacybeleid";
 }
 
-<h1>@ViewData["Title"]</h1>
-<p>Op deze pagina komt het privacybeleid van de zwemclub.</p>
+<section class="py-4 py-md-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-xl-9">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+                    <div class="p-4 p-md-5 bg-info-subtle bg-opacity-25 border-bottom border-info-subtle">
+                        <span class="badge text-bg-primary rounded-pill px-3 py-2 mb-2">
+                            Gegevensbescherming
+                        </span>
+                        <h1 class="h2 fw-bold text-dark mb-2">Privacybeleid van de zwemclub</h1>
+                        <p class="text-secondary mb-0">
+                            Wij gaan zorgvuldig om met de persoonsgegevens van onze zwemmers, ouders, trainers en bezoekers. Hier lees je welke gegevens we gebruiken en waarom.
+                        </p>
+                    </div>
+
+                    <div class="card-body p-4 p-md-5">
+                        <div class="alert alert-light border rounded-3 mb-4">
+                            <p class="small text-secondary mb-0">
+                                <strong>Let op:</strong> Deze pagina is opgesteld als overzichtelijk privacybeleid voor onze zwemclub-applicatie. Pas voor een definitieve publicatie met echte ledengegevens de specifieke clubgegevens, contactadressen en bewaartermijnen aan.
+                            </p>
+                        </div>
+
+                        <div class="d-flex flex-column gap-4">
+                            <div>
+                                <h2 class="h5 fw-bold text-dark mb-2">1. Welke gegevens verwerken wij?</h2>
+                                <p class="text-secondary mb-2">
+                                    Afhankelijk van hoe je de website gebruikt, kunnen wij de volgende gegevens verwerken:
+                                </p>
+                                <ul class="text-secondary mb-0">
+                                    <li><strong>Accountgegevens:</strong> voornaam, achternaam, e-mailadres, telefoonnummer, geslacht en optioneel een profielfoto.</li>
+                                    <li><strong>Kinderen en gezin:</strong> gegevens van gekoppelde jonge zwemmers (zoals naam, geboortedatum en uniek nummer) zodat ouders of beheerders het account kunnen beheren.</li>
+                                    <li><strong>Club- en wedstrijdgegevens:</strong> groepsindeling, trainings- en wedstrijdinfo en meldingen aan trainers.</li>
+                                    <li><strong>Foto's en media:</strong> sfeerbeelden van trainingen, wedstrijden en clubactiviteiten.</li>
+                                    <li><strong>Contactberichten:</strong> naam, e-mailadres, onderwerp en berichtinhoud wanneer je het contactformulier invult.</li>
+                                </ul>
+                            </div>
+
+                            <hr class="my-0 text-secondary opacity-25" />
+
+                            <div>
+                                <h2 class="h5 fw-bold text-dark mb-2">2. Waarom gebruiken wij deze gegevens?</h2>
+                                <p class="text-secondary mb-0">
+                                    Wij gebruiken je gegevens uitsluitend om de werking van de zwemclub te ondersteunen: het aanmaken en beheren van accounts, het koppelen van ouder- en kindprofielen, het tonen van wedstrijd- en clubinformatie, het versturen van club- en trainermeldingen en het beantwoorden van vragen via het contactformulier.
+                                </p>
+                            </div>
+
+                            <hr class="my-0 text-secondary opacity-25" />
+
+                            <div>
+                                <h2 class="h5 fw-bold text-dark mb-2">3. Foto's op de website</h2>
+                                <p class="text-secondary mb-0">
+                                    Op de fotopagina plaatsen we beelden van clubactiviteiten. Heb je bezwaar tegen een specifieke foto of wil je een beeld laten verwijderen, neem dan contact op met het bestuur of de beheerder van de club.
+                                </p>
+                            </div>
+
+                            <hr class="my-0 text-secondary opacity-25" />
+
+                            <div>
+                                <h2 class="h5 fw-bold text-dark mb-2">4. Bewaring en beveiliging</h2>
+                                <p class="text-secondary mb-0">
+                                    We bewaren gegevens niet langer dan nodig is voor het doel waarvoor ze zijn verzameld of voor de administratie van de zwemclub. Wachtwoorden worden veilig opgeslagen en toegang tot beheerfuncties is afgeschermd per rol en account.
+                                </p>
+                            </div>
+
+                            <hr class="my-0 text-secondary opacity-25" />
+
+                            <div>
+                                <h2 class="h5 fw-bold text-dark mb-2">5. Jouw rechten</h2>
+                                <p class="text-secondary mb-0">
+                                    Je hebt het recht om je gegevens in te kijken, te laten corrigeren of te vragen om verwijdering of ontkoppeling waar dat van toepassing is. Voor vragen over je privacy of gegevens kun je terecht bij onze club.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-top d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+                            <p class="small text-muted mb-0">
+                                Heb je een vraag over dit privacybeleid of over een geplaatste foto?
+                            </p>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a asp-controller="Contact" asp-action="Index" class="btn btn-primary rounded-pill px-4 fw-semibold">
+                                    Contact opnemen
+                                </a>
+                                <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">
+                                    Naar home
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

@@ -7,99 +7,127 @@
     var isZwemmerOfKind = isKind || string.Equals(Model.Rol, "Zwemmer", StringComparison.OrdinalIgnoreCase);
 }
 
-<h1>Registreren als @Model.Rol.ToLower()</h1>
+<section class="py-4 py-md-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-10 col-lg-7">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                    <div class="p-4 bg-info-subtle bg-opacity-25 border-bottom border-info-subtle text-center">
+                        <h1 class="h3 fw-bold text-dark mb-1">Registreren als @Model.Rol.ToLower()</h1>
+                        <p class="small text-secondary mb-0">
+                            Vul je gegevens hieronder aan om je inschrijving bij de zwemclub te vervolledigen.
+                        </p>
+                    </div>
 
-<form asp-action="Register" method="post" enctype="multipart/form-data" class="mt-3" style="max-width: 480px;">
-    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+                    <div class="card-body p-4">
+                        <form asp-action="Register" method="post" enctype="multipart/form-data" novalidate>
+                            @if (!ViewData.ModelState.IsValid)
+                            {
+                                <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3 mb-3"></div>
+                            }
 
-    <input type="hidden" asp-for="Rol" />
+                            <input type="hidden" asp-for="Rol" />
 
-    <div class="mb-3">
-        <label asp-for="Voornaam" class="form-label">Voornaam</label>
-        <input asp-for="Voornaam" class="form-control" autocomplete="given-name" />
-        <span asp-validation-for="Voornaam" class="text-danger"></span>
-    </div>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label asp-for="Voornaam" class="form-label fw-semibold">Voornaam</label>
+                                    <input asp-for="Voornaam" class="form-control rounded-3" autocomplete="given-name" />
+                                    <span asp-validation-for="Voornaam" class="text-danger small"></span>
+                                </div>
 
-    <div class="mb-3">
-        <label asp-for="Naam" class="form-label">Achternaam</label>
-        <input asp-for="Naam" class="form-control" autocomplete="family-name" />
-        <span asp-validation-for="Naam" class="text-danger"></span>
-    </div>
+                                <div class="col-md-6">
+                                    <label asp-for="Naam" class="form-label fw-semibold">Achternaam</label>
+                                    <input asp-for="Naam" class="form-control rounded-3" autocomplete="family-name" />
+                                    <span asp-validation-for="Naam" class="text-danger small"></span>
+                                </div>
 
-    @if (isZwemmerOfKind)
-    {
-        <div class="mb-3">
-            <label asp-for="Geboortedatum" class="form-label">Geboortedatum</label>
-            <input asp-for="Geboortedatum" type="date" class="form-control" />
-            <span asp-validation-for="Geboortedatum" class="text-danger"></span>
-        </div>
-    }
+                                @if (isZwemmerOfKind)
+                                {
+                                    <div class="col-md-6">
+                                        <label asp-for="Geboortedatum" class="form-label fw-semibold">Geboortedatum</label>
+                                        <input asp-for="Geboortedatum" type="date" class="form-control rounded-3" />
+                                        <span asp-validation-for="Geboortedatum" class="text-danger small"></span>
+                                    </div>
+                                }
 
-    <div class="mb-3">
-        <label asp-for="GeslachtId" class="form-label">Geslacht</label>
-        <select asp-for="GeslachtId" class="form-select">
-            <option value="">-- Selecteer je geslacht --</option>
-            <option value="1">Man</option>
-            <option value="2">Vrouw</option>
-            <option value="3">Andere</option>
-        </select>
-        <span asp-validation-for="GeslachtId" class="text-danger"></span>
-    </div>
+                                <div class="@(isZwemmerOfKind ? "col-md-6" : "col-12")">
+                                    <label asp-for="GeslachtId" class="form-label fw-semibold">Geslacht</label>
+                                    <select asp-for="GeslachtId" class="form-select rounded-3">
+                                        <option value="">-- Selecteer je geslacht --</option>
+                                        <option value="1">Man</option>
+                                        <option value="2">Vrouw</option>
+                                        <option value="3">Andere</option>
+                                    </select>
+                                    <span asp-validation-for="GeslachtId" class="text-danger small"></span>
+                                </div>
 
-    @if (!isKind)
-    {
-        <div class="mb-3">
-            <label asp-for="Email" class="form-label">E-mailadres</label>
-            <input asp-for="Email" type="email" class="form-control" autocomplete="email" />
-            <span asp-validation-for="Email" class="text-danger"></span>
-        </div>
+                                @if (!isKind)
+                                {
+                                    <div class="col-md-6">
+                                        <label asp-for="Email" class="form-label fw-semibold">E-mailadres</label>
+                                        <input asp-for="Email" type="email" class="form-control rounded-3" autocomplete="email" placeholder="naam@voorbeeld.be" />
+                                        <span asp-validation-for="Email" class="text-danger small"></span>
+                                    </div>
 
-        <div class="mb-3">
-            <label asp-for="Telefoon" class="form-label">Gsm-nummer</label>
-            <input asp-for="Telefoon" type="tel" class="form-control" autocomplete="tel" />
-            <span asp-validation-for="Telefoon" class="text-danger"></span>
-        </div>
-    }
+                                    <div class="col-md-6">
+                                        <label asp-for="Telefoon" class="form-label fw-semibold">Gsm-nummer</label>
+                                        <input asp-for="Telefoon" type="tel" class="form-control rounded-3" autocomplete="tel" />
+                                        <span asp-validation-for="Telefoon" class="text-danger small"></span>
+                                    </div>
+                                }
 
-    <div class="mb-3">
-        <label asp-for="ProfielFoto" class="form-label">Profielfoto</label>
-        <input asp-for="ProfielFoto"
-               type="file"
-               class="form-control"
-               accept="image/*" />
-        @if (!string.IsNullOrEmpty(Model.ProfielFotoPad))
-        {
-            <div class="mt-3">
-                <p class="text-muted">Geselecteerde profielfoto:</p>
+                                <div class="col-12">
+                                    <label asp-for="ProfielFoto" class="form-label fw-semibold">Profielfoto</label>
+                                    <input asp-for="ProfielFoto"
+                                           type="file"
+                                           class="form-control rounded-3"
+                                           accept="image/*" />
+                                    @if (!string.IsNullOrEmpty(Model.ProfielFotoPad))
+                                    {
+                                        <div class="mt-3 d-flex align-items-center gap-3 p-3 bg-light rounded-3">
+                                            <img src="@Url.Action("TijdelijkeProfielFoto", "Account")"
+                                                 alt="Profielfoto"
+                                                 class="rounded-circle border"
+                                                 style="width: 72px; height: 72px; object-fit: cover;" />
+                                            <p class="small text-muted mb-0">Geselecteerde profielfoto</p>
+                                        </div>
+                                    }
+                                    <span asp-validation-for="ProfielFoto" class="text-danger small"></span>
+                                </div>
 
-                <img src="@Url.Action("TijdelijkeProfielFoto", "Account")"
-                     alt="Profielfoto"
-                     class="rounded-circle border"
-                     style="width: 120px; height: 120px; object-fit: cover;" />
+                                <div class="col-md-6">
+                                    <label asp-for="Wachtwoord" class="form-label fw-semibold">Wachtwoord</label>
+                                    <input asp-for="Wachtwoord" type="password" class="form-control rounded-3" autocomplete="new-password" placeholder="••••••••" />
+                                    <span asp-validation-for="Wachtwoord" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="BevestigWachtwoord" class="form-label fw-semibold">Bevestig wachtwoord</label>
+                                    <input asp-for="BevestigWachtwoord" type="password" class="form-control rounded-3" autocomplete="new-password" placeholder="••••••••" />
+                                    <span asp-validation-for="BevestigWachtwoord" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 mt-4">
+                                <a asp-action="KiesRol" class="btn btn-outline-secondary rounded-pill px-4">
+                                    Terug
+                                </a>
+                                <button type="submit" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold">
+                                    Volgende
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="card-footer bg-light border-0 text-center py-3">
+                        <span class="small text-secondary">Al een account?</span>
+                        <a asp-action="Login" class="small fw-semibold text-decoration-none ms-1">Meld je aan</a>
+                    </div>
+                </div>
             </div>
-        }
-        <span asp-validation-for="ProfielFoto" class="text-danger"></span>
+        </div>
     </div>
-
-    <div class="mb-3">
-        <label asp-for="Wachtwoord" class="form-label">Wachtwoord</label>
-        <input asp-for="Wachtwoord" class="form-control" autocomplete="new-password" />
-        <span asp-validation-for="Wachtwoord" class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="BevestigWachtwoord" class="form-label">Bevestig wachtwoord</label>
-        <input asp-for="BevestigWachtwoord" class="form-control" autocomplete="new-password" />
-        <span asp-validation-for="BevestigWachtwoord" class="text-danger"></span>
-    </div>
-
-    <button type="submit" class="btn btn-primary">Volgende</button>
-    <a asp-action="KiesRol" class="btn btn-link">Terug</a>
-</form>
-
-<p class="mt-3">
-    Al een account? <a asp-action="Login">Meld je aan</a>
-</p>
+</section>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

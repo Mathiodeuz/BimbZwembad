@@ -2,52 +2,92 @@
     ViewData["Title"] = "Home";
 }
 
-<section class="py-5 my-3">
+<section class="py-4 py-md-5 my-2">
     <div class="container">
         <div class="row justify-content-center mb-5">
             <div class="col-lg-8 text-center">
-                
-                @if(User.Identity?.IsAuthenticated  == true)
+                @if (User.Identity?.IsAuthenticated == true)
                 {
-                    <h1>Welkom, @ViewBag.Voornaam!</h1>
+                    <h1 class="fw-bold mb-2">Welkom, @ViewBag.Voornaam!</h1>
                 }
                 else
                 {
-                    <h1 class="fw-bold mb-2">Welkom bij onze zwemclub!</h1>
+                    <h1 class="fw-bold mb-2">Welkom bij De Waterratten!</h1>
                 }
-                <h3 class="fw-bold text-primary mb-2">Wie zijn wij?</h3>
+                <h3 class="fw-bold text-primary mb-3">Wie zijn wij?</h3>
                 <p class="text-secondary mb-0">
                     Wij zijn een hechte en familiale zwemclub waar zowel beginnende waterratten als doorgewinterde zwemmers zich meteen thuis voelen. Met een gedreven team van vrijwillige trainers zorgen we elke week voor veilige, leerrijke en vooral plezierige zwemmomenten voor het hele gezin.
                 </p>
             </div>
         </div>
 
-        <div class="p-4 p-md-5 mb-3 bg-info-subtle bg-opacity-25 border border-info-subtle rounded-4 shadow-sm text-center">
-            <div class="col-lg-8 mx-auto py-3">
+        <div class="p-4 p-md-5 mb-5 bg-info-subtle bg-opacity-25 border border-info-subtle rounded-4 shadow-sm text-center">
+            <div class="col-lg-8 mx-auto py-2">
                 <h2 class="display-6 fw-bold text-dark mb-3">
                     Duik mee met onze Zwemclub!
                 </h2>
                 <p class="lead text-secondary mb-4">
                     Van de eerste spetters in het peuterbad tot snelle baantjes bij de competitie. Bij ons draait alles om zwemplezier, veiligheid en samen groeien in een warme clubomgeving.
                 </p>
-                 <a asp-controller="Account"
-                    asp-action="Register"
-                    class="btn btn-primary rounded-pill px-4">
+                <a asp-controller="Account"
+                   asp-action="Register"
+                   class="btn btn-primary rounded-pill px-4 py-2 fw-semibold">
                     Inschrijven
-                 </a>
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-2">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm rounded-4 p-3">
+                    <div class="card-body">
+                        <span class="badge text-bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2 mb-3">Stap voor stap</span>
+                        <h3 class="h5 fw-bold text-dark mb-2">Leren &amp; waterwennen</h3>
+                        <p class="text-secondary small mb-0">
+                            Jonge en beginnende zwemmers bouwen op een rustige, speelse manier vertrouwen op in het water, met duidelijke aandacht voor techniek en veiligheid.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm rounded-4 p-3">
+                    <div class="card-body">
+                        <span class="badge text-bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2 mb-3">Persoonlijke coaching</span>
+                        <h3 class="h5 fw-bold text-dark mb-2">Trainers &amp; groepen</h3>
+                        <p class="text-secondary small mb-0">
+                            Onze trainers verdelen zwemmers per niveau en begeleiden hen wekelijks tijdens trainingen, zodat iedereen op het juiste tempo vooruitgang boekt.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm rounded-4 p-3">
+                    <div class="card-body">
+                        <span class="badge text-bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2 mb-3">Samen beleven</span>
+                        <h3 class="h5 fw-bold text-dark mb-2">Wedstrijden &amp; clubleven</h3>
+                        <p class="text-secondary small mb-0">
+                            Naast de wekelijkse trainingen zorgen clubmomenten, wedstrijden en leuke activiteiten voor een sterke band tussen zwemmers, ouders en trainers.
+                        </p>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 </section>
 
-<section class="py-4 mb-5">
+<section class="py-3 mb-5">
     <div class="container">
         <div class="row justify-content-center">
-            <div class="col-lg-8">
+            <div class="col-lg-10">
                 <div class="bg-light border-start border-4 border-primary rounded-end-4 p-4 p-md-5 shadow-sm">
                     <h2 class="fw-bold text-dark mb-3">Over onze zwemclub</h2>
-                    <p class="text-muted mb-0">
+                    <p class="text-muted mb-3">
                         De Zwemclub is al jaren een begrip voor jong en oud. Onder begeleiding van gediplomeerde en enthousiaste lesgevers leert iedereen op zijn of haar eigen tempo zwemmen. Plezier in het water staat bij ons altijd op nummer één.
+                    </p>
+                    <p class="text-muted mb-0">
+                        Of je nu voor het eerst het zwembad induikt, je kinderen wilt laten aansluiten of zelf graag baantjes trekt: binnen onze club is er altijd ruimte om te leren en mee te draaien.
                     </p>
                 </div>
             </div>

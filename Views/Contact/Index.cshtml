@@ -3,71 +3,115 @@
 }
 @model Zwemclub.ViewModels.ContactViewModels.ContactViewModel
 
-<div class="container pt-5 pb-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
-            <div class="text-center mb-4">
-                <h1 class="fw-bold">Contacteer ons</h1>
-                <p class="text-secondary fs-5 my-2">
+<section class="py-4 py-md-5">
+    <div class="container">
+        <div class="row justify-content-center text-center mb-4 mb-md-5">
+            <div class="col-lg-8">
+                <h1 class="fw-bold mb-2">Contacteer ons</h1>
+                <p class="lead text-secondary mb-2">
                     Heb je een vraag over trainingen, wedstrijden of lidmaatschap? Stuur ons een bericht.
                 </p>
+                <p class="text-muted mb-0">
+                    Ons bestuur en onze trainers helpen zwemmers, ouders en nieuwe leden graag verder.
+                </p>
+            </div>
+        </div>
+
+        @if (TempData["ContactSucces"] is string succesBericht)
+        {
+            <div class="row justify-content-center mb-4">
+                <div class="col-lg-10">
+                    <div class="alert alert-success alert-dismissible fade show rounded-4 shadow-sm mb-0" role="alert">
+                        @succesBericht
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Sluiten"></button>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="row g-4 justify-content-center">
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                    <div class="p-3 p-md-4 bg-info-subtle bg-opacity-25 border-bottom border-info-subtle">
+                        <h2 class="h5 fw-bold text-dark mb-1">Stuur ons een bericht</h2>
+                        <p class="small text-secondary mb-0">
+                            Vul je gegevens en vraag in, we nemen zo snel mogelijk contact met je op.
+                        </p>
+                    </div>
+
+                    <div class="card-body p-4">
+                        <form asp-controller="Contact" asp-action="Index" method="post" novalidate>
+                            @Html.AntiForgeryToken()
+
+                            <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3"></div>
+
+                            <div class="d-none" aria-hidden="true">
+                                <label asp-for="Website"></label>
+                                <input asp-for="Website" tabindex="-1" autocomplete="off" />
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label asp-for="Naam" class="form-label fw-semibold"></label>
+                                    <input asp-for="Naam" class="form-control rounded-3" placeholder="Jouw volledige naam" />
+                                    <span asp-validation-for="Naam" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="Email" class="form-label fw-semibold"></label>
+                                    <input asp-for="Email" type="email" class="form-control rounded-3" placeholder="naam@voorbeeld.be" />
+                                    <span asp-validation-for="Email" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-12">
+                                    <label asp-for="Onderwerp" class="form-label fw-semibold"></label>
+                                    <input asp-for="Onderwerp" class="form-control rounded-3" placeholder="Bijv. Proeftraining of wedstrijdinfo" />
+                                    <span asp-validation-for="Onderwerp" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-12">
+                                    <label asp-for="Bericht" class="form-label fw-semibold"></label>
+                                    <textarea asp-for="Bericht" rows="5" class="form-control rounded-3" placeholder="Schrijf hier je vraag of opmerking..."></textarea>
+                                    <span asp-validation-for="Bericht" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-12 d-flex justify-content-end pt-2">
+                                    <button type="submit" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold">
+                                        Bericht versturen
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
             </div>
 
-            @if (TempData["ContactSucces"] is string succesBericht)
-            {
-                <div class="alert alert-success alert-dismissible fade show rounded-3 mb-4" role="alert">
-                    @succesBericht
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Sluiten"></button>
+            <div class="col-lg-4">
+                <div class="d-flex flex-column gap-3 h-100">
+                    <div class="card border-0 shadow-sm rounded-4 p-4">
+                        <span class="badge text-bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2 align-self-start mb-2">
+                            Clubwerking
+                        </span>
+                        <h2 class="h6 fw-bold text-dark mb-2">Waarvoor kan je hier terecht?</h2>
+                        <p class="small text-secondary mb-0">
+                            Voor vragen over aansluiten, een kennismakingstraining, groepsindeling, wedstrijden of algemene clubinfo.
+                        </p>
+                    </div>
+
+                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-light border-start border-4 border-primary">
+                        <h2 class="h6 fw-bold text-dark mb-2">Goed om te weten</h2>
+                        <p class="small text-muted mb-2">
+                            Vermeld bij vragen over een zwemmer indien mogelijk ook de leeftijd of gewenste groep.
+                        </p>
+                        <p class="small text-muted mb-0">
+                            Onze vrijwilligers behandelen berichten naast hun werk, studie en trainingen.
+                        </p>
+                    </div>
                 </div>
-            }
-
-            <div class="card border-0 shadow-sm rounded-4 p-4">
-                <form asp-controller="Contact" asp-action="Index" method="post" novalidate>
-                    @Html.AntiForgeryToken()
-
-                    <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3"></div>
-
-                    <div class="d-none" aria-hidden="true">
-                        <label asp-for="Website"></label>
-                        <input asp-for="Website" tabindex="-1" autocomplete="off" />
-                    </div>
-
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label asp-for="Naam" class="form-label fw-semibold"></label>
-                            <input asp-for="Naam" class="form-control" placeholder="Jouw volledige naam" />
-                            <span asp-validation-for="Naam" class="text-danger small"></span>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label asp-for="Email" class="form-label fw-semibold"></label>
-                            <input asp-for="Email" type="email" class="form-control" placeholder="naam@voorbeeld.be" />
-                            <span asp-validation-for="Email" class="text-danger small"></span>
-                        </div>
-
-                        <div class="col-12">
-                            <label asp-for="Onderwerp" class="form-label fw-semibold"></label>
-                            <input asp-for="Onderwerp" class="form-control" placeholder="Bijv. Proeftraining of wedstrijdinfo" />
-                            <span asp-validation-for="Onderwerp" class="text-danger small"></span>
-                        </div>
-
-                        <div class="col-12">
-                            <label asp-for="Bericht" class="form-label fw-semibold"></label>
-                            <textarea asp-for="Bericht" rows="5" class="form-control" placeholder="Schrijf hier je vraag of opmerking..."></textarea>
-                            <span asp-validation-for="Bericht" class="text-danger small"></span>
-                        </div>
-
-                        <div class="col-12 d-flex justify-content-end mt-3">
-                            <button type="submit" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold">
-                                Bericht versturen
-                            </button>
-                        </div>
-                    </div>
-                </form>
             </div>
         </div>
     </div>
-</div>
+</section>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

@@ -3,46 +3,74 @@
     ViewData["Title"] = "Kind toevoegen";
 }
 
-<div class="container py-4" style="max-width: 600px;">
-    <h1 class="mb-3">Kind toevoegen</h1>
-    <p class="text-muted mb-4">
-        Maak een account aan voor een jong kind zonder e-mailadres of gsm-nummer. Het systeem genereert automatisch een uniek nummer en koppelt het kind aan jouw account.
-    </p>
+<section class="py-4 py-md-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-10 col-lg-7">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                    <div class="p-4 bg-info-subtle bg-opacity-25 border-bottom border-info-subtle">
+                        <h1 class="h3 fw-bold text-dark mb-1">Kind toevoegen</h1>
+                        <p class="small text-secondary mb-0">
+                            Maak een account aan voor een jong kind zonder e-mailadres of gsm-nummer. Het systeem genereert automatisch een uniek nummer en koppelt het kind aan jouw account.
+                        </p>
+                    </div>
 
-    <form asp-action="Toevoegen" method="post">
-        @Html.AntiForgeryToken()
-        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                    <div class="card-body p-4">
+                        <form asp-action="Toevoegen" method="post" novalidate>
+                            @Html.AntiForgeryToken()
 
-        <div class="mb-3">
-            <label asp-for="Voornaam" class="form-label"></label>
-            <input asp-for="Voornaam" class="form-control" />
-            <span asp-validation-for="Voornaam" class="text-danger"></span>
+                            @if (!ViewData.ModelState.IsValid)
+                            {
+                                <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3 mb-3"></div>
+                            }
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label asp-for="Voornaam" class="form-label fw-semibold"></label>
+                                    <input asp-for="Voornaam" class="form-control rounded-3" autocomplete="given-name" />
+                                    <span asp-validation-for="Voornaam" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="Naam" class="form-label fw-semibold"></label>
+                                    <input asp-for="Naam" class="form-control rounded-3" autocomplete="family-name" />
+                                    <span asp-validation-for="Naam" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="Geboortedatum" class="form-label fw-semibold"></label>
+                                    <input asp-for="Geboortedatum" type="date" class="form-control rounded-3" />
+                                    <span asp-validation-for="Geboortedatum" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="GeslachtId" class="form-label fw-semibold"></label>
+                                    <select asp-for="GeslachtId" class="form-select rounded-3">
+                                        <option value="">-- Kies geslacht (optioneel) --</option>
+                                        <option value="1">Man</option>
+                                        <option value="2">Vrouw</option>
+                                        <option value="3">Andere</option>
+                                    </select>
+                                    <span asp-validation-for="GeslachtId" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 mt-4">
+                                <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">
+                                    Terug
+                                </a>
+                                <button type="submit" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold">
+                                    Kind opslaan en koppelen
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
         </div>
+    </div>
+</section>
 
-        <div class="mb-3">
-            <label asp-for="Naam" class="form-label"></label>
-            <input asp-for="Naam" class="form-control" />
-            <span asp-validation-for="Naam" class="text-danger"></span>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="Geboortedatum" class="form-label"></label>
-            <input asp-for="Geboortedatum" type="date" class="form-control" />
-            <span asp-validation-for="Geboortedatum" class="text-danger"></span>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="GeslachtId" class="form-label"></label>
-            <select asp-for="GeslachtId" class="form-select">
-                <option value="">-- Kies geslacht (optioneel) --</option>
-                <option value="1">Man</option>
-                <option value="2">Vrouw</option>
-                <option value="3">Andere</option>
-            </select>
-            <span asp-validation-for="GeslachtId" class="text-danger"></span>
-        </div>
-
-        <button type="submit" class="btn btn-primary">Kind opslaan en koppelen</button>
-        <a asp-action="Index" class="btn btn-secondary ms-2">Terug</a>
-    </form>
-</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

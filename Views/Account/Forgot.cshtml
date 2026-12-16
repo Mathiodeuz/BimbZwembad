@@ -5,58 +5,62 @@
     ViewData["Title"] = "Wachtwoord vergeten";
 }
 
-<div class="container mt-5 mb-5" style="max-width: 600px;">
+<section class="py-4 py-md-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-5">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                    <div class="p-4 bg-info-subtle bg-opacity-25 border-bottom border-info-subtle text-center">
+                        <h1 class="h3 fw-bold text-dark mb-1">Wachtwoord vergeten?</h1>
+                        <p class="small text-secondary mb-0">
+                            Vul je e-mailadres in. Je ontvangt een link waarmee je je wachtwoord opnieuw kunt instellen.
+                        </p>
+                    </div>
 
-    <div class="card shadow-sm">
-        <div class="card-body p-4">
+                    <div class="card-body p-4">
+                        <form asp-controller="Account"
+                              asp-action="Forgot"
+                              method="post"
+                              novalidate>
 
-            <h1 class="h3 mb-3">Wachtwoord vergeten?</h1>
+                            <div asp-validation-summary="ModelOnly"
+                                 class="alert alert-danger rounded-3 mb-3"></div>
 
-            <p class="text-muted">
-                Vul je e-mailadres in. Je ontvangt een link waarmee
-                je je wachtwoord opnieuw kunt instellen.
-            </p>
+                            <div class="mb-3">
+                                <label asp-for="Email" class="form-label fw-semibold">
+                                    E-mailadres
+                                </label>
 
-            <form asp-controller="Account"
-                  asp-action="Forgot"
-                  method="post">
+                                <input asp-for="Email"
+                                       type="email"
+                                       class="form-control rounded-3"
+                                       autocomplete="email"
+                                       placeholder="naam@example.com" />
 
-                <div asp-validation-summary="ModelOnly"
-                     class="text-danger mb-3"></div>
+                                <span asp-validation-for="Email"
+                                      class="text-danger small"></span>
+                            </div>
 
-                <div class="mb-3">
-                    <label asp-for="Email" class="form-label">
-                        E-mailadres
-                    </label>
+                            <div class="d-grid mt-4">
+                                <button type="submit" class="btn btn-primary rounded-pill py-2 fw-semibold">
+                                    Verstuur resetlink
+                                </button>
+                            </div>
+                        </form>
+                    </div>
 
-                    <input asp-for="Email"
-                           type="email"
-                           class="form-control"
-                           autocomplete="email"
-                           placeholder="naam@example.com" />
-
-                    <span asp-validation-for="Email"
-                          class="text-danger"></span>
+                    <div class="card-footer bg-light border-0 text-center py-3">
+                        <a asp-controller="Home"
+                           asp-action="Index"
+                           class="small fw-semibold text-decoration-none">
+                            Terug naar home
+                        </a>
+                    </div>
                 </div>
-
-                <button type="submit" class="btn btn-primary w-100">
-                    Verstuur resetlink
-                </button>
-
-            </form>
-
-            <div class="text-center mt-3">
-                <a asp-controller="Home"
-                   asp-action="Index"
-                   class="text-decoration-none">
-                    Terug naar home
-                </a>
             </div>
-
         </div>
     </div>
-
-</div>
+</section>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

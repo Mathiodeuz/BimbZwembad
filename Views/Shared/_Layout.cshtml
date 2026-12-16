@@ -9,102 +9,181 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Zwemclub.styles.css" asp-append-version="true" />
 </head>
-<body>
+<body class="d-flex flex-column min-vh-100">
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Zwemclub</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#hoofdnavigatie" aria-controls="hoofdnavigatie"
+        <nav class="navbar navbar-expand-lg navbar-dark zwemclub-navbar sticky-top mb-3">
+            <div class="container-fluid px-3 px-lg-4">
+                <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span>De Waterratten</span>
+                </a>
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#hoofdnavigatie" aria-controls="hoofdnavigatie"
                         aria-expanded="false" aria-label="Navigatie openen">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div id="hoofdnavigatie" class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div id="hoofdnavigatie" class="collapse navbar-collapse justify-content-between">
+                    <ul class="navbar-nav flex-wrap gap-lg-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Wedstrijden" asp-action="Index">Wedstrijden</a>
+                            <a class="nav-link" asp-area="" asp-controller="Wedstrijden" asp-action="Index">Wedstrijden</a>
                         </li>
-                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Fotos" asp-action="Index">Fotos</a>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Fotos" asp-action="Index">Fotos</a>
                         </li>
-                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Contact" asp-action="Index">Contact</a>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Contact" asp-action="Index">Contact</a>
                         </li>
                         @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Trainer") || User.IsInRole("Voorzitter"))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Trainer" asp-action="Index">Zwemmers</a>
+                                <a class="nav-link" asp-controller="Trainer" asp-action="Index">Zwemmers</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Trainer" asp-action="Wedstrijden">Wedstrijden</a>
+                                <a class="nav-link" asp-controller="Trainer" asp-action="Wedstrijden">Wedstrijden</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Trainer" asp-action="MijnInschrijvingen">Inschrijvingen</a>
+                                <a class="nav-link" asp-controller="Trainer" asp-action="MijnInschrijvingen">Inschrijvingen</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="WedstrijdResultaten" asp-action="Index">Wedstrijdresultaten</a>
+                                <a class="nav-link" asp-controller="WedstrijdResultaten" asp-action="Index">Wedstrijdresultaten</a>
                             </li>
                         }
 
                         @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Voorzitter"))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Beheer" asp-action="Index">Beheer</a>
+                                <a class="nav-link" asp-controller="Beheer" asp-action="Index">Beheer</a>
                             </li>
                         }
 
                         @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Ouder") || User.IsInRole("Voorzitter"))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Kinderen" asp-action="Index">Kinderen beheren</a>
+                                <a class="nav-link" asp-controller="Kinderen" asp-action="Index">Kinderen beheren</a>
                             </li>
                         }
 
                         @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Zwemmer") || User.IsInRole("Voorzitter"))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Wedstrijden" asp-action="MijnWedstrijden">Mijn Wedstrijden</a>
+                                <a class="nav-link" asp-controller="Wedstrijden" asp-action="MijnWedstrijden">Mijn Wedstrijden</a>
                             </li>
                         }
-                        
-                        @if(User.Identity?.IsAuthenticated == true)
-                            {
+                    </ul>
+
+                    <ul class="navbar-nav align-items-lg-center gap-2 mt-2 mt-lg-0">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Account" asp-action="Profiel">Profiel</a>
+                                <a class="nav-link" asp-area="" asp-controller="Account" asp-action="Profiel">Profiel</a>
                             </li>
                             <li class="nav-item">
                                 <form asp-controller="Account"
                                       asp-action="Logout"
-                                      method="post">
-                                    <button type="submit" class="nav-link text-dark">
+                                      method="post"
+                                      class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-light rounded-pill px-3">
                                         Logout
                                     </button>
                                 </form>
                             </li>
-                            }
-                            else
-                            {
+                        }
+                        else
+                        {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Account" asp-action="Login">Login</a>
+                                <a class="btn btn-sm btn-light text-primary-dark fw-semibold rounded-pill px-3"
+                                   asp-area="" asp-controller="Account" asp-action="Login">Login</a>
                             </li>
-                            }
-                           
+                        }
                     </ul>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
+    <div class="container flex-grow-1">
         <main role="main" class="pb-3">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
+    <footer class="zwemclub-navbar text-white mt-auto pt-5 pb-4">
         <div class="container">
-            &copy; @DateTime.Now.Year - Zwemclub - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            <div class="row g-4 pb-4 border-bottom border-light border-opacity-25">
+                <div class="col-lg-4 col-md-6">
+                    <a class="d-inline-flex align-items-center gap-2 text-white text-decoration-none fw-bold fs-5 mb-2"
+                       asp-area="" asp-controller="Home" asp-action="Index">
+                        <span>De Waterratten</span>
+                    </a>
+                    <p class="small text-white-50 mb-3">
+                        Samen sterk in het water. Van recreatieve zwemmers tot competitieve wedstrijdzwemmers — iedereen traint bij ons op zijn eigen tempo.
+                    </p>
+                    <span class="badge bg-light bg-opacity-10 text-white border border-light border-opacity-25 rounded-pill px-3 py-2 fw-normal">
+                        Seizoen @DateTime.Now.Year
+                    </span>
+                </div>
+
+                <div class="col-lg-2 col-md-6">
+                    <h2 class="h6 fw-bold text-uppercase tracking-wide mb-3">Navigatie</h2>
+                    <ul class="list-unstyled d-flex flex-column gap-2 small mb-0">
+                        <li>
+                            <a class="text-white-50 text-decoration-none" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                        </li>
+                        <li>
+                            <a class="text-white-50 text-decoration-none" asp-area="" asp-controller="Wedstrijden" asp-action="Index">Wedstrijden</a>
+                        </li>
+                        <li>
+                            <a class="text-white-50 text-decoration-none" asp-area="" asp-controller="Fotos" asp-action="Index">Foto's</a>
+                        </li>
+                        <li>
+                            <a class="text-white-50 text-decoration-none" asp-area="" asp-controller="Contact" asp-action="Index">Contact</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <h2 class="h6 fw-bold text-uppercase mb-3">Leden &amp; Info</h2>
+                    <ul class="list-unstyled d-flex flex-column gap-2 small mb-0">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li>
+                                <a class="text-white-50 text-decoration-none" asp-area="" asp-controller="Account" asp-action="Profiel">Mijn profiel</a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li>
+                                <a class="text-white-50 text-decoration-none" asp-area="" asp-controller="Account" asp-action="Login">Inloggen</a>
+                            </li>
+                            <li>
+                                <a class="text-white-50 text-decoration-none" asp-area="" asp-controller="Account" asp-action="KiesRol">Lid worden / Registreren</a>
+                            </li>
+                        }
+                        <li>
+                            <a class="text-white-50 text-decoration-none" asp-area="" asp-controller="Home" asp-action="Privacy">Privacybeleid</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <h2 class="h6 fw-bold text-uppercase mb-3">Clubgegevens</h2>
+                    <ul class="list-unstyled d-flex flex-column gap-2 small text-white-50 mb-0">
+                        <li><strong class="text-white">Locatie:</strong> Gemeentelijk Zwembad</li>
+                        <li><strong class="text-white">Trainingen:</strong> Woensdag &amp; Zaterdag</li>
+                        <li><strong class="text-white">Vragen?</strong> <a class="text-white text-decoration-underline" asp-area="" asp-controller="Contact" asp-action="Index">Stuur ons een bericht</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 pt-3 small text-white-50">
+                <div>
+                    &copy; @DateTime.Now.Year - De Waterratten. Alle rechten voorbehouden.
+                </div>
+                <div class="d-flex gap-3">
+                    <a class="text-white-50 text-decoration-none" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                    <a class="text-white-50 text-decoration-none" asp-area="" asp-controller="Contact" asp-action="Index">Contact</a>
+                </div>
+            </div>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
@@ -113,3 +192,4 @@
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
+

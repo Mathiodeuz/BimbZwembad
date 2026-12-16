@@ -7,18 +7,18 @@ namespace Zwemclub.ViewModels.AccountViewModels
         [Required]
         public string Rol { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Voornaam is verplicht.")]
+        [Required(ErrorMessage = "Een voornaam is verplicht.")]
         [MaxLength(256)]
         public string Voornaam { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Achternaam is verplicht.")]
+        [Required(ErrorMessage = "Een achternaam is verplicht.")]
         [MaxLength(256)]
         public string Naam { get; set; } = string.Empty;
 
-        [EmailAddress(ErrorMessage = "Ongeldig e-mailadres.")]
+        [EmailAddress(ErrorMessage = "Het e-mailadres is ongeldig.")]
         public string? Email { get; set; }
 
-        [Phone(ErrorMessage = "Ongeldig telefoonnummer.")]
+        [Phone(ErrorMessage = "Het telefoonnummer is ongeldig.")]
         public string? Telefoon { get; set; }
 
         public DateOnly? Geboortedatum { get; set; }
@@ -26,7 +26,7 @@ namespace Zwemclub.ViewModels.AccountViewModels
         [Required(ErrorMessage = "Selecteer je geslacht.")]
         public int? GeslachtId { get; set; }
 
-        [Required(ErrorMessage = "Wachtwoord is verplicht.")]
+        [Required(ErrorMessage = "Een wachtwoord is verplicht.")]
         [DataType(DataType.Password)]
         public string Wachtwoord { get; set; } = string.Empty;
 

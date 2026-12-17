@@ -5,117 +5,108 @@
     ViewData["Title"] = "Wedstrijdreeksen";
 }
 
-<div class="container mt-4">
-
-    <div class="mb-4">
-        <a asp-controller="WedstrijdResultaten"
-           asp-action="Index"
-           class="btn btn-outline-secondary btn-sm mb-3">
-            <i class="bi bi-arrow-left"></i> Terug naar wedstrijden
-        </a>
-
-        <h2>Wedstrijdreeksen</h2>
-
-        <p class="text-muted">
-            Selecteer een reeks waarvoor je resultaten wilt invoeren.
-        </p>
-    </div>
-
-    @if (TempData["Fout"] != null)
-    {
-        <div class="alert alert-danger">
-            @TempData["Fout"]
+<section class="py-4 py-md-5">
+    <div class="container">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+            <div>
+                <h1 class="h2 fw-bold text-dark mb-1">Wedstrijdreeksen</h1>
+                <p class="text-secondary mb-0">
+                    Selecteer een reeks waarvoor je resultaten wilt invoeren.
+                </p>
+            </div>
+            <a asp-controller="WedstrijdResultaten"
+               asp-action="Index"
+               class="btn btn-outline-secondary rounded-pill px-4 align-self-start align-self-sm-center">
+                Terug naar wedstrijden
+            </a>
         </div>
-    }
 
-    @if (Model == null || !Model.Any())
-    {
-        <div class="alert alert-info">
-            Er zijn geen wedstrijdreeksen beschikbaar voor deze wedstrijd.
-        </div>
-    }
-    else
-    {
-        <div class="list-group shadow-sm">
+        @if (TempData["Fout"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+                @TempData["Fout"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Sluiten"></button>
+            </div>
+        }
 
-            @foreach (var reeks in Model)
-            {
-                var geldigStartuur = TimeOnly.TryParse(
-                    reeks.Startuur,
-                    CultureInfo.InvariantCulture,
-                    DateTimeStyles.None,
-                    out var startUur);
-
-                var beschikbaar =
-                    reeks.Wedstrijd != null &&
-                    geldigStartuur &&
-                    DateTime.Now >= reeks.Wedstrijd.Datum.ToDateTime(startUur);
-
-                <div class="list-group-item p-3">
-
-                    <div class="d-flex justify-content-between
-                        align-items-center flex-wrap gap-3">
-
-                        <div>
-                            <h5 class="mb-1">
-                                @reeks.ReeksType?.Naam
-                            </h5>
-
-                            <div class="text-muted small">
-                                Startuur: @reeks.Startuur
-                            </div>
-
-                            <div class="text-muted small">
-                                Geslacht: @reeks.Geslacht?.Naam
-                            </div>
-
-                            <div class="mt-2">
-                                @if (beschikbaar)
-                                {
-                                    <span class="badge bg-success">
-                                        Resultaten beschikbaar
-                                    </span>
-                                }
-                                else
-                                {
-                                    <span class="badge bg-secondary">
-                                        Beschikbaar vanaf @reeks.Startuur
-                                    </span>
-                                }
-                            </div>
-                        </div>
-
-                        <div>
-                            @if (beschikbaar)
-                            {
-                                <a asp-controller="WedstrijdResultaten"
-                                   asp-action="Invoeren"
-                                   asp-route-reeksId="@reeks.Id"
-                                   class="btn btn-primary">
-
-                                    Resultaten invoeren
-                                    <i class="bi bi-arrow-right"></i>
-
-                                </a>
-                            }
-                            else
-                            {
-                                <button class="btn btn-secondary"
-                                        disabled>
-
-                                    Nog niet beschikbaar
-                                    <i class="bi bi-lock"></i>
-
-                                </button>
-                            }
-                        </div>
-
-                    </div>
-
+        @if (Model == null || !Model.Any())
+        {
+            <div class="alert alert-info rounded-4 shadow-sm mb-0">
+                Er zijn geen wedstrijdreeksen beschikbaar voor deze wedstrijd.
+            </div>
+        }
+        else
+        {
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="p-3 p-md-4 bg-info-subtle bg-opacity-25 border-bottom border-info-subtle d-flex justify-content-between align-items-center">
+                    <h2 class="h5 fw-bold text-dark mb-0">Beschikbare reeksen</h2>
+                    <span class="badge text-bg-primary rounded-pill px-3">
+                        @Model.Count()
+                    </span>
                 </div>
-            }
 
-        </div>
-    }
+                <div class="list-group list-group-flush">
+                    @foreach (var reeks in Model)
+                    {
+                        var geldigStartuur = TimeOnly.TryParse(
+                            reeks.Startuur,
+                            CultureInfo.InvariantCulture,
+                            DateTimeStyles.None,
+                            out var startUur);
 
-</div>
+                        var beschikbaar =
+                            reeks.Wedstrijd != null &&
+                            geldigStartuur &&
+                            DateTime.Now >= reeks.Wedstrijd.Datum.ToDateTime(startUur);
+
+                        <div class="list-group-item p-4">
+                            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+                                <div>
+                                    <h3 class="h5 fw-bold text-dark mb-1">
+                                        @reeks.ReeksType?.Naam
+                                    </h3>
+
+                                    <div class="small text-secondary mb-2">
+                                        <span class="me-3"><strong>Startuur:</strong> @reeks.Startuur</span>
+                                        <span><strong>Geslacht:</strong> @reeks.Geslacht?.Naam</span>
+                                    </div>
+
+                                    @if (beschikbaar)
+                                    {
+                                        <span class="badge bg-success rounded-pill px-3">
+                                            Resultaten beschikbaar
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary rounded-pill px-3">
+                                            Beschikbaar vanaf @reeks.Startuur
+                                        </span>
+                                    }
+                                </div>
+
+                                <div>
+                                    @if (beschikbaar)
+                                    {
+                                        <a asp-controller="WedstrijdResultaten"
+                                           asp-action="Invoeren"
+                                           asp-route-reeksId="@reeks.Id"
+                                           class="btn btn-primary rounded-pill px-4 fw-semibold">
+                                            Resultaten invoeren
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <button type="button" class="btn btn-outline-secondary rounded-pill px-4" disabled>
+                                            Nog niet beschikbaar
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</section>

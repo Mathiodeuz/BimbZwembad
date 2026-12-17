@@ -4,176 +4,124 @@
     ViewData["Title"] = "Resultaten invoeren";
 }
 
-<div class="container mt-4">
-
-    <div class="mb-4">
-
-        <a asp-controller="WedstrijdResultaten"
-           asp-action="Reeksen"
-           asp-route-wedstrijdId="@Model.WedstrijdId"
-           class="btn btn-outline-secondary btn-sm mb-3">
-
-            <i class="bi bi-arrow-left"></i>
-            Terug naar wedstrijdreeksen
-
-        </a>
-
-        <h2>Resultaten invoeren</h2>
-
-        <h5 class="text-muted">
-            @Model.WedstrijdNaam
-        </h5>
-
-        <p class="mb-0">
-            Wedstrijdreeks: <strong>@Model.ReeksNaam</strong>
-        </p>
-
-    </div>
-
-    @if (TempData["Fout"] != null)
-    {
-        <div class="alert alert-danger">
-            @TempData["Fout"]
+<section class="py-4 py-md-5">
+    <div class="container">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+            <div>
+                <h1 class="h2 fw-bold text-dark mb-1">Resultaten invoeren</h1>
+                <p class="text-secondary mb-0">
+                    @Model.WedstrijdNaam &mdash; <strong>@Model.ReeksNaam</strong>
+                </p>
+            </div>
+            <a asp-controller="WedstrijdResultaten"
+               asp-action="Reeksen"
+               asp-route-wedstrijdId="@Model.WedstrijdId"
+               class="btn btn-outline-secondary rounded-pill px-4 align-self-start align-self-sm-center">
+                Terug naar wedstrijdreeksen
+            </a>
         </div>
-    }
 
-    @if (TempData["Succes"] != null)
-    {
-        <div class="alert alert-success">
-            @TempData["Succes"]
-        </div>
-    }
+        @if (TempData["Fout"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+                @TempData["Fout"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Sluiten"></button>
+            </div>
+        }
 
-    <div asp-validation-summary="All"
-         class="text-danger mb-3">
-    </div>
+        @if (TempData["Succes"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+                @TempData["Succes"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Sluiten"></button>
+            </div>
+        }
 
-    @if (Model.Resultaten == null || !Model.Resultaten.Any())
-    {
-        <div class="alert alert-info">
-            Er zijn geen definitief ingeschreven zwemmers
-            uit jouw groep voor deze wedstrijdreeks.
-        </div>
-    }
-    else
-    {
-        <form asp-controller="WedstrijdResultaten"
-              asp-action="Opslaan"
-              method="post">
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-4 shadow-sm mb-4"></div>
+        }
 
-            <input type="hidden"
-                   asp-for="WedstrijdId" />
+        @if (Model.Resultaten == null || !Model.Resultaten.Any())
+        {
+            <div class="alert alert-info rounded-4 shadow-sm mb-0">
+                Er zijn geen definitief ingeschreven zwemmers uit jouw groep voor deze wedstrijdreeks.
+            </div>
+        }
+        else
+        {
+            <form asp-controller="WedstrijdResultaten"
+                  asp-action="Opslaan"
+                  method="post">
+                @Html.AntiForgeryToken()
 
-            <input type="hidden"
-                   asp-for="WedstrijdReeksId" />
+                <input type="hidden" asp-for="WedstrijdId" />
+                <input type="hidden" asp-for="WedstrijdReeksId" />
 
-            <div class="card shadow-sm">
-
-                <div class="card-header bg-light">
-                    <h5 class="mb-0">
-                        Deelnemende zwemmers
-                    </h5>
-                </div>
-
-                <div class="card-body p-0">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                    <div class="p-3 p-md-4 bg-info-subtle bg-opacity-25 border-bottom border-info-subtle">
+                        <h2 class="h5 fw-bold text-dark mb-0">Deelnemende zwemmers</h2>
+                    </div>
 
                     <div class="table-responsive">
-
                         <table class="table table-hover align-middle mb-0">
-
                             <thead class="table-light">
                                 <tr>
-                                    <th>Naam zwemmer</th>
+                                    <th class="ps-4">Naam zwemmer</th>
                                     <th>Behaalde tijd</th>
-                                    <th>Eindplaats</th>
+                                    <th class="pe-4">Eindplaats</th>
                                 </tr>
                             </thead>
-
                             <tbody>
-
-                                @for (int i = 0;
-                                      i < Model.Resultaten.Count;
-                                      i++)
+                                @for (int i = 0; i < Model.Resultaten.Count; i++)
                                 {
                                     <tr>
-
-                                        <td>
-                                            <strong>
-                                                @Model.Resultaten[i].ZwemmerNaam
-                                            </strong>
-
-                                            <input type="hidden"
-                                                   asp-for="Resultaten[i].InschrijvingWedstrijdId" />
+                                        <td class="ps-4 fw-semibold text-dark">
+                                            @Model.Resultaten[i].ZwemmerNaam
+                                            <input type="hidden" asp-for="Resultaten[i].InschrijvingWedstrijdId" />
                                         </td>
 
                                         <td>
-
                                             <input asp-for="Resultaten[i].BehaaldeTijd"
-                                                   class="form-control"
+                                                   class="form-control rounded-3"
                                                    placeholder="Bijv. 32.45" />
-
                                             <span asp-validation-for="Resultaten[i].BehaaldeTijd"
-                                                  class="text-danger small">
-                                            </span>
-
+                                                  class="text-danger small"></span>
                                         </td>
 
-                                        <td>
-
+                                        <td class="pe-4">
                                             <input asp-for="Resultaten[i].BehaaldePlaats"
-                                                   class="form-control"
+                                                   class="form-control rounded-3"
                                                    placeholder="Bijv. 1"
                                                    inputmode="numeric" />
-
                                             <span asp-validation-for="Resultaten[i].BehaaldePlaats"
-                                                  class="text-danger small">
-                                            </span>
-
+                                                  class="text-danger small"></span>
                                         </td>
-
                                     </tr>
                                 }
-
                             </tbody>
-
                         </table>
-
                     </div>
 
-                </div>
+                    <div class="card-footer bg-white p-3 p-md-4 border-top">
+                        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+                            <small class="text-secondary">
+                                Gebruik bijvoorbeeld <strong>32.45</strong> of <strong>1:02.45</strong> voor de behaalde tijd.
+                            </small>
 
-                <div class="card-footer bg-white">
-
-                    <div class="d-flex justify-content-between
-                        align-items-center flex-wrap gap-2">
-
-                        <small class="text-muted">
-                            Gebruik bijvoorbeeld 32.45 of 1:02.45
-                            voor de behaalde tijd.
-                        </small>
-
-                        <button type="submit"
-                                class="btn btn-success">
-
-                            <i class="bi bi-save"></i>
-                            Resultaten opslaan
-
-                        </button>
-
+                            <button type="submit" class="btn btn-success rounded-pill px-4 fw-semibold">
+                                Resultaten opslaan
+                            </button>
+                        </div>
                     </div>
-
                 </div>
-
-            </div>
-
-        </form>
-    }
-
-</div>
+            </form>
+        }
+    </div>
+</section>
 
 @section Scripts {
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
 }
-

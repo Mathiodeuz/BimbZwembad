@@ -34,6 +34,8 @@ builder.Services.AddScoped<IGebruikerVerwijderService,GebruikerVerwijderService>
 builder.Services.AddScoped<ITrainerGroepService, TrainerGroepService>();
 builder.Services.AddScoped<IWedstrijdResultaatService, WedstrijdResultaatService>();
 builder.Services.AddScoped<IWedstrijdService, WedstrijdService>();
+
+
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
@@ -53,11 +55,6 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.Configure<SecurityStampValidatorOptions>(options =>
 {
     options.ValidationInterval = TimeSpan.Zero;
-});
-//not tested
-builder.Services.Configure<DataProtectionTokenProviderOptions>(options =>
-{
-    options.TokenLifespan = TimeSpan.FromHours(24);
 });
 
 var app = builder.Build();

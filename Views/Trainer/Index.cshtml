@@ -4,127 +4,148 @@
     ViewData["Title"] = "Mijn zwemmers";
 }
 
-<div class="container mt-4">
-
-    <h2 class="mb-4">Groepsleden beheren</h2>
-
-    @if (TempData["Succes"] != null)
-    {
-        <div class="alert alert-success">
-            @TempData["Succes"]
+<section class="py-4 py-md-5">
+    <div class="container">
+        <div class="mb-4">
+            <h1 class="h2 fw-bold text-dark mb-1">Groepsleden beheren</h1>
+            <p class="text-secondary mb-0">
+                Bekijk de zwemmers in jouw groep of voeg beschikbare zwemmers toe.
+            </p>
         </div>
-    }
 
-    @if (TempData["Fout"] != null)
-    {
-        <div class="alert alert-danger">
-            @TempData["Fout"]
-        </div>
-    }
-
-    <!-- Mijn zwemmers -->
-    <section class="mb-5">
-
-        <h3 class="mb-3">Mijn zwemmers</h3>
-
-        @if (Model.MijnZwemmers.Any())
+        @if (TempData["Succes"] != null)
         {
-            <div class="table-responsive">
-                <table class="table table-hover align-middle">
-
-                    <thead>
-                        <tr>
-                            <th>Naam</th>
-                            <th>Voornaam</th>
-                            <th>Uniek nummer</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        @foreach (var zwemmer in Model.MijnZwemmers)
-                        {
-                            <tr>
-                                <td>@zwemmer.Naam</td>
-                                <td>@zwemmer.Voornaam</td>
-                                <td>@zwemmer.UniekNummer</td>
-                                <td>
-                                    <a asp-action="Details"
-                                       asp-route-id="@zwemmer.Id"
-                                       class="btn btn-primary btn-sm">
-                                        Details
-                                    </a>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-
-                </table>
+            <div class="alert alert-success alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+                @TempData["Succes"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Sluiten"></button>
             </div>
         }
-        else
+
+        @if (TempData["Fout"] != null)
         {
-            <p class="text-muted">
-                Je hebt momenteel nog geen zwemmers in je groep.
-            </p>
-        }
-
-    </section>
-
-    <hr class="my-4" />
-
-    <!-- Beschikbare zwemmers -->
-    <section>
-
-        <h3 class="mb-3">Beschikbare zwemmers</h3>
-
-        <p class="text-muted">
-            Hieronder vind je actieve zwemmers die momenteel
-            nog niet aan een trainer gekoppeld zijn.
-        </p>
-
-        @if (Model.BeschikbareZwemmers.Any())
-        {
-            <div class="table-responsive">
-                <table class="table table-hover align-middle">
-
-                    <thead>
-                        <tr>
-                            <th>Naam</th>
-                            <th>Voornaam</th>
-                            <th>Uniek nummer</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        @foreach (var zwemmer in Model.BeschikbareZwemmers)
-                        {
-                            <tr>
-                                <td>@zwemmer.Naam</td>
-                                <td>@zwemmer.Voornaam</td>
-                                <td>@zwemmer.UniekNummer</td>
-                                <td>
-                                    <a asp-action="Details"
-                                       asp-route-id="@zwemmer.Id"
-                                       class="btn btn-outline-primary btn-sm">
-                                        Details
-                                    </a>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-
-                </table>
+            <div class="alert alert-danger alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+                @TempData["Fout"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Sluiten"></button>
             </div>
         }
-        else
-        {
-            <p class="text-muted">
-                Er zijn momenteel geen beschikbare zwemmers.
-            </p>
-        }
 
-    </section>
+        <!-- Mijn zwemmers -->
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+            <div class="p-3 p-md-4 bg-info-subtle bg-opacity-25 border-bottom border-info-subtle d-flex justify-content-between align-items-center">
+                <h2 class="h5 fw-bold text-dark mb-0">Mijn zwemmers</h2>
+                <span class="badge text-bg-primary rounded-pill px-3 py-2">
+                    @Model.MijnZwemmers.Count()
+                </span>
+            </div>
 
-</div>
+            <div class="card-body p-0">
+                @if (Model.MijnZwemmers.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Naam</th>
+                                    <th>Voornaam</th>
+                                    <th>Uniek nummer</th>
+                                    <th class="text-end pe-4"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var zwemmer in Model.MijnZwemmers)
+                                {
+                                    <tr>
+                                        <td class="ps-4 fw-semibold text-dark">@zwemmer.Naam</td>
+                                        <td>@zwemmer.Voornaam</td>
+                                        <td>
+                                            <span class="badge text-bg-light border text-dark font-monospace px-2 py-1">
+                                                @zwemmer.UniekNummer
+                                            </span>
+                                        </td>
+                                        <td class="text-end pe-4">
+                                            <a asp-action="Details"
+                                               asp-route-id="@zwemmer.Id"
+                                               class="btn btn-primary btn-sm rounded-pill px-3">
+                                                Details
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="p-4">
+                        <p class="text-secondary mb-0">
+                            Je hebt momenteel nog geen zwemmers in je groep.
+                        </p>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Beschikbare zwemmers -->
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="p-3 p-md-4 bg-info-subtle bg-opacity-25 border-bottom border-info-subtle d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+                <div>
+                    <h2 class="h5 fw-bold text-dark mb-1">Beschikbare zwemmers</h2>
+                    <p class="small text-secondary mb-0">
+                        Actieve zwemmers die momenteel nog niet aan een trainer gekoppeld zijn.
+                    </p>
+                </div>
+                <span class="badge text-bg-secondary rounded-pill px-3 py-2 align-self-start align-self-sm-center">
+                    @Model.BeschikbareZwemmers.Count()
+                </span>
+            </div>
+
+            <div class="card-body p-0">
+                @if (Model.BeschikbareZwemmers.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Naam</th>
+                                    <th>Voornaam</th>
+                                    <th>Uniek nummer</th>
+                                    <th class="text-end pe-4"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var zwemmer in Model.BeschikbareZwemmers)
+                                {
+                                    <tr>
+                                        <td class="ps-4 fw-semibold text-dark">@zwemmer.Naam</td>
+                                        <td>@zwemmer.Voornaam</td>
+                                        <td>
+                                            <span class="badge text-bg-light border text-dark font-monospace px-2 py-1">
+                                                @zwemmer.UniekNummer
+                                            </span>
+                                        </td>
+                                        <td class="text-end pe-4">
+                                            <a asp-action="Details"
+                                               asp-route-id="@zwemmer.Id"
+                                               class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                                                Details
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="p-4">
+                        <p class="text-secondary mb-0">
+                            Er zijn momenteel geen beschikbare zwemmers.
+                        </p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>

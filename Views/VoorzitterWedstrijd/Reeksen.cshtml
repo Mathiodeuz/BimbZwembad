@@ -4,93 +4,90 @@
     ViewData["Title"] = "Wedstrijdreeksen";
 }
 
-<div class="container mt-5 mb-5">
-
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2>Wedstrijdreeksen</h2>
-            <p class="text-muted mb-0">
-                @Model.WedstrijdNaam
-            </p>
-        </div>
-
-        <a asp-action="Index" class="btn btn-outline-secondary">
-            Terug naar wedstrijdbeheer
-        </a>
-    </div>
-
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h4 class="mb-0">Overzicht reeksen</h4>
-
-        <a asp-action="ReeksAanmaken"
-           asp-route-wedstrijdId="@Model.WedstrijdId"
-           class="btn btn-primary">
-            <i class="bi bi-plus-circle me-1"></i>
-            Reeks toevoegen
-        </a>
-    </div>
-
-    @if (!Model.Reeksen.Any())
-    {
-        <div class="alert alert-info">
-            Er zijn nog geen reeksen toegevoegd aan deze wedstrijd.
-        </div>
-    }
-    else
-    {
-        <div class="card shadow-sm">
-            <div class="table-responsive">
-                <table class="table table-hover mb-0">
-
-                    <thead>
-                        <tr>
-                            <th>Reekstype</th>
-                            <th>Geslacht</th>
-                            <th>Startuur</th>
-                            <th>Inschrijvingen</th>
-                            <th>Capaciteit</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        @foreach (var reeks in Model.Reeksen)
-                        {
-                            <tr>
-                                <td class="fw-semibold">
-                                    @reeks.ReeksType
-                                </td>
-
-                                <td>
-                                    @reeks.Geslacht
-                                </td>
-
-                                <td>
-                                    @reeks.Startuur
-                                </td>
-
-                                <td>
-                                    @reeks.AantalInschrijvingen
-                                </td>
-
-                                <td>
-                                    @reeks.MaxAantalInschrijvingen
-                                </td>
-
-                                <td class="text-end">
-                                    <a asp-action="ReeksBewerken"
-                                       asp-route-id="@reeks.Id"
-                                       class="btn btn-sm btn-outline-primary">
-                                        Bewerken
-                                    </a>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-
-                </table>
+<section class="py-4 py-md-5">
+    <div class="container">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+            <div>
+                <h1 class="h2 fw-bold text-dark mb-1">Wedstrijdreeksen</h1>
+                <p class="text-secondary mb-0">
+                    @Model.WedstrijdNaam
+                </p>
             </div>
-        </div>
-    }
 
-</div>
+            <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4 align-self-start align-self-sm-center">
+                Terug naar wedstrijdbeheer
+            </a>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h4 fw-bold text-dark mb-0">Overzicht reeksen</h2>
+
+            <a asp-action="ReeksAanmaken"
+               asp-route-wedstrijdId="@Model.WedstrijdId"
+               class="btn btn-primary rounded-pill px-4 fw-semibold">
+                Reeks toevoegen
+            </a>
+        </div>
+
+        @if (!Model.Reeksen.Any())
+        {
+            <div class="alert alert-info rounded-4 shadow-sm mb-0">
+                Er zijn nog geen reeksen toegevoegd aan deze wedstrijd.
+            </div>
+        }
+        else
+        {
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Reekstype</th>
+                                <th>Geslacht</th>
+                                <th>Startuur</th>
+                                <th>Inschrijvingen</th>
+                                <th>Capaciteit</th>
+                                <th class="text-end pe-4"></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var reeks in Model.Reeksen)
+                            {
+                                <tr>
+                                    <td class="ps-4 fw-semibold text-dark">
+                                        @reeks.ReeksType
+                                    </td>
+
+                                    <td>
+                                        @reeks.Geslacht
+                                    </td>
+
+                                    <td class="text-secondary">
+                                        @reeks.Startuur
+                                    </td>
+
+                                    <td>
+                                        @reeks.AantalInschrijvingen
+                                    </td>
+
+                                    <td>
+                                        @reeks.MaxAantalInschrijvingen
+                                    </td>
+
+                                    <td class="text-end pe-4">
+                                        <a asp-action="ReeksBewerken"
+                                           asp-route-id="@reeks.Id"
+                                           class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                            Bewerken
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    </div>
+</section>

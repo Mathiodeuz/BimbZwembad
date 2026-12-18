@@ -5,7 +5,7 @@ using Zwemclub.ViewModels.Mail;
 namespace Zwemclub.Controllers
 {
     [Authorize(Roles = "Voorzitter")]
-    public class MailController(IUnitOfWork unitOfWork) : Controller
+    public class MailController(IUnitOfWork unitOfWork, IEmailService emailService) : Controller
     {
         
         public async Task<IActionResult> Index()
@@ -74,7 +74,7 @@ namespace Zwemclub.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Bewerken(
-            int id, MailSjabloonViewModel model)
+        int id, MailSjabloonViewModel model)
         {
             if (id != model.Id)
                 return BadRequest();
@@ -87,21 +87,29 @@ namespace Zwemclub.Controllers
             if (mail == null)
                 return NotFound();
 
-            var mails = await unitOfWork.Mails.GetAllAsync();
+            
 
-            if (mails.Any(m =>
-                m.Id != id &&
-                string.Equals(m.Naam, model.Naam,
-                    StringComparison.OrdinalIgnoreCase)))
+            // Verplichte dynamische velden controleren.
+            try
+            {
+                if (mail.IsSjabloon)
+                {
+                    emailService.ValideerSjabloon(
+                        mail.Naam,
+                        model.Onderwerp,
+                        model.Body);
+                }
+            }
+            catch (InvalidOperationException ex)
             {
                 ModelState.AddModelError(
-                    nameof(model.Naam),
-                    "Er bestaat al een sjabloon met deze naam.");
+                    nameof(model.Body),
+                    ex.Message);
 
                 return View(model);
             }
 
-            mail.Naam = model.Naam;
+            // Sjabloon bijwerken.
             mail.Onderwerp = model.Onderwerp;
             mail.Body = model.Body;
 

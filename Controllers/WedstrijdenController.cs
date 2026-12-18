@@ -240,30 +240,84 @@ namespace Zwemclub.Controllers
 
             await unitOfWork.SaveChangesAsync();
 
-            if (!string.IsNullOrWhiteSpace(user.Email))
+            var zwemmerNaam = $"{user.Voornaam} {user.Naam}".Trim();
+
+            var vervangingen = new Dictionary<string, string>
+{
+    { "ZwemmerNaam", string.IsNullOrWhiteSpace(zwemmerNaam)
+        ? user.Email ?? "Onbekend"
+        : zwemmerNaam },
+    { "WedstrijdNaam", model.WedstrijdNaam },
+    { "WedstrijdDatum", model.Datum.ToString("dd-MM-yyyy") },
+    { "Reeks", model.Reeks },
+    { "Locatie", model.Locatie },
+    { "AnnuleringDatum", annulatiedatum.ToString("dd-MM-yyyy HH:mm") },
+    { "Reden", reden }
+};
+
+            // Mail naar de trainer
+            if (!string.IsNullOrWhiteSpace(inschrijving.TrainerId))
             {
-                var zwemmerNaam = $"{user.Voornaam} {user.Naam}".Trim();
+                var trainer = await userManager.FindByIdAsync(inschrijving.TrainerId);
 
-                var vervangingen = new Dictionary<string, string>
-        {
-            { "ZwemmerNaam", string.IsNullOrWhiteSpace(zwemmerNaam)
-                ? user.Email : zwemmerNaam },
-            { "WedstrijdNaam", model.WedstrijdNaam },
-            { "WedstrijdDatum", model.Datum.ToString("dd-MM-yyyy") },
-            { "Reeks", model.Reeks },
-            { "Locatie", model.Locatie },
-            { "AnnuleringDatum", annulatiedatum.ToString("dd-MM-yyyy HH:mm") },
-            { "Reden", reden }
-        };
-
-                await emailService.SendTemplateEmailAsync(
-                    "AnnuleringWedstrijd",
-                    user.Email,
-                    vervangingen);
+                if (trainer != null && !string.IsNullOrWhiteSpace(trainer.Email))
+                {
+                    try
+                    {
+                        await emailService.SendTemplateEmailAsync(
+                        "AnnuleringWedstrijdTrainer",
+                        trainer.Email,
+                        vervangingen);
+                    }
+                    catch (InvalidOperationException ex)
+                    {
+                        TempData["Fout"] = ex.Message;
+                    }
+                    catch (Exception)
+                    {
+                        TempData["Fout"] = "Er is een onverwachte fout opgetreden bij het verzenden van de e-mail.";
+                    }
+                }
             }
 
-            TempData["Success"] =
-                "Je inschrijving is geannuleerd.";
+            // Mail naar de voogden
+            var voogden = await unitOfWork.VoogdZwemmers
+                .GetVoogdenAsync(user.Id);
+
+            foreach (var koppeling in voogden)
+            {
+                var voogd = koppeling.Voogd;
+
+                if (voogd.IsVerwijderd == true ||
+                    string.IsNullOrWhiteSpace(voogd.Email))
+                {
+                    continue;
+                }
+
+                var voogdVervangingen = new Dictionary<string, string>(vervangingen)
+                {
+                    { "Voornaam", voogd.Voornaam ?? string.Empty }
+                };
+                try
+                {
+                    await emailService.SendTemplateEmailAsync(
+                   "AnnuleringWedstrijdVoogd",
+                   voogd.Email,
+                   voogdVervangingen);
+                }
+                catch (InvalidOperationException ex)
+                {
+                    TempData["Fout"] = ex.Message;
+                }
+                catch (Exception)
+                {
+                    TempData["Fout"] = "Er is een onverwachte fout opgetreden bij het verzenden van de e-mail.";
+                }
+
+
+            }
+
+            TempData["Success"] = "Je inschrijving is geannuleerd.";
 
             return RedirectToAction(nameof(MijnWedstrijden));
         }

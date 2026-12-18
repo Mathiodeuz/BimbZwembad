@@ -106,15 +106,42 @@
 
         <div class="card-body">
 
-            @if (!Model.Zwemmer.IsActief)
-            {
-                <div class="alert alert-warning mb-0">
-                    Deze zwemmer is inactief. Er zijn geen acties beschikbaar.
-                </div>
-            }
-            else if (Model.HeeftDezeTrainer)
+            @if (Model.HeeftDezeTrainer)
             {
                 <div class="d-flex flex-wrap gap-2">
+
+                    @if (Model.Zwemmer.IsActief)
+                    {
+                        <form asp-action="InactiefZetten" method="post">
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden"
+                                   name="zwemmerId"
+                                   value="@Model.Zwemmer.Id" />
+
+                            <button type="submit"
+                                    class="btn btn-warning"
+                                    onclick="return confirm('Ben je zeker dat je deze zwemmer inactief wilt zetten?');">
+                                Zwemmer inactief zetten
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form asp-action="ActiefZetten" method="post">
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden"
+                                   name="zwemmerId"
+                                   value="@Model.Zwemmer.Id" />
+
+                            <button type="submit"
+                                    class="btn btn-success"
+                                    onclick="return confirm('Wil je deze zwemmer opnieuw actief zetten?');">
+                                Zwemmer opnieuw actief zetten
+                            </button>
+                        </form>
+                    }
 
                     <form asp-action="Verwijderen" method="post">
                         @Html.AntiForgeryToken()
@@ -130,23 +157,16 @@
                         </button>
                     </form>
 
-                    <form asp-action="InactiefZetten" method="post">
-                        @Html.AntiForgeryToken()
-
-                        <input type="hidden"
-                               name="zwemmerId"
-                               value="@Model.Zwemmer.Id" />
-
-                        <button type="submit"
-                                class="btn btn-danger"
-                                onclick="return confirm('Ben je zeker dat je deze zwemmer inactief wilt zetten?');">
-                            Zwemmer inactief zetten
-                        </button>
-                    </form>
-
                 </div>
             }
-            else if (!Model.HeeftActieveTrainer)
+            else if (Model.HeeftActieveTrainer)
+            {
+                <div class="alert alert-info mb-0">
+                    Deze zwemmer behoort momenteel tot een andere trainer.
+                    Je kunt deze zwemmer daarom niet aan jouw groep toevoegen.
+                </div>
+            }
+            else if (Model.Zwemmer.IsActief)
             {
                 <form asp-action="Toevoegen" method="post">
                     @Html.AntiForgeryToken()
@@ -162,9 +182,8 @@
             }
             else
             {
-                <div class="alert alert-info mb-0">
-                    Deze zwemmer behoort momenteel tot een andere trainer.
-                    Je kunt deze zwemmer daarom niet aan jouw groep toevoegen.
+                <div class="alert alert-warning mb-0">
+                    Deze zwemmer is inactief en kan niet aan een groep worden toegevoegd.
                 </div>
             }
 

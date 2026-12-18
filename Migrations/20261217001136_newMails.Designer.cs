@@ -12,8 +12,8 @@ using Zwemclub.Data;
 namespace Zwemclub.Migrations
 {
     [DbContext(typeof(ZwemclubContext))]
-    [Migration("20261212010632_AddUser")]
-    partial class AddUser
+    [Migration("20261217001136_newMails")]
+    partial class newMails
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -1506,6 +1506,24 @@ namespace Zwemclub.Migrations
                             IsVerwijderd = false,
                             Naam = "TrainerWedstrijdNotificatie",
                             Onderwerp = "Nieuwe wedstrijd: {{Wedstrijd}}"
+                        },
+                        new
+                        {
+                            Id = 22,
+                            Body = "<p>Beste {{Voornaam}},</p>\r\n\r\n<p>We willen u graag informeren dat uw kind door de trainer\r\nwerd ingeschreven voor een zwemwedstrijd.</p>\r\n\r\n<p>Hieronder vindt u de informatie over de voorlopige inschrijving:</p>\r\n\r\n<p>\r\n    <strong>Wedstrijd:</strong> {{WedstrijdNaam}}<br/>\r\n    <strong>Reeks:</strong> {{ReeksNaam}}<br/>\r\n    <strong>Datum:</strong> {{DatumWedstrijd}}<br/>\r\n    <strong>Startuur:</strong> {{Startuur}}<br/>\r\n    <strong>Locatie:</strong> {{Locatie}}\r\n</p>\r\n\r\n<p>Let op: deze inschrijving is voorlopig en moet nog definitief\r\nbevestigd worden door de trainer.</p>\r\n\r\n<p>Zodra de inschrijving definitief bevestigd is, ontvangt u\r\nhiervan een nieuwe e-mail.</p>\r\n\r\n<p>Sportieve groeten,<br/>Het Zwemclub-team</p>",
+                            IsSjabloon = true,
+                            IsVerwijderd = false,
+                            Naam = "InschrijvingWedstrijdVoogd",
+                            Onderwerp = "Uw kind is ingeschreven voor een wedstrijd"
+                        },
+                        new
+                        {
+                            Id = 23,
+                            Body = "<p>Beste {{Voornaam}},</p>\r\n\r\n<p>Goed nieuws! De inschrijving van uw kind voor onderstaande\r\nzwemwedstrijd werd definitief bevestigd door de trainer.</p>\r\n\r\n<p>Hieronder vindt u alle informatie over de wedstrijd:</p>\r\n\r\n<p>\r\n    <strong>Wedstrijd:</strong> {{WedstrijdNaam}}<br/>\r\n    <strong>Reeks:</strong> {{ReeksNaam}}<br/>\r\n    <strong>Datum:</strong> {{DatumWedstrijd}}<br/>\r\n    <strong>Startuur:</strong> {{Startuur}}<br/>\r\n    <strong>Locatie:</strong> {{Locatie}}\r\n</p>\r\n\r\n<p>De deelname van uw kind is hiermee officieel bevestigd.</p>\r\n\r\n<p>Gelieve ervoor te zorgen dat uw kind tijdig aanwezig is.</p>\r\n\r\n<p>Veel succes!</p>\r\n\r\n<p>Sportieve groeten,<br/>Het Zwemclub-team</p>",
+                            IsSjabloon = true,
+                            IsVerwijderd = false,
+                            Naam = "InschrijvingWedstrijdDefinitiefVoogd",
+                            Onderwerp = "De wedstrijdinschrijving van uw kind is definitief bevestigd"
                         });
                 });
 

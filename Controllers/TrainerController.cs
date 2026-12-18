@@ -456,5 +456,34 @@ namespace Zwemclub.Controllers
             return RedirectToAction(nameof(MijnInschrijvingen));
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ActiefZetten(string zwemmerId)
+        {
+            if (string.IsNullOrWhiteSpace(zwemmerId))
+                return NotFound();
+
+            var trainerId = userManager.GetUserId(User);
+
+            if (trainerId == null)
+                return Forbid();
+
+            var gelukt = await trainerGroepService
+                .ZetZwemmerActiefAsync(trainerId, zwemmerId);
+
+            if (!gelukt)
+            {
+                TempData["Error"] =
+                    "De zwemmer kon niet opnieuw actief worden gezet.";
+            }
+            else
+            {
+                TempData["Success"] =
+                    "De zwemmer werd opnieuw actief gezet.";
+            }
+
+            return RedirectToAction(nameof(Details), new { id = zwemmerId });
+        }
+
     }
 }

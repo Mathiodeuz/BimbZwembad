@@ -4,6 +4,7 @@ using Zwemclub.Data.UnitOfWork;
 using Zwemclub.Models;
 using Zwemclub.Services.EmailService;
 using Zwemclub.Services.TrainerGroepService;
+using Zwemclub.Services.TrainerMeldingService;
 
 namespace Zwemclub.Services.TrainerMeldingService
 {
@@ -54,14 +55,28 @@ namespace Zwemclub.Services.TrainerMeldingService
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
-                await emailService.SendTemplateEmailAsync(
-                    sjabloonNaam: "NietGekoppeldeZwemmersWeekoverzicht",
-                    ontvanger: email,
-                    vervangingen: new Dictionary<string, string>
-                    {
-                        ["AantalZwemmers"] = nietGekoppeldeZwemmers.Count.ToString(),
-                        ["ZwemmersLijst"] = zwemmersLijst
-                    });
+                try
+                {
+                    await emailService.SendTemplateEmailAsync(
+                        sjabloonNaam: "NietGekoppeldeZwemmersWeekoverzicht",
+                        ontvanger: email,
+                        vervangingen: new Dictionary<string, string>
+                        {
+                            ["AantalZwemmers"] = nietGekoppeldeZwemmers.Count.ToString(),
+                            ["ZwemmersLijst"] = zwemmersLijst
+                        });
+
+                    logger.LogInformation(
+                        "Wekelijks overzicht verstuurd naar trainer {Email}.",
+                        email);
+                }
+                catch (Exception ex)
+                {
+                    logger.LogError(
+                        ex,
+                        "Kon het wekelijkse overzicht niet versturen naar trainer {Email}.",
+                        email);
+                }
             }
         }
 

@@ -12,6 +12,8 @@ namespace Zwemclub.Services.WedstrijdInschrijvingService
         // These names must match the Naam values of your Mail templates.
         private const string MailInschrijving = "InschrijvingWedstrijd";
         private const string MailDefinitief = "InschrijvingWedstrijdDefinitief";
+        private const string InschrijvingWedstrijdVoogd = "InschrijvingWedstrijdVoogd";
+        private const string InschrijvingWedstrijdDefinitiefVoogd = "InschrijvingWedstrijdDefinitiefVoogd";
 
         // --------------------------------------------------
         // 1. Zwemmers inschrijven
@@ -123,10 +125,35 @@ namespace Zwemclub.Services.WedstrijdInschrijvingService
                 var vervangingen =
                     MaakMailVervangingen(zwemmer, wedstrijd, reeks);
 
+                // E-mail naar de zwemmer.
                 await VerstuurMailVeiligAsync(
                     MailInschrijving,
                     zwemmer,
                     vervangingen);
+
+                // E-mail naar alle gekoppelde voogden.
+                var voogden =
+                    await unitOfWork.VoogdZwemmers
+                        .GetVoogdenAsync(zwemmer.Id);
+
+                foreach (var koppeling in voogden)
+                {
+                    if (koppeling.Voogd == null ||
+                        koppeling.Voogd.IsVerwijderd == true)
+                        continue;
+
+                    var voogdVervangingen =
+                        MaakMailVervangingen(
+                            zwemmer,
+                            wedstrijd,
+                            reeks,
+                            koppeling.Voogd);
+
+                    await VerstuurMailVeiligAsync(
+                        InschrijvingWedstrijdVoogd,
+                        koppeling.Voogd,
+                        voogdVervangingen);
+                }
             }
         }
 
@@ -204,7 +231,7 @@ namespace Zwemclub.Services.WedstrijdInschrijvingService
                 koppeling.Voogd);
 
                 await VerstuurMailVeiligAsync(
-                    MailDefinitief,
+                    InschrijvingWedstrijdDefinitiefVoogd,
                     koppeling.Voogd,
                     voogdVervangingen);
             }

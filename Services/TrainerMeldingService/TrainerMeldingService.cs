@@ -4,6 +4,7 @@ using Zwemclub.Data.UnitOfWork;
 using Zwemclub.Models;
 using Zwemclub.Services.EmailService;
 using Zwemclub.Services.TrainerGroepService;
+using Zwemclub.Services.TrainerMeldingService;
 
 namespace Zwemclub.Services.TrainerMeldingService
 {

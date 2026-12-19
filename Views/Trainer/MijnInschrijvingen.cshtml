@@ -95,19 +95,6 @@
                                         @if (!inschrijving.IsGeannuleerd)
                                         {
                                             <div class="d-flex flex-column gap-2" style="min-width: 170px;">
-                                                @if (!inschrijving.IsDefinitief)
-                                                {
-                                                    <form asp-action="Bevestig" method="post">
-                                                        @Html.AntiForgeryToken()
-                                                        <input type="hidden" name="id" value="@inschrijving.Id" />
-                                                        <button type="submit"
-                                                                class="btn btn-sm btn-success rounded-pill w-100"
-                                                                onclick="return confirm('Wil je deze inschrijving definitief bevestigen?');">
-                                                            Bevestigen
-                                                        </button>
-                                                    </form>
-                                                }
-
                                                 <form asp-action="Annuleer" method="post">
                                                     @Html.AntiForgeryToken()
                                                     <input type="hidden" name="id" value="@inschrijving.Id" />

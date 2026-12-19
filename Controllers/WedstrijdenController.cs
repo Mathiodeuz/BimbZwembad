@@ -101,46 +101,6 @@ namespace Zwemclub.Controllers
             return View(vm);
         }
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Bevestigen(int inschrijvingId)
-        {
-            var user = await userManager.GetUserAsync(User);
-
-            if (user is null)
-                return Challenge();
-
-            var inschrijving = await unitOfWork.InschrijvingWedstrijden
-                .GetByIdAsync(inschrijvingId);
-
-            if (inschrijving is null ||
-                inschrijving.ZwemmerId != user.Id ||
-                inschrijving.IsVerwijderd)
-            {
-                return NotFound();
-            }
-
-            if (inschrijving.DatumAnnulatie != null)
-            {
-                TempData["Error"] = "Een geannuleerde inschrijving kan niet meer bevestigd worden.";
-                return RedirectToAction(nameof(MijnWedstrijden));
-            }
-
-            if (inschrijving.DatumDefinitief != null)
-            {
-                TempData["Error"] = "Deze inschrijving is al definitief bevestigd.";
-                return RedirectToAction(nameof(MijnWedstrijden));
-            }
-
-            inschrijving.DatumDefinitief = DateTime.Now;
-
-            await unitOfWork.SaveChangesAsync();
-
-            TempData["Success"] = "Je deelname werd definitief bevestigd.";
-
-            return RedirectToAction(nameof(MijnWedstrijden));
-        }
-
         [HttpGet]
         public async Task<IActionResult> Annuleren(int inschrijvingId)
         {

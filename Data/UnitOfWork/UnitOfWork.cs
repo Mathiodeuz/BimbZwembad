@@ -16,6 +16,7 @@ namespace Zwemclub.Data.UnitOfWork
         private IGenericRepository<Plaats>? plaatsen;
         private IGenericRepository<Geslacht>? geslachten;
         private IGenericRepository<ContactBericht>? contactBerichten;
+        private IGenericRepository<EmailQueue>? emailQueues;
 
         public IGebruikerRepository Gebruikers =>
             gebruikers ??= new GebruikerRepository(context);
@@ -56,10 +57,11 @@ namespace Zwemclub.Data.UnitOfWork
         public IGenericRepository<VerzondenMail> VerzondenMails =>
             verzondenMails ??= new GenericRepository<VerzondenMail>(context);
 
+        public IGenericRepository<EmailQueue> EmailQueues =>
+            emailQueues ??= new GenericRepository<EmailQueue>(context);
+
         public async Task SaveChangesAsync()
         {
-
-            
             await context.SaveChangesAsync();
         }
     }

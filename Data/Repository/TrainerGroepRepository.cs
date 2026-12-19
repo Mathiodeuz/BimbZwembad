@@ -23,7 +23,7 @@
                     t.TrainerId == trainerId &&
                     t.DatumVanaf <= vandaag &&
                     (t.DatumTot == null || t.DatumTot > vandaag) &&
-                    t.Zwemmer.IsActief &&
+                    t.Zwemmer != null &&
                     t.Zwemmer.IsVerwijderd != true)
                 .ToListAsync();
         }

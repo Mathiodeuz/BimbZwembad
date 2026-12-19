@@ -650,11 +650,23 @@ namespace Zwemclub.Controllers
                     { "WachtwoordResetLink", resetLink }
                 };
 
-                await emailService.SendTemplateEmailAsync(
-                    "WWReset",
-                    user.Email!,
-                    vervangingen
-                );
+                try
+                {
+                    await emailService.SendTemplateEmailAsync(
+                        "WWReset",
+                        user.Email!,
+                        vervangingen);
+
+                    TempData["Succes"] = "De e-mail werd succesvol verzonden.";
+                }
+                catch (InvalidOperationException ex)
+                {
+                    TempData["Fout"] = ex.Message;
+                }
+                catch (Exception)
+                {
+                    TempData["Fout"] = "Er is een onverwachte fout opgetreden bij het verzenden van de e-mail.";
+                }
             }
 
             TempData["Success"] =

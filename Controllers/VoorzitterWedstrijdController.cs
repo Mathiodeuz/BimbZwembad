@@ -144,6 +144,16 @@ namespace Zwemclub.Controllers
 
                     aantalVerzonden++;
                 }
+                catch (InvalidOperationException ex)
+                {
+                    aantalMislukt++;
+
+                    logger.LogError(
+                        ex,
+                        "Validatiefout in e-mailsjabloon voor trainer {TrainerId}.",
+                        trainer.Id
+                    );
+                }
                 catch (Exception ex)
                 {
                     aantalMislukt++;

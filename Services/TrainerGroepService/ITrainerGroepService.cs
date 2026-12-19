@@ -21,5 +21,7 @@
         Task<bool> ZetZwemmerInactiefAsync(
     string trainerId,
     string zwemmerId);
+
+        Task<bool> ZetZwemmerActiefAsync(string trainerId, string zwemmerId);
     }
 }

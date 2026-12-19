@@ -8,7 +8,8 @@ namespace Zwemclub.Data
         public DbSet<ReeksType> ReeksTypes => Set<ReeksType>();
         public DbSet<InschrijvingWedstrijd> InschrijvingWedstrijden => Set<InschrijvingWedstrijd>();
         public DbSet<WedstrijdReeks> WedstrijdReeksen => Set<WedstrijdReeks>();
-       
+
+        public DbSet<EmailQueue> EmailQueue => Set<EmailQueue>();
         public DbSet<Mail> Mails => Set<Mail>();
         public DbSet<VoogdZwemmer> VoogdZwemmers => Set<VoogdZwemmer>();
         public DbSet<Plaats> Plaatsen => Set<Plaats>();
@@ -21,8 +22,6 @@ namespace Zwemclub.Data
         {
             base.OnModelCreating(modelBuilder);
             modelBuilder.Entity<CustomUser>().ToTable("AspNetUsers");
-
-            
             modelBuilder.Entity<Parameter>().ToTable("Parameter");
             modelBuilder.Entity<TrainerGroep>().ToTable("TrainerGroep");
             modelBuilder.Entity<ReeksType>().ToTable("ReeksType");
@@ -117,6 +116,8 @@ namespace Zwemclub.Data
 
             modelBuilder.Entity<InschrijvingWedstrijd>().ToTable("InschrijvingWedstrijd");
             modelBuilder.Entity<WedstrijdReeks>().ToTable("WedstrijdReeks");
+            modelBuilder.Entity<EmailQueue>().ToTable("EmailQueue");
+
             
             modelBuilder.Entity<Mail>().ToTable("Mail");
             modelBuilder.Entity<VoogdZwemmer>().ToTable("VoogdZwemmer");
@@ -1190,20 +1191,8 @@ namespace Zwemclub.Data
                     Body = """
                         <p>Beste {{OuderNaam}},</p>
                         <p>{{KindNaam}} is 16 jaar geworden. Gelieve een eigen e-mailadres
-                        en eventueel een gsm-nummer te koppelen aan het account.</p>
-                        <p>Sportieve groeten,<br/>Het Zwemclub-team</p>
-                        """,
-                    IsSjabloon = true,
-                    IsVerwijderd = false
-                },
-                new Mail
-                {
-                    Id = 19,
-                    Naam = "AnnuleringWedstrijd",
-                    Onderwerp = "Annulering wedstrijd: {{Wedstrijd}}",
-                    Body = """
-                        <p>Beste {{Naam}},</p>
-                        <p>De wedstrijd {{Wedstrijd}} heeft u geannuleerd met reden {{AnnulatieReden}}.</p>
+                        en eventueel een gsm-nummer te koppelen aan het account. Het account zal ingesteld worden als een zwemmer account.
+                        Dit wil zeggen dat u geen controle meer heeft over het account. U kan nog wel uw kind zijn wedstrijden bekijken, gewoon niet annuleren.</p>
                         <p>Sportieve groeten,<br/>Het Zwemclub-team</p>
                         """,
                     IsSjabloon = true,
@@ -1260,7 +1249,123 @@ namespace Zwemclub.Data
                         """,
                     IsSjabloon = true,
                     IsVerwijderd = false
-                }
+                },
+                new Mail
+                {
+                    Id = 22,
+                    Naam = "InschrijvingWedstrijdVoogd",
+                    Onderwerp = "Uw kind is ingeschreven voor een wedstrijd",
+                    Body = """
+        <p>Beste {{Voornaam}},</p>
+
+        <p>We willen u graag informeren dat uw kind door de trainer
+        werd ingeschreven voor een zwemwedstrijd.</p>
+
+        <p>Hieronder vindt u de informatie over de voorlopige inschrijving:</p>
+
+        <p>
+            <strong>Wedstrijd:</strong> {{WedstrijdNaam}}<br/>
+            <strong>Reeks:</strong> {{ReeksNaam}}<br/>
+            <strong>Datum:</strong> {{DatumWedstrijd}}<br/>
+            <strong>Startuur:</strong> {{Startuur}}<br/>
+            <strong>Locatie:</strong> {{Locatie}}
+        </p>
+
+        <p>Let op: deze inschrijving is voorlopig en moet nog definitief
+        bevestigd worden door de trainer.</p>
+
+        <p>Zodra de inschrijving definitief bevestigd is, ontvangt u
+        hiervan een nieuwe e-mail.</p>
+
+        <p>Sportieve groeten,<br/>Het Zwemclub-team</p>
+        """,
+                    IsSjabloon = true,
+                    IsVerwijderd = false
+                },
+new Mail
+{
+    Id = 23,
+    Naam = "InschrijvingWedstrijdDefinitiefVoogd",
+    Onderwerp = "De wedstrijdinschrijving van uw kind is definitief bevestigd",
+    Body = """
+        <p>Beste {{Voornaam}},</p>
+
+        <p>Goed nieuws! De inschrijving van uw kind voor onderstaande
+        zwemwedstrijd werd definitief bevestigd door de trainer.</p>
+
+        <p>Hieronder vindt u alle informatie over de wedstrijd:</p>
+
+        <p>
+            <strong>Wedstrijd:</strong> {{WedstrijdNaam}}<br/>
+            <strong>Reeks:</strong> {{ReeksNaam}}<br/>
+            <strong>Datum:</strong> {{DatumWedstrijd}}<br/>
+            <strong>Startuur:</strong> {{Startuur}}<br/>
+            <strong>Locatie:</strong> {{Locatie}}
+        </p>
+
+        <p>De deelname van uw kind is hiermee officieel bevestigd.</p>
+
+        <p>Gelieve ervoor te zorgen dat uw kind tijdig aanwezig is.</p>
+
+        <p>Veel succes!</p>
+
+        <p>Sportieve groeten,<br/>Het Zwemclub-team</p>
+        """,
+    IsSjabloon = true,
+    IsVerwijderd = false
+}, new Mail
+{
+    Id = 24,
+    Naam = "AnnuleringWedstrijdTrainer",
+    Onderwerp = "Een zwemmer heeft een wedstrijdinschrijving geannuleerd",
+    Body = """
+        <p>Beste {{Voornaam}},</p>
+
+        <p>We willen u informeren dat de zwemmer {{ZwemmerNaam}}
+        zijn/haar wedstrijdinschrijving heeft geannuleerd.</p>
+
+        <p>
+            <strong>Wedstrijd:</strong> {{WedstrijdNaam}}<br/>
+            <strong>Datum:</strong> {{WedstrijdDatum}}<br/>
+            <strong>Reeks:</strong> {{Reeks}}<br/>
+            <strong>Locatie:</strong> {{Locatie}}<br/>
+            <strong>Annuleringsdatum:</strong> {{AnnuleringDatum}}<br/>
+            <strong>Reden:</strong> {{Reden}}
+        </p>
+
+        <p>Gelieve hiermee rekening te houden bij de verdere wedstrijdplanning.</p>
+
+        <p>Sportieve groeten,<br/>Het Zwemclub-team</p>
+        """,
+    IsSjabloon = true,
+    IsVerwijderd = false
+}, new Mail
+{
+    Id = 25,
+    Naam = "AnnuleringWedstrijdVoogd",
+    Onderwerp = "Uw kind heeft een wedstrijdinschrijving geannuleerd",
+    Body = """
+        <p>Beste {{Voornaam}},</p>
+
+        <p>We willen u informeren dat uw kind {{ZwemmerNaam}}
+        de volgende wedstrijdinschrijving heeft geannuleerd.</p>
+
+        <p>
+            <strong>Wedstrijd:</strong> {{WedstrijdNaam}}<br/>
+            <strong>Datum:</strong> {{WedstrijdDatum}}<br/>
+            <strong>Reeks:</strong> {{Reeks}}<br/>
+            <strong>Locatie:</strong> {{Locatie}}<br/>
+            <strong>Annuleringsdatum:</strong> {{AnnuleringDatum}}<br/>
+            <strong>Reden:</strong> {{Reden}}
+        </p>
+
+        <p>De trainer werd eveneens op de hoogte gebracht van deze annulering.</p>
+
+        <p>Sportieve groeten,<br/>Het Zwemclub-team</p>
+        """,
+    IsSjabloon = true,
+    IsVerwijderd = false
+}
                 );
 
 
@@ -1289,6 +1394,9 @@ namespace Zwemclub.Data
                 .HasIndex(u => u.FederatieNummer)
                 .IsUnique()
                 .HasFilter("[FederatieNummer] IS NOT NULL");
+
+            modelBuilder.Entity<EmailQueue>()
+                .HasIndex(e => new { e.IsVerzonden, e.VolgendePoging });
         }
     }
 }

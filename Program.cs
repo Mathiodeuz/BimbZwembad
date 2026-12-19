@@ -1,7 +1,10 @@
+using Zwemclub.Services;
+using Zwemclub.Services.EmailQueueService;
 using Zwemclub.Services.EmailService;
 using Zwemclub.Services.GebruikerVerwijderService;
 using Zwemclub.Services.RegistratieService;
 using Zwemclub.Services.TrainerGroepService;
+using Zwemclub.Services.TrainerMeldingService;
 using Zwemclub.Services.WedstrijdInschrijvingService;
 using Zwemclub.Services.WedstrijdResultaatService;
 using Zwemclub.Services.WedstrijdService;
@@ -34,8 +37,11 @@ builder.Services.AddScoped<IGebruikerVerwijderService,GebruikerVerwijderService>
 builder.Services.AddScoped<ITrainerGroepService, TrainerGroepService>();
 builder.Services.AddScoped<IWedstrijdResultaatService, WedstrijdResultaatService>();
 builder.Services.AddScoped<IWedstrijdService, WedstrijdService>();
-
-
+builder.Services.AddScoped<ITrainerMeldingService, TrainerMeldingService>();
+builder.Services.AddScoped<IEmailQueueService, EmailQueueService>();
+builder.Services.AddHostedService<EmailQueueBackgroundService>();
+builder.Services.AddScoped<ITrainerMeldingService, TrainerMeldingService>();
+builder.Services.AddHostedService<VrijdagTrainerMeldingBackgroundService>();
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {

@@ -1168,6 +1168,55 @@ namespace Zwemclub.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Zwemclub.Models.EmailQueue", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AangemaaktOp")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("AantalPogingen")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsVerzonden")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LaatsteFoutmelding")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("LaatstePoging")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Onderwerp")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Ontvanger")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SjabloonNaam")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("VolgendePoging")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsVerzonden", "VolgendePoging");
+
+                    b.ToTable("EmailQueue", (string)null);
+                });
+
             modelBuilder.Entity("Zwemclub.Models.Geslacht", b =>
                 {
                     b.Property<int>("Id")
@@ -1471,20 +1520,11 @@ namespace Zwemclub.Migrations
                         new
                         {
                             Id = 18,
-                            Body = "<p>Beste {{OuderNaam}},</p>\r\n<p>{{KindNaam}} is 16 jaar geworden. Gelieve een eigen e-mailadres\r\nen eventueel een gsm-nummer te koppelen aan het account.</p>\r\n<p>Sportieve groeten,<br/>Het Zwemclub-team</p>",
+                            Body = "<p>Beste {{OuderNaam}},</p>\r\n<p>{{KindNaam}} is 16 jaar geworden. Gelieve een eigen e-mailadres\r\nen eventueel een gsm-nummer te koppelen aan het account. Het account zal ingesteld worden als een zwemmer account.\r\nDit wil zeggen dat u geen controle meer heeft over het account. U kan nog wel uw kind zijn wedstrijden bekijken, gewoon niet annuleren.</p>\r\n<p>Sportieve groeten,<br/>Het Zwemclub-team</p>",
                             IsSjabloon = true,
                             IsVerwijderd = false,
                             Naam = "KindZestienJaar",
                             Onderwerp = "{{KindNaam}} is 16 jaar geworden"
-                        },
-                        new
-                        {
-                            Id = 19,
-                            Body = "<p>Beste {{Naam}},</p>\r\n<p>De wedstrijd {{Wedstrijd}} heeft u geannuleerd met reden {{AnnulatieReden}}.</p>\r\n<p>Sportieve groeten,<br/>Het Zwemclub-team</p>",
-                            IsSjabloon = true,
-                            IsVerwijderd = false,
-                            Naam = "AnnuleringWedstrijd",
-                            Onderwerp = "Annulering wedstrijd: {{Wedstrijd}}"
                         },
                         new
                         {
@@ -1503,6 +1543,42 @@ namespace Zwemclub.Migrations
                             IsVerwijderd = false,
                             Naam = "TrainerWedstrijdNotificatie",
                             Onderwerp = "Nieuwe wedstrijd: {{Wedstrijd}}"
+                        },
+                        new
+                        {
+                            Id = 22,
+                            Body = "<p>Beste {{Voornaam}},</p>\r\n\r\n<p>We willen u graag informeren dat uw kind door de trainer\r\nwerd ingeschreven voor een zwemwedstrijd.</p>\r\n\r\n<p>Hieronder vindt u de informatie over de voorlopige inschrijving:</p>\r\n\r\n<p>\r\n    <strong>Wedstrijd:</strong> {{WedstrijdNaam}}<br/>\r\n    <strong>Reeks:</strong> {{ReeksNaam}}<br/>\r\n    <strong>Datum:</strong> {{DatumWedstrijd}}<br/>\r\n    <strong>Startuur:</strong> {{Startuur}}<br/>\r\n    <strong>Locatie:</strong> {{Locatie}}\r\n</p>\r\n\r\n<p>Let op: deze inschrijving is voorlopig en moet nog definitief\r\nbevestigd worden door de trainer.</p>\r\n\r\n<p>Zodra de inschrijving definitief bevestigd is, ontvangt u\r\nhiervan een nieuwe e-mail.</p>\r\n\r\n<p>Sportieve groeten,<br/>Het Zwemclub-team</p>",
+                            IsSjabloon = true,
+                            IsVerwijderd = false,
+                            Naam = "InschrijvingWedstrijdVoogd",
+                            Onderwerp = "Uw kind is ingeschreven voor een wedstrijd"
+                        },
+                        new
+                        {
+                            Id = 23,
+                            Body = "<p>Beste {{Voornaam}},</p>\r\n\r\n<p>Goed nieuws! De inschrijving van uw kind voor onderstaande\r\nzwemwedstrijd werd definitief bevestigd door de trainer.</p>\r\n\r\n<p>Hieronder vindt u alle informatie over de wedstrijd:</p>\r\n\r\n<p>\r\n    <strong>Wedstrijd:</strong> {{WedstrijdNaam}}<br/>\r\n    <strong>Reeks:</strong> {{ReeksNaam}}<br/>\r\n    <strong>Datum:</strong> {{DatumWedstrijd}}<br/>\r\n    <strong>Startuur:</strong> {{Startuur}}<br/>\r\n    <strong>Locatie:</strong> {{Locatie}}\r\n</p>\r\n\r\n<p>De deelname van uw kind is hiermee officieel bevestigd.</p>\r\n\r\n<p>Gelieve ervoor te zorgen dat uw kind tijdig aanwezig is.</p>\r\n\r\n<p>Veel succes!</p>\r\n\r\n<p>Sportieve groeten,<br/>Het Zwemclub-team</p>",
+                            IsSjabloon = true,
+                            IsVerwijderd = false,
+                            Naam = "InschrijvingWedstrijdDefinitiefVoogd",
+                            Onderwerp = "De wedstrijdinschrijving van uw kind is definitief bevestigd"
+                        },
+                        new
+                        {
+                            Id = 24,
+                            Body = "<p>Beste {{Voornaam}},</p>\r\n\r\n<p>We willen u informeren dat de zwemmer {{ZwemmerNaam}}\r\nzijn/haar wedstrijdinschrijving heeft geannuleerd.</p>\r\n\r\n<p>\r\n    <strong>Wedstrijd:</strong> {{WedstrijdNaam}}<br/>\r\n    <strong>Datum:</strong> {{WedstrijdDatum}}<br/>\r\n    <strong>Reeks:</strong> {{Reeks}}<br/>\r\n    <strong>Locatie:</strong> {{Locatie}}<br/>\r\n    <strong>Annuleringsdatum:</strong> {{AnnuleringDatum}}<br/>\r\n    <strong>Reden:</strong> {{Reden}}\r\n</p>\r\n\r\n<p>Gelieve hiermee rekening te houden bij de verdere wedstrijdplanning.</p>\r\n\r\n<p>Sportieve groeten,<br/>Het Zwemclub-team</p>",
+                            IsSjabloon = true,
+                            IsVerwijderd = false,
+                            Naam = "AnnuleringWedstrijdTrainer",
+                            Onderwerp = "Een zwemmer heeft een wedstrijdinschrijving geannuleerd"
+                        },
+                        new
+                        {
+                            Id = 25,
+                            Body = "<p>Beste {{Voornaam}},</p>\r\n\r\n<p>We willen u informeren dat uw kind {{ZwemmerNaam}}\r\nde volgende wedstrijdinschrijving heeft geannuleerd.</p>\r\n\r\n<p>\r\n    <strong>Wedstrijd:</strong> {{WedstrijdNaam}}<br/>\r\n    <strong>Datum:</strong> {{WedstrijdDatum}}<br/>\r\n    <strong>Reeks:</strong> {{Reeks}}<br/>\r\n    <strong>Locatie:</strong> {{Locatie}}<br/>\r\n    <strong>Annuleringsdatum:</strong> {{AnnuleringDatum}}<br/>\r\n    <strong>Reden:</strong> {{Reden}}\r\n</p>\r\n\r\n<p>De trainer werd eveneens op de hoogte gebracht van deze annulering.</p>\r\n\r\n<p>Sportieve groeten,<br/>Het Zwemclub-team</p>",
+                            IsSjabloon = true,
+                            IsVerwijderd = false,
+                            Naam = "AnnuleringWedstrijdVoogd",
+                            Onderwerp = "Uw kind heeft een wedstrijdinschrijving geannuleerd"
                         });
                 });
 

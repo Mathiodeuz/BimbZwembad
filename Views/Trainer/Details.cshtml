@@ -104,62 +104,100 @@
             </div>
         </div>
 
-        @* Acties *@
-        <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
-            <div class="p-3 p-md-4 bg-info-subtle bg-opacity-25 border-bottom border-info-subtle">
-                <h2 class="h5 fw-bold text-dark mb-0">Acties</h2>
-            </div>
 
-            <div class="card-body p-4">
-                @if (!Model.Zwemmer.IsActief)
-                {
-                    <div class="alert alert-warning rounded-3 mb-0">
-                        Deze zwemmer is inactief. Er zijn geen acties beschikbaar.
-                    </div>
-                }
-                else if (Model.HeeftDezeTrainer)
-                {
-                    <div class="d-flex flex-wrap gap-2">
-                        <form asp-action="Verwijderen" method="post">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="zwemmerId" value="@Model.Zwemmer.Id" />
-                            <button type="submit"
-                                    class="btn btn-outline-danger rounded-pill px-4"
-                                    onclick="return confirm('Ben je zeker dat je deze zwemmer uit jouw groep wilt verwijderen?');">
-                                Verwijderen uit mijn groep
-                            </button>
-                        </form>
+        
+@* Acties *@
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+    <div class="p-3 p-md-4 bg-info-subtle bg-opacity-25 border-bottom border-info-subtle">
+        <h2 class="h5 fw-bold text-dark mb-0">Acties</h2>
+    </div>
 
-                        <form asp-action="InactiefZetten" method="post">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="zwemmerId" value="@Model.Zwemmer.Id" />
-                            <button type="submit"
-                                    class="btn btn-danger rounded-pill px-4"
-                                    onclick="return confirm('Ben je zeker dat je deze zwemmer inactief wilt zetten?');">
-                                Zwemmer inactief zetten
-                            </button>
-                        </form>
-                    </div>
-                }
-                else if (!Model.HeeftActieveTrainer)
+    <div class="card-body p-4">
+        @if (Model.HeeftDezeTrainer)
+        {
+            <div class="d-flex flex-wrap gap-2">
+
+                @if (Model.Zwemmer.IsActief)
                 {
-                    <form asp-action="Toevoegen" method="post">
+                    <form asp-action="InactiefZetten" method="post">
                         @Html.AntiForgeryToken()
-                        <input type="hidden" name="zwemmerId" value="@Model.Zwemmer.Id" />
-                        <button type="submit" class="btn btn-success rounded-pill px-4 fw-semibold">
-                            Toevoegen aan mijn groep
+
+                        <input type="hidden"
+                               name="zwemmerId"
+                               value="@Model.Zwemmer.Id" />
+
+                        <button type="submit"
+                                class="btn btn-warning rounded-pill px-4"
+                                onclick="return confirm('Ben je zeker dat je deze zwemmer inactief wilt zetten?');">
+                            Zwemmer inactief zetten
                         </button>
                     </form>
                 }
                 else
                 {
-                    <div class="alert alert-info rounded-3 mb-0">
-                        Deze zwemmer behoort momenteel tot een andere trainer.
-                        Je kunt deze zwemmer daarom niet aan jouw groep toevoegen.
-                    </div>
+                    <form asp-action="ActiefZetten" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               name="zwemmerId"
+                               value="@Model.Zwemmer.Id" />
+
+                        <button type="submit"
+                                class="btn btn-success rounded-pill px-4"
+                                onclick="return confirm('Wil je deze zwemmer opnieuw actief zetten?');">
+                            Zwemmer opnieuw actief zetten
+                        </button>
+                    </form>
                 }
+
+                <form asp-action="Verwijderen" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="zwemmerId"
+                           value="@Model.Zwemmer.Id" />
+
+                    <button type="submit"
+                            class="btn btn-outline-danger rounded-pill px-4"
+                            onclick="return confirm('Ben je zeker dat je deze zwemmer uit jouw groep wilt verwijderen?');">
+                        Verwijderen uit mijn groep
+                    </button>
+                </form>
+
             </div>
-        </div>
+        }
+        else if (Model.HeeftActieveTrainer)
+        {
+            <div class="alert alert-info rounded-3 mb-0">
+                Deze zwemmer behoort momenteel tot een andere trainer.
+                Je kunt deze zwemmer daarom niet aan jouw groep toevoegen.
+            </div>
+        }
+        else if (Model.Zwemmer.IsActief)
+        {
+            <form asp-action="Toevoegen" method="post">
+                @Html.AntiForgeryToken()
+
+                <input type="hidden"
+                       name="zwemmerId"
+                       value="@Model.Zwemmer.Id" />
+
+                <button type="submit"
+                        class="btn btn-success rounded-pill px-4 fw-semibold">
+                    Toevoegen aan mijn groep
+                </button>
+            </form>
+        }
+        else
+        {
+            <div class="alert alert-warning rounded-3 mb-0">
+                Deze zwemmer is inactief en kan niet aan een groep worden toegevoegd.
+            </div>
+        }
+    </div>
+</div>
+
+       
 
         @* Historiek *@
         <div class="card border-0 shadow-sm rounded-4 overflow-hidden">

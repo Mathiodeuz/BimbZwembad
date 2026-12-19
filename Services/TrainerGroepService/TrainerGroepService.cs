@@ -114,5 +114,32 @@
 
             return true;
         }
+        public async Task<bool> ZetZwemmerActiefAsync(
+    string trainerId,
+    string zwemmerId)
+        {
+            var koppeling = await unitOfWork.TrainerGroepen
+                .GetActieveKoppelingAsync(trainerId, zwemmerId);
+
+            if (koppeling == null)
+                return false;
+
+            var zwemmer = await unitOfWork.Gebruikers
+                .GetByIdAsync(zwemmerId);
+
+            if (zwemmer == null || zwemmer.IsVerwijderd == true)
+                return false;
+
+            if (zwemmer.IsActief)
+                return false;
+
+            zwemmer.IsActief = true;
+
+            unitOfWork.Gebruikers.Update(zwemmer);
+
+            await unitOfWork.SaveChangesAsync();
+
+            return true;
+        }
     }
 }

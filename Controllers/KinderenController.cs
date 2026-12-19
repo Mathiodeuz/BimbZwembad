@@ -291,11 +291,21 @@ namespace Zwemclub.Controllers
                     ["Email"] = emailTrimmed,
                     ["WachtwoordLink"] = setPasswordUrl
                 };
-
-                await emailService.SendTemplateEmailAsync(
+                try 
+                {
+                    await emailService.SendTemplateEmailAsync(
                     sjabloonNaam: "WachtwoordInstellenZwemmer",
                     ontvanger: emailTrimmed,
                     vervangingen: vervangingen);
+                }
+                catch (InvalidOperationException ex)
+                {
+                    TempData["Fout"] = ex.Message;
+                }
+                catch (Exception)
+                {
+                    TempData["Fout"] = "Er is een onverwachte fout opgetreden bij het verzenden van de e-mail.";
+                }
             }
 
             TempData["Success"] = $"'{zwemmer.Voornaam} {zwemmer.Naam}' ({zwemmer.UniekNummer}) is ontkoppeld. Het unieke nummer blijft behouden" +

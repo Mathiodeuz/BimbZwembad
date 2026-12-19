@@ -42,12 +42,12 @@ namespace Zwemclub.Services.TrainerMeldingService
             var dagenTotVrijdag = ((int)DayOfWeek.Friday - (int)nu.DayOfWeek + 7) % 7;
             var volgendeUitvoering = vandaag.AddDays(dagenTotVrijdag).ToDateTime(doelTijd);
 
-          if (volgendeUitvoering <= nu)
-         {
-            volgendeUitvoering = volgendeUitvoering.AddDays(7);
-         }
+            if (volgendeUitvoering <= nu)
+            {
+                volgendeUitvoering = volgendeUitvoering.AddDays(7);
+            }
 
-      return volgendeUitvoering - nu;
-}
+            return volgendeUitvoering - nu;
+        }
     }
 }

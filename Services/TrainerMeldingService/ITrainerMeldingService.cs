@@ -1,6 +1,3 @@
-using System.Threading;
-using System.Threading.Tasks;
-
 namespace Zwemclub.Services.TrainerMeldingService
 {
     public interface ITrainerMeldingService

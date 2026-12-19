@@ -15,6 +15,7 @@ namespace Zwemclub.Data.UnitOfWork
         IGenericRepository<Geslacht> Geslachten { get; }
         IGenericRepository<ContactBericht> ContactBerichten { get; }
         IGenericRepository<VerzondenMail> VerzondenMails { get; }
+        IGenericRepository<EmailQueue> EmailQueues { get; }
         Task SaveChangesAsync();
     }
 }

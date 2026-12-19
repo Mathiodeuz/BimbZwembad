@@ -3,6 +3,19 @@
 @{
     ViewData["Title"] = "E-mailsjabloon bewerken";
 }
+@if (TempData["Fout"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Fout"]
+    </div>
+}
+
+@if (TempData["Succes"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Succes"]
+    </div>
+}
 
 <div class="container mt-4 mb-5" style="max-width: 900px;">
 
@@ -15,7 +28,7 @@
 
     <div class="card shadow-sm">
         <div class="card-body p-4">
-
+            <div asp-validation-summary="All" class="text-danger"></div>
             <form asp-controller="Mail"
                   asp-action="Bewerken"
                   asp-route-id="@Model.Id"
@@ -34,7 +47,8 @@
 
                     <input asp-for="Naam"
                            class="form-control"
-                           placeholder="Bijvoorbeeld: WachtwoordOpnieuwInstellen" />
+                           placeholder="Bijvoorbeeld: WachtwoordOpnieuwInstellen"
+                           readonly/>
 
                     <span asp-validation-for="Naam"
                           class="text-danger">

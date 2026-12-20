@@ -11,15 +11,29 @@ public class KindLeeftijdWorker(
             try
             {
                 using var scope = scopeFactory.CreateScope();
-                var service = scope.ServiceProvider.GetRequiredService<IKindLeeftijdMeldingService>();
+
+                var service = scope.ServiceProvider
+                    .GetRequiredService<IKindLeeftijdMeldingService>();
+
                 await service.VerwerkZestienJaarMeldingenAsync(stoppingToken);
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            {
+                break;
+            }
+            catch (Exception ex)
             {
                 logger.LogError(ex, "Fout bij verwerken van 16-jaarmeldingen.");
             }
 
-            await Task.Delay(TimeSpan.FromHours(24), stoppingToken);
+            try
+            {
+                await Task.Delay(TimeSpan.FromHours(24), stoppingToken);
+            }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            {
+                break;
+            }
         }
     }
 }

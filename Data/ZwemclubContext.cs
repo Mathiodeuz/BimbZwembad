@@ -8,6 +8,8 @@ namespace Zwemclub.Data
         public DbSet<ReeksType> ReeksTypes => Set<ReeksType>();
         public DbSet<InschrijvingWedstrijd> InschrijvingWedstrijden => Set<InschrijvingWedstrijd>();
         public DbSet<WedstrijdReeks> WedstrijdReeksen => Set<WedstrijdReeks>();
+        public DbSet<KindLeeftijdMelding> KindLeeftijdMeldingen => Set<KindLeeftijdMelding>();
+
 
         public DbSet<EmailQueue> EmailQueue => Set<EmailQueue>();
         public DbSet<Mail> Mails => Set<Mail>();

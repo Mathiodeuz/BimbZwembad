@@ -1192,7 +1192,7 @@ namespace Zwemclub.Data
                     Onderwerp = "{{KindNaam}} is 16 jaar geworden",
                     Body = """
                         <p>Beste {{OuderNaam}},</p>
-                        <p>{{KindNaam}} is 16 jaar geworden. Gelieve een eigen e-mailadres
+                        <p>{{KindNaam}} met unieke nummer:{{UniekNummer}} is 16 jaar geworden. Gelieve een eigen e-mailadres
                         en eventueel een gsm-nummer te koppelen aan het account. Het account zal ingesteld worden als een zwemmer account.
                         Dit wil zeggen dat u geen controle meer heeft over het account. U kan nog wel uw kind zijn wedstrijden bekijken, gewoon niet annuleren.</p>
                         <p>Sportieve groeten,<br/>Het Zwemclub-team</p>
@@ -1364,6 +1364,46 @@ new Mail
         <p>De trainer werd eveneens op de hoogte gebracht van deze annulering.</p>
 
         <p>Sportieve groeten,<br/>Het Zwemclub-team</p>
+        """,
+    IsSjabloon = true,
+    IsVerwijderd = false
+}, new Mail
+{
+    Id = 26,
+    Naam = "NietGekoppeldeZwemmersWeekoverzicht",
+    Onderwerp = "Wekelijks overzicht - Kinderen en zwemmers zonder trainer",
+    Body = """
+        <p>Beste trainer,</p>
+
+        <p>
+            Hierbij ontvangt u het wekelijkse overzicht van de kinderen
+            en zwemmers die momenteel nog niet aan een trainer gekoppeld zijn.
+        </p>
+
+        <p>
+            Op dit moment zijn er <strong>{{AantalZwemmers}}</strong>
+            kinderen en zwemmers zonder toegewezen trainer.
+        </p>
+
+        <p><strong>Overzicht:</strong></p>
+
+        <pre style="font-family: Arial, sans-serif; white-space: pre-wrap;">{{ZwemmersLijst}}</pre>
+
+        <p>
+            We vragen u om dit overzicht na te kijken en waar nodig
+            rekening te houden met deze kinderen en zwemmers bij de
+            verdeling over de trainersgroepen.
+        </p>
+
+        <p>
+            Dit overzicht wordt automatisch wekelijks verstuurd
+            ter ondersteuning van de trainerswerking.
+        </p>
+
+        <p>
+            Sportieve groeten,<br/>
+            Het Zwemclub-team
+        </p>
         """,
     IsSjabloon = true,
     IsVerwijderd = false

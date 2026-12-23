@@ -70,7 +70,7 @@
                             </li>
                         }
 
-                        @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Zwemmer"))
+                        @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Zwemmer") || User.IsInRole("Kind"))
                         {
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Wedstrijden" asp-action="MijnWedstrijden">Mijn Wedstrijden</a>

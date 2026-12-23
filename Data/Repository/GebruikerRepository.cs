@@ -21,16 +21,23 @@
                     (t.DatumTot == null || t.DatumTot > vandaag))
                 .Select(t => t.ZwemmerId);
 
-            return await (
-                from u in context.Users
-                join ur in context.UserRoles on u.Id equals ur.UserId
-                join r in context.Roles on ur.RoleId equals r.Id
-                where (r.Name == "Zwemmer" || r.Name == "Kind")
-                      && u.IsActief
-                      && u.IsVerwijderd != true
-                      && !metCoach.Contains(u.Id)
-                select u
-            ).ToListAsync();
+            return await context.Users
+                .Where(u =>
+                    u.IsActief &&
+                    u.IsVerwijderd != true &&
+
+                    context.UserRoles
+                        .Where(ur => ur.UserId == u.Id)
+                        .Join(
+                            context.Roles,
+                            ur => ur.RoleId,
+                            r => r.Id,
+                            (ur, r) => r.Name
+                        )
+                        .Any(rol => rol == "Kind" || rol == "Zwemmer") &&
+
+                    !metCoach.Contains(u.Id))
+                .ToListAsync();
         }
 
         public async Task<CustomUser?> GetByFederatieNummerAsync(string federatieNummer)

@@ -98,7 +98,8 @@ namespace Zwemclub.Controllers
             if (rollen.Contains("Voorzitter")) return RedirectToAction("Index", "Beheer");
             if (rollen.Contains("Trainer")) return RedirectToAction("Dashboard", "Trainer");
             if(rollen.Contains("Zwemmer")) return RedirectToAction("MijnWedstrijden", "Wedstrijden");
-            if(rollen.Contains("Ouder")) return RedirectToAction("Index", "Kinderen");
+            if (rollen.Contains("Kind")) return RedirectToAction("MijnWedstrijden", "Wedstrijden");
+            if (rollen.Contains("Ouder")) return RedirectToAction("Index", "Kinderen");
             return RedirectToAction("Index", "Home");
            
         }

@@ -1452,6 +1452,33 @@ namespace Zwemclub.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Zwemclub.Models.KindLeeftijdMelding", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("KindUserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("MijlpaalLeeftijd")
+                        .HasColumnType("int");
+
+                    b.Property<string>("OuderUserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("VerzondenOp")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("KindLeeftijdMeldingen");
+                });
+
             modelBuilder.Entity("Zwemclub.Models.Mail", b =>
                 {
                     b.Property<int>("Id")
@@ -1565,7 +1592,7 @@ namespace Zwemclub.Migrations
                         new
                         {
                             Id = 24,
-                            Body = "<p>Beste {{Voornaam}},</p>\r\n\r\n<p>We willen u informeren dat de zwemmer {{ZwemmerNaam}}\r\nzijn/haar wedstrijdinschrijving heeft geannuleerd.</p>\r\n\r\n<p>\r\n    <strong>Wedstrijd:</strong> {{WedstrijdNaam}}<br/>\r\n    <strong>Datum:</strong> {{WedstrijdDatum}}<br/>\r\n    <strong>Reeks:</strong> {{Reeks}}<br/>\r\n    <strong>Locatie:</strong> {{Locatie}}<br/>\r\n    <strong>Annuleringsdatum:</strong> {{AnnuleringDatum}}<br/>\r\n    <strong>Reden:</strong> {{Reden}}\r\n</p>\r\n\r\n<p>Gelieve hiermee rekening te houden bij de verdere wedstrijdplanning.</p>\r\n\r\n<p>Sportieve groeten,<br/>Het Zwemclub-team</p>",
+                            Body = "<p>Beste,</p>\r\n\r\n<p>We willen u informeren dat de inschrijving van {{ZwemmerNaam}}\r\ngeannuleerd is.</p>\r\n\r\n<p>\r\n    <strong>Wedstrijd:</strong> {{WedstrijdNaam}}<br/>\r\n    <strong>Datum:</strong> {{WedstrijdDatum}}<br/>\r\n    <strong>Reeks:</strong> {{Reeks}}<br/>\r\n    <strong>Locatie:</strong> {{Locatie}}<br/>\r\n    <strong>Annuleringsdatum:</strong> {{AnnuleringDatum}}<br/>\r\n    <strong>Reden:</strong> {{Reden}}\r\n</p>\r\n\r\n<p>Gelieve hiermee rekening te houden bij de verdere wedstrijdplanning.</p>\r\n\r\n<p>Sportieve groeten,<br/>Het Zwemclub-team</p>",
                             IsSjabloon = true,
                             IsVerwijderd = false,
                             Naam = "AnnuleringWedstrijdTrainer",
@@ -1579,6 +1606,15 @@ namespace Zwemclub.Migrations
                             IsVerwijderd = false,
                             Naam = "AnnuleringWedstrijdVoogd",
                             Onderwerp = "Uw kind heeft een wedstrijdinschrijving geannuleerd"
+                        },
+                        new
+                        {
+                            Id = 26,
+                            Body = "<p>Beste trainer,</p>\r\n\r\n<p>\r\n    Hierbij ontvangt u het wekelijkse overzicht van de kinderen\r\n    en zwemmers die momenteel nog niet aan een trainer gekoppeld zijn.\r\n</p>\r\n\r\n<p>\r\n    Op dit moment zijn er <strong>{{AantalZwemmers}}</strong>\r\n    kinderen en zwemmers zonder toegewezen trainer.\r\n</p>\r\n\r\n<p><strong>Overzicht:</strong></p>\r\n\r\n<pre style=\"font-family: Arial, sans-serif; white-space: pre-wrap;\">{{ZwemmersLijst}}</pre>\r\n\r\n<p>\r\n    We vragen u om dit overzicht na te kijken en waar nodig\r\n    rekening te houden met deze kinderen en zwemmers bij de\r\n    verdeling over de trainersgroepen.\r\n</p>\r\n\r\n<p>\r\n    Dit overzicht wordt automatisch wekelijks verstuurd\r\n    ter ondersteuning van de trainerswerking.\r\n</p>\r\n\r\n<p>\r\n    Sportieve groeten,<br/>\r\n    Het Zwemclub-team\r\n</p>",
+                            IsSjabloon = true,
+                            IsVerwijderd = false,
+                            Naam = "NietGekoppeldeZwemmersWeekoverzicht",
+                            Onderwerp = "Wekelijks overzicht - Kinderen en zwemmers zonder trainer"
                         });
                 });
 

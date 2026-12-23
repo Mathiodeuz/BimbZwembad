@@ -1,4 +1,5 @@
 using Zwemclub.Services;
+using Zwemclub.Services.ActieveTrainerContext;
 using Zwemclub.Services.EmailQueueService;
 using Zwemclub.Services.EmailService;
 using Zwemclub.Services.GebruikerVerwijderService;
@@ -45,6 +46,9 @@ builder.Services.AddScoped<ITrainerMeldingService, TrainerMeldingService>();
 builder.Services.AddHostedService<VrijdagTrainerMeldingBackgroundService>();
 builder.Services.AddScoped<IKindLeeftijdMeldingService,KindLeeftijdMeldingService>();
 builder.Services.AddHostedService<KindLeeftijdWorker>();
+builder.Services.AddHttpContextAccessor();
+
+builder.Services.AddScoped<IActieveTrainerContext,ActieveTrainerContext>();
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {

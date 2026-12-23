@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Zwemclub.Services.ActieveTrainerContext;
 using Zwemclub.Services.TrainerGroepService;
 using Zwemclub.Services.WedstrijdInschrijvingService;
 using Zwemclub.ViewModels.Trainer;
@@ -6,15 +7,22 @@ using Zwemclub.ViewModels.Trainer;
 namespace Zwemclub.Controllers
 {
     [Authorize(Roles = "Trainer,Voorzitter")]
-    public class TrainerController(UserManager<CustomUser> userManager
-        , ITrainerGroepService trainerGroepService,
-        IWedstrijdInschrijvingService wedstrijdInschrijvingService,
-        IUnitOfWork unitOfWork) : Controller
+    public class TrainerController(
+    UserManager<CustomUser> userManager,
+    ITrainerGroepService trainerGroepService,
+    IWedstrijdInschrijvingService wedstrijdInschrijvingService,
+    IUnitOfWork unitOfWork,
+    IActieveTrainerContext actieveTrainerContext) : Controller
     {
         [HttpGet]
         public async Task<IActionResult> Index()
         {
-            var trainerId = userManager.GetUserId(User);
+            var actieveTrainer = await actieveTrainerContext.GetAsync();
+
+            if (actieveTrainer == null)
+                return Forbid();
+
+            var trainerId = actieveTrainer.TrainerId;
 
             if (trainerId == null)
                 return Forbid();
@@ -44,7 +52,12 @@ namespace Zwemclub.Controllers
             if (string.IsNullOrWhiteSpace(id))
                 return NotFound();
 
-            var trainerId = userManager.GetUserId(User);
+            var actieveTrainer = await actieveTrainerContext.GetAsync();
+
+            if (actieveTrainer == null)
+                return Forbid();
+
+            var trainerId = actieveTrainer.TrainerId;
 
             if (trainerId == null)
                 return Forbid();
@@ -83,7 +96,12 @@ namespace Zwemclub.Controllers
             if (string.IsNullOrWhiteSpace(zwemmerId))
                 return NotFound();
 
-            var trainerId = userManager.GetUserId(User);
+            var actieveTrainer = await actieveTrainerContext.GetAsync();
+
+            if (actieveTrainer == null)
+                return Forbid();
+
+            var trainerId = actieveTrainer.TrainerId;
 
             if (trainerId == null)
                 return Forbid();
@@ -113,7 +131,12 @@ namespace Zwemclub.Controllers
             if (string.IsNullOrWhiteSpace(zwemmerId))
                 return NotFound();
 
-            var trainerId = userManager.GetUserId(User);
+            var actieveTrainer = await actieveTrainerContext.GetAsync();
+
+            if (actieveTrainer == null)
+                return Forbid();
+
+            var trainerId = actieveTrainer.TrainerId;
 
             if (trainerId == null)
                 return Forbid();
@@ -143,7 +166,12 @@ namespace Zwemclub.Controllers
             if (string.IsNullOrWhiteSpace(zwemmerId))
                 return NotFound();
 
-            var trainerId = userManager.GetUserId(User);
+            var actieveTrainer = await actieveTrainerContext.GetAsync();
+
+            if (actieveTrainer == null)
+                return Forbid();
+
+            var trainerId = actieveTrainer.TrainerId;
 
             if (trainerId == null)
                 return Forbid();
@@ -173,6 +201,11 @@ namespace Zwemclub.Controllers
         [HttpGet]
         public async Task<IActionResult> Wedstrijden()
         {
+            var actieveTrainer = await actieveTrainerContext.GetAsync();
+
+            if (actieveTrainer == null)
+                return Forbid();
+
             var wedstrijden =
                 await unitOfWork.Wedstrijden.GetOpenVoorInschrijvingAsync();
 
@@ -196,7 +229,12 @@ namespace Zwemclub.Controllers
             int id,
             int? reeksId)
         {
-            var trainerId = userManager.GetUserId(User);
+            var actieveTrainer = await actieveTrainerContext.GetAsync();
+
+            if (actieveTrainer == null)
+                return Forbid();
+
+            var trainerId = actieveTrainer.TrainerId;
 
             if (trainerId == null)
                 return Forbid();
@@ -310,7 +348,12 @@ namespace Zwemclub.Controllers
             int wedstrijdReeksId,
             List<string> zwemmerIds)
         {
-            var trainerId = userManager.GetUserId(User);
+            var actieveTrainer = await actieveTrainerContext.GetAsync();
+
+            if (actieveTrainer == null)
+                return Forbid();
+
+            var trainerId = actieveTrainer.TrainerId;
 
             if (trainerId == null)
                 return Forbid();
@@ -353,7 +396,12 @@ namespace Zwemclub.Controllers
         [HttpGet]
         public async Task<IActionResult> MijnInschrijvingen()
         {
-            var trainerId = userManager.GetUserId(User);
+            var actieveTrainer = await actieveTrainerContext.GetAsync();
+
+            if (actieveTrainer == null)
+                return Forbid();
+
+            var trainerId = actieveTrainer.TrainerId;
 
             if (trainerId == null)
                 return Forbid();
@@ -404,7 +452,12 @@ namespace Zwemclub.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Bevestig(int id)
         {
-            var trainerId = userManager.GetUserId(User);
+            var actieveTrainer = await actieveTrainerContext.GetAsync();
+
+            if (actieveTrainer == null)
+                return Forbid();
+
+            var trainerId = actieveTrainer.TrainerId;
 
             if (trainerId == null)
                 return Forbid();
@@ -436,7 +489,12 @@ namespace Zwemclub.Controllers
             if (string.IsNullOrWhiteSpace(zwemmerId))
                 return NotFound();
 
-            var trainerId = userManager.GetUserId(User);
+            var actieveTrainer = await actieveTrainerContext.GetAsync();
+
+if (actieveTrainer == null)
+    return Forbid();
+
+var trainerId = actieveTrainer.TrainerId;
 
             if (trainerId == null)
                 return Forbid();
@@ -458,5 +516,14 @@ namespace Zwemclub.Controllers
             return RedirectToAction(nameof(Details), new { id = zwemmerId });
         }
 
+        [HttpGet]
+        public async Task<IActionResult> Dashboard()
+        {
+            var actieveTrainer = await actieveTrainerContext.GetAsync();
+
+            if (actieveTrainer == null)
+                return Forbid(); ;
+            return View();
+        }
     }
 }

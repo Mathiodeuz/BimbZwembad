@@ -96,8 +96,11 @@ namespace Zwemclub.Controllers
             var rollen = await userManager.GetRolesAsync(user);
 
             if (rollen.Contains("Voorzitter")) return RedirectToAction("Index", "Beheer");
-            if (rollen.Contains("Trainer")) return RedirectToAction("Index", "Trainer");
+            if (rollen.Contains("Trainer")) return RedirectToAction("Dashboard", "Trainer");
+            if(rollen.Contains("Zwemmer")) return RedirectToAction("MijnWedstrijden", "Wedstrijden");
+            if(rollen.Contains("Ouder")) return RedirectToAction("Index", "Kinderen");
             return RedirectToAction("Index", "Home");
+           
         }
         [AllowAnonymous]
         [HttpGet]
@@ -510,64 +513,110 @@ namespace Zwemclub.Controllers
 
             return View(model);
         }
-        [AllowAnonymous]
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> OntkoppelOuder(string? nieuwWachtwoord, string? bevestigWachtwoord)
+        [Authorize]
+        [HttpGet]
+        public async Task<IActionResult> OntkoppelOuder()
         {
             var zwemmer = await userManager.GetUserAsync(User);
+
             if (zwemmer is null)
                 return Challenge();
 
-            var koppelingen = await unitOfWork.VoogdZwemmers.GetAllAsync();
-            var koppeling = koppelingen.FirstOrDefault(vz => vz.ZwemmerId == zwemmer.Id);
+            var heeftGekoppeldeOuder = (await unitOfWork.VoogdZwemmers.GetAllAsync())
+                .Any(vz => vz.ZwemmerId == zwemmer.Id);
 
-            if (koppeling is null)
+            if (!heeftGekoppeldeOuder)
             {
                 TempData["Error"] = "Er is geen ouderaccount gekoppeld aan je profiel.";
                 return RedirectToAction(nameof(Profiel));
             }
 
-            var heeftWachtwoordIngevuld = !string.IsNullOrWhiteSpace(nieuwWachtwoord) ||
-                                           !string.IsNullOrWhiteSpace(bevestigWachtwoord);
+            return View(new OntkoppelOuderViewModel());
+        }
+
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> OntkoppelOuder(OntkoppelOuderViewModel model)
+        {
+            var zwemmer = await userManager.GetUserAsync(User);
+
+            if (zwemmer is null)
+                return Challenge();
+
+            // Controleer of het model geldig is.
+            if (!ModelState.IsValid)
+            {
+                TempData["Error"] = string.Join(" ",
+                    ModelState.Values
+                        .SelectMany(v => v.Errors)
+                        .Select(e => e.ErrorMessage));
+
+                return View(model); 
+            }
+
+            // Haal alle ouderkoppelingen van deze zwemmer op.
+            var koppelingen = (await unitOfWork.VoogdZwemmers.GetAllAsync())
+                .Where(vz => vz.ZwemmerId == zwemmer.Id)
+                .ToList();
+
+            if (!koppelingen.Any())
+            {
+                TempData["Error"] = "Er is geen ouderaccount gekoppeld aan je profiel.";
+                return RedirectToAction(nameof(Profiel));
+            }
+
+            var heeftWachtwoordIngevuld =
+    !string.IsNullOrWhiteSpace(model.NieuwWachtwoord) ||
+    !string.IsNullOrWhiteSpace(model.BevestigWachtwoord);
 
             if (heeftWachtwoordIngevuld)
             {
-                if (string.IsNullOrWhiteSpace(nieuwWachtwoord))
+                // Controleer of het nieuwe wachtwoord ingevuld is.
+                if (string.IsNullOrWhiteSpace(model.NieuwWachtwoord))
                 {
                     TempData["Error"] = "Vul een nieuw wachtwoord in.";
                     return RedirectToAction(nameof(Profiel));
                 }
 
-                if (nieuwWachtwoord != bevestigWachtwoord)
+                // Controleer of de wachtwoorden overeenkomen.
+                if (model.NieuwWachtwoord != model.BevestigWachtwoord)
                 {
                     TempData["Error"] = "De ingevulde wachtwoorden komen niet overeen.";
                     return RedirectToAction(nameof(Profiel));
                 }
 
-                var heeftAlWachtwoord = await userManager.HasPasswordAsync(zwemmer);
-                if (heeftAlWachtwoord)
-                {
-                    var removeResult = await userManager.RemovePasswordAsync(zwemmer);
-                    if (!removeResult.Succeeded)
-                    {
-                        TempData["Error"] = string.Join(" ", removeResult.Errors.Select(e => e.Description));
-                        return RedirectToAction(nameof(Profiel));
-                    }
-                }
+                // Genereer een wachtwoordreset-token.
+                var token = await userManager.GeneratePasswordResetTokenAsync(zwemmer);
 
-                var addResult = await userManager.AddPasswordAsync(zwemmer, nieuwWachtwoord);
-                if (!addResult.Succeeded)
+                // Stel het nieuwe wachtwoord in.
+                var passwordResult = await userManager.ResetPasswordAsync(
+                    zwemmer,
+                    token,
+                    model.NieuwWachtwoord);
+
+                if (!passwordResult.Succeeded)
                 {
-                    TempData["Error"] = string.Join(" ", addResult.Errors.Select(e => e.Description));
-                    return RedirectToAction(nameof(Profiel));
+                    foreach (var error in passwordResult.Errors)
+                    {
+                        ModelState.AddModelError(
+                            nameof(model.NieuwWachtwoord),
+                            error.Description);
+                    }
+
+                    return View(model);
                 }
             }
 
-            unitOfWork.VoogdZwemmers.Delete(koppeling);
+            // Verwijder alle ouderkoppelingen.
+            foreach (var koppeling in koppelingen)
+            {
+                unitOfWork.VoogdZwemmers.Delete(koppeling);
+            }
+
             await unitOfWork.SaveChangesAsync();
 
+            // Zet de zwemmer indien nodig om naar de juiste rol.
             await ZetOmNaarZwemmerIndienZestienPlusAsync(zwemmer);
 
             TempData["Success"] = heeftWachtwoordIngevuld

@@ -1,0 +1,95 @@
+﻿@model Zwemclub.ViewModels.Trainer.TrainerBeheerIndexViewModel
+
+@{
+    ViewData["Title"] = "Trainerbeheer";
+}
+
+<section class="trainer-dashboard py-4 py-lg-5">
+    <div class="container">
+
+        <div class="trainer-welcome mb-5">
+            <div class="trainer-welcome-content">
+                <span class="trainer-eyebrow">
+                    <i class="bi bi-person-workspace me-2"></i>
+                    ZWEMCLUB ASP
+                </span>
+
+                <h1 class="fw-bold mt-3 mb-2">
+                    Trainerbeheer
+                </h1>
+
+                <p class="mb-0">
+                    Selecteer een trainer om tijdelijk zijn
+                    trainersomgeving over te nemen en hem te ondersteunen.
+                </p>
+            </div>
+
+            <div class="trainer-welcome-icon">
+                <i class="bi bi-people-fill"></i>
+            </div>
+        </div>
+
+        <div class="dashboard-heading mb-4">
+            <div>
+                <span class="dashboard-subtitle">TRAINERONDERSTEUNING</span>
+                <h2 class="fw-bold mb-1">Beschikbare trainers</h2>
+                <p class="text-muted mb-0">
+                    Selecteer de trainer waarvan je de omgeving wilt overnemen.
+                </p>
+            </div>
+        </div>
+
+        @if (!Model.Trainers.Any())
+        {
+            <div class="alert alert-info">
+                Er zijn momenteel geen actieve trainers beschikbaar.
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+
+                @foreach (var trainer in Model.Trainers)
+                {
+                    <div class="col-md-6 col-xl-4">
+                        <div class="trainer-card">
+                            <div class="trainer-card-top">
+                                <div class="trainer-card-icon"
+                                     style="background: #eeecff; color: #635bba;">
+                                    <i class="bi bi-person-workspace"></i>
+                                </div>
+                            </div>
+
+                            <div class="trainer-card-content">
+                                <span class="trainer-card-label">TRAINER</span>
+                                <h3>@trainer.Voornaam @trainer.Naam</h3>
+                                <p>@trainer.Email</p>
+                            </div>
+
+                            <div class="trainer-card-footer">
+                                <form asp-controller="TrainerBeheer"
+                                      asp-action="Selecteer"
+                                      method="post">
+                                    <input type="hidden" name="trainerId" value="@trainer.Id" />
+
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-person-check me-2"></i>
+                                        Werken als deze trainer
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+            </div>
+        }
+
+        <div class="trainer-dashboard-footer mt-5">
+            <i class="bi bi-info-circle me-2"></i>
+            De overnamemodus zorgt ervoor dat je de trainersomgeving
+            kunt gebruiken zonder uit te loggen op je voorzittersaccount.
+        </div>
+
+    </div>
+</section>

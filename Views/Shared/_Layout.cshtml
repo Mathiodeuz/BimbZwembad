@@ -1,3 +1,10 @@
+@using Microsoft.AspNetCore.Identity
+@using Zwemclub.Models
+@using Zwemclub.Services.ActieveTrainerContext
+
+@inject UserManager<CustomUser> UserManager
+@inject IActieveTrainerContext ActieveTrainerContext
+
 <!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -8,6 +15,7 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Zwemclub.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
 <body class="d-flex flex-column min-vh-100">
     <header>
@@ -34,21 +42,19 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Contact" asp-action="Index">Contact</a>
                         </li>
-                        @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Trainer") || User.IsInRole("Voorzitter"))
+                        @if (User.IsInRole("Trainer") ||
+                            (User.IsInRole("Voorzitter") &&
+                            (await ActieveTrainerContext.GetAsync())?.IsImpersonating == true))
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="Trainer" asp-action="Index">Zwemmers</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Trainer" asp-action="Wedstrijden">Wedstrijden</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Trainer" asp-action="MijnInschrijvingen">Inschrijvingen</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="WedstrijdResultaten" asp-action="Index">Wedstrijdresultaten</a>
+                                <a class="nav-link"
+                                   asp-controller="Trainer"
+                                   asp-action="Dashboard">
+                                    Trainer dashboard
+                                </a>
                             </li>
                         }
+                        
 
                         @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Voorzitter"))
                         {
@@ -57,14 +63,14 @@
                             </li>
                         }
 
-                        @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Ouder") || User.IsInRole("Voorzitter"))
+                        @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Ouder"))
                         {
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Kinderen" asp-action="Index">Kinderen beheren</a>
                             </li>
                         }
 
-                        @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Zwemmer") || User.IsInRole("Voorzitter"))
+                        @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Zwemmer"))
                         {
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Wedstrijden" asp-action="MijnWedstrijden">Mijn Wedstrijden</a>
@@ -100,6 +106,38 @@
                 </div>
             </div>
         </nav>
+        @{
+            var actieveTrainer = await ActieveTrainerContext.GetAsync();
+
+            var voorzitter = actieveTrainer?.IsImpersonating == true
+                ? await UserManager.GetUserAsync(User)
+                : null;
+        }
+
+        @if (actieveTrainer?.IsImpersonating == true && voorzitter != null)
+        {
+            <div class="alert alert-warning rounded-0 mb-0 text-center">
+                <i class="bi bi-person-workspace me-2"></i>
+
+                You are still logged in as
+                <strong>@voorzitter.Voornaam @voorzitter.Naam</strong>.
+                You are impersonating a trainer account right now.
+
+                <form asp-controller="TrainerBeheer"
+                      asp-action="Stoppen"
+                      method="post"
+                      class="d-inline ms-3">
+
+                    @Html.AntiForgeryToken()
+
+                    <button type="submit"
+                            class="btn btn-sm btn-dark">
+                        <i class="bi bi-box-arrow-left me-1"></i>
+                        Stop impersonating
+                    </button>
+                </form>
+            </div>
+        }
     </header>
     <div class="container flex-grow-1">
         <main role="main" class="pb-3">

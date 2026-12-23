@@ -1,104 +1,212 @@
-﻿@{
+﻿```cshtml
+@{
     ViewData["Title"] = "Beheer";
 }
 
-<div class="container mt-4 mb-5">
+<section class="trainer-dashboard py-4 py-lg-5">
+    <div class="container">
 
-    <div class="mb-4">
-        <h1>Beheer</h1>
-        <p class="text-muted">
-            Beheer de verschillende onderdelen van de zwemclub via onderstaand overzicht.
-        </p>
+        <!-- Welcome banner -->
+        <div class="trainer-welcome mb-5">
+            <div class="trainer-welcome-content">
+                <span class="trainer-eyebrow">
+                    <i class="bi bi-gear-fill me-2"></i>
+                    ZWEMCLUB ASP
+                </span>
+
+                <h1 class="fw-bold mt-3 mb-2">
+                    Beheer van de zwemclub
+                </h1>
+
+                <p class="mb-0">
+                    Beheer gebruikers, communicatie, instellingen
+                    en wedstrijden vanuit één centraal overzicht.
+                </p>
+            </div>
+
+            <div class="trainer-welcome-icon">
+                <i class="bi bi-sliders"></i>
+            </div>
+        </div>
+
+        <!-- Section heading -->
+        <div class="dashboard-heading mb-4">
+            <div>
+                <span class="dashboard-subtitle">BEHEER</span>
+                <h2 class="fw-bold mb-1">Beheeronderdelen</h2>
+                <p class="text-muted mb-0">
+                    Kies hieronder welk onderdeel je wilt beheren.
+                </p>
+            </div>
+        </div>
+
+        <!-- Management cards -->
+        <div class="row g-4">
+
+            <!-- Gebruikersbeheer -->
+            <div class="col-md-6 col-xl-4">
+                <a asp-controller="Gebruiker"
+                   asp-action="GebruikersBeheer"
+                   class="trainer-card-link">
+
+                    <div class="trainer-card">
+                        <div class="trainer-card-top">
+                            <div class="trainer-card-icon swimmers-icon">
+                                <i class="bi bi-people-fill"></i>
+                            </div>
+
+                            <span class="trainer-card-arrow">
+                                <i class="bi bi-arrow-up-right"></i>
+                            </span>
+                        </div>
+
+                        <div class="trainer-card-content">
+                            <span class="trainer-card-label">
+                                ACCOUNTS
+                            </span>
+
+                            <h3>Gebruikersbeheer</h3>
+
+                            <p>
+                                Beheer gebruikers, bekijk hun gegevens
+                                en pas rollen of accounts aan.
+                            </p>
+                        </div>
+
+                        <div class="trainer-card-footer">
+                            <span>Gebruikers beheren</span>
+                            <i class="bi bi-arrow-right"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Mailbeheer -->
+            <div class="col-md-6 col-xl-4">
+                <a asp-controller="Mail"
+                   asp-action="Index"
+                   class="trainer-card-link">
+
+                    <div class="trainer-card">
+                        <div class="trainer-card-top">
+                            <div class="trainer-card-icon registrations-icon">
+                                <i class="bi bi-envelope-fill"></i>
+                            </div>
+
+                            <span class="trainer-card-arrow">
+                                <i class="bi bi-arrow-up-right"></i>
+                            </span>
+                        </div>
+
+                        <div class="trainer-card-content">
+                            <span class="trainer-card-label">
+                                COMMUNICATIE
+                            </span>
+
+                            <h3>Mailbeheer</h3>
+
+                            <p>
+                                Beheer e-mails, mailsjablonen en
+                                communicatie binnen de zwemclub.
+                            </p>
+                        </div>
+
+                        <div class="trainer-card-footer">
+                            <span>Mails beheren</span>
+                            <i class="bi bi-arrow-right"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Wedstrijdenbeheer -->
+            <div class="col-md-6 col-xl-4">
+                <a asp-controller="VoorzitterWedstrijd"
+                   asp-action="Index"
+                   class="trainer-card-link">
+
+                    <div class="trainer-card">
+                        <div class="trainer-card-top">
+                            <div class="trainer-card-icon swimmers-icon">
+                                <i class="bi bi-trophy-fill"></i>
+                            </div>
+
+                            <span class="trainer-card-arrow">
+                                <i class="bi bi-arrow-up-right"></i>
+                            </span>
+                        </div>
+
+                        <div class="trainer-card-content">
+                            <span class="trainer-card-label">
+                                WEDSTRIJDEN
+                            </span>
+
+                            <h3>Wedstrijdenbeheer</h3>
+
+                            <p>
+                                Beheer wedstrijden, wedstrijdinformatie
+                                en de bijhorende gegevens.
+                            </p>
+                        </div>
+
+                        <div class="trainer-card-footer">
+                            <span>Wedstrijden beheren</span>
+                            <i class="bi bi-arrow-right"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            
+            <!-- Trainerbeheer -->
+            <div class="col-md-6 col-xl-4">
+                <a asp-controller="TrainerBeheer"
+                   asp-action="Index"
+                   class="trainer-card-link">
+
+                    <div class="trainer-card">
+                        <div class="trainer-card-top">
+                            <div class="trainer-card-icon"
+                                 style="background: #eeecff; color: #635bba;">
+                                <i class="bi bi-person-workspace"></i>
+                            </div>
+
+                            <span class="trainer-card-arrow">
+                                <i class="bi bi-arrow-up-right"></i>
+                            </span>
+                        </div>
+
+                        <div class="trainer-card-content">
+                            <span class="trainer-card-label">
+                                TRAINERONDERSTEUNING
+                            </span>
+
+                            <h3>Trainerbeheer</h3>
+
+                            <p>
+                                Neem tijdelijk de omgeving van een trainer over
+                                en beheer zijn trainersactiviteiten.
+                            </p>
+                        </div>
+
+                        <div class="trainer-card-footer">
+                            <span>Trainers beheren</span>
+                            <i class="bi bi-arrow-right"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+           
+
+        </div>
+
+        <!-- Bottom information -->
+        <div class="trainer-dashboard-footer mt-5">
+            <i class="bi bi-info-circle me-2"></i>
+            Via dit overzicht heb je toegang tot de verschillende
+            beheermogelijkheden van de zwemclub.
+        </div>
+
     </div>
-
-    <div class="row g-4">
-
-        <!-- Gebruikersbeheer -->
-        <div class="col-md-6 col-lg-4">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
-                    <div class="mb-3">
-                        <i class="bi bi-people fs-2 text-primary"></i>
-                    </div>
-
-                    <h5 class="card-title">Gebruikersbeheer</h5>
-                    <p class="card-text text-muted">
-                        Beheer gebruikers, bekijk hun gegevens en pas rollen of accounts aan.
-                    </p>
-
-                    <a asp-controller="Gebruiker"
-                       asp-action="GebruikersBeheer"
-                       class="btn btn-primary">
-                        Gebruikers beheren
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <!-- Mailbeheer -->
-        <div class="col-md-6 col-lg-4">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
-                    <div class="mb-3">
-                        <i class="bi bi-envelope fs-2 text-primary"></i>
-                    </div>
-
-                    <h5 class="card-title">Mailbeheer</h5>
-                    <p class="card-text text-muted">
-                        Beheer e-mails, mailinstellingen en communicatie binnen de zwemclub.
-                    </p>
-
-                    <a asp-controller="Mail"
-                       asp-action="Index"
-                       class="btn btn-primary">
-                        Mails beheren
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <!-- Parameterbeheer -->
-        <div class="col-md-6 col-lg-4">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
-                    <div class="mb-3">
-                        <i class="bi bi-sliders fs-2 text-primary"></i>
-                    </div>
-
-                    <h5 class="card-title">Parameterbeheer</h5>
-                    <p class="card-text text-muted">
-                        Beheer algemene instellingen en parameters van de applicatie.
-                    </p>
-
-                    <a asp-controller="Parameter"
-                       asp-action="ParameterBeheer"
-                       class="btn btn-primary">
-                        Parameters beheren
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <!-- Wedstrijdenbeheer -->
-        <div class="col-md-6 col-lg-4">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
-                    <div class="mb-3">
-                        <i class="bi bi-trophy fs-2 text-primary"></i>
-                    </div>
-
-                    <h5 class="card-title">Wedstrijdenbeheer</h5>
-                    <p class="card-text text-muted">
-                        Beheer wedstrijden, wedstrijdinformatie en de bijhorende gegevens.
-                    </p>
-
-                    <a asp-controller="VoorzitterWedstrijd"
-                       asp-action="Index"
-                       class="btn btn-primary">
-                        Wedstrijden beheren
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+</section>
+```

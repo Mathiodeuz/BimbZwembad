@@ -1,0 +1,114 @@
+﻿@model Zwemclub.ViewModels.AccountViewModels.OntkoppelOuderViewModel
+
+@{
+    ViewData["Title"] = "Ouder ontkoppelen";
+}
+
+<section class="py-4 py-md-5">
+    <div class="container" style="max-width: 700px;">
+
+        <div class="mb-4">
+            <h1 class="h2 fw-bold text-dark">Ouder ontkoppelen</h1>
+            <p class="text-muted mb-0">
+                Beheer de koppeling met je ouderaccount.
+            </p>
+        </div>
+
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body p-4">
+
+                <div class="alert alert-warning">
+                    <h5 class="alert-heading">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        Belangrijk
+                    </h5>
+
+                    <p class="mb-2">
+                        Weet je zeker dat je de koppeling met je ouderaccount wilt verwijderen?
+                    </p>
+
+                    <p class="mb-0">
+                        Na het ontkoppelen heeft je ouder geen toegang meer
+                        tot je persoonlijke gegevens en zwemclubactiviteiten.
+                        Je unieke nummer blijft behouden voor een eventuele
+                        toekomstige herkoppeling.
+                    </p>
+                </div>
+
+                <form asp-controller="Account"
+                      asp-action="OntkoppelOuder"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <h5 class="fw-semibold mb-3">
+                        Eigen wachtwoord instellen
+                    </h5>
+
+                    <p class="text-muted small">
+                        Je kunt ervoor kiezen om onmiddellijk een eigen
+                        wachtwoord in te stellen. Dit is optioneel.
+                        Laat beide velden leeg als je geen wachtwoord
+                        wilt wijzigen.
+                    </p>
+
+                    <div class="mb-3">
+                        <label asp-for="NieuwWachtwoord"
+                               class="form-label">
+                            Nieuw wachtwoord
+                        </label>
+
+                        <input asp-for="NieuwWachtwoord"
+                               type="password"
+                               class="form-control"
+                               autocomplete="new-password"
+                               placeholder="Nieuw wachtwoord" />
+
+                        <span asp-validation-for="NieuwWachtwoord"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="BevestigWachtwoord"
+                               class="form-label">
+                            Bevestig nieuw wachtwoord
+                        </label>
+
+                        <input asp-for="BevestigWachtwoord"
+                               type="password"
+                               class="form-control"
+                               autocomplete="new-password"
+                               placeholder="Bevestig nieuw wachtwoord" />
+
+                        <span asp-validation-for="BevestigWachtwoord"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <div class="d-flex flex-column flex-sm-row justify-content-between gap-2">
+
+                        <a asp-controller="Account"
+                           asp-action="Profiel"
+                           class="btn btn-outline-secondary">
+                            Annuleren
+                        </a>
+
+                        <button type="submit"
+                                class="btn btn-danger">
+                            Ouder ontkoppelen
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

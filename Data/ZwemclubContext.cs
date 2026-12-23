@@ -1321,10 +1321,10 @@ new Mail
     Naam = "AnnuleringWedstrijdTrainer",
     Onderwerp = "Een zwemmer heeft een wedstrijdinschrijving geannuleerd",
     Body = """
-        <p>Beste {{Voornaam}},</p>
+        <p>Beste,</p>
 
-        <p>We willen u informeren dat de zwemmer {{ZwemmerNaam}}
-        zijn/haar wedstrijdinschrijving heeft geannuleerd.</p>
+        <p>We willen u informeren dat de inschrijving van {{ZwemmerNaam}}
+        geannuleerd is.</p>
 
         <p>
             <strong>Wedstrijd:</strong> {{WedstrijdNaam}}<br/>

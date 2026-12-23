@@ -431,33 +431,6 @@ namespace Zwemclub.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Annuleer(
-            int id,
-            string reden)
-        {
-            var trainerId = userManager.GetUserId(User);
-
-            if (trainerId == null)
-                return Forbid();
-
-            try
-            {
-                await wedstrijdInschrijvingService
-                    .AnnuleerInschrijvingAsync(trainerId, id, reden);
-
-                TempData["Success"] =
-                    "De inschrijving werd geannuleerd.";
-            }
-            catch (InvalidOperationException ex)
-            {
-                TempData["Error"] = ex.Message;
-            }
-
-            return RedirectToAction(nameof(MijnInschrijvingen));
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
         public async Task<IActionResult> ActiefZetten(string zwemmerId)
         {
             if (string.IsNullOrWhiteSpace(zwemmerId))

@@ -2,9 +2,12 @@
 
 @{
     ViewData["Title"] = "Mijn profiel";
-    var magOuderOntkoppelen = Model.HeeftGekoppeldeOuder && User.IsInRole("Zwemmer") && !User.IsInRole("Kind");
+    var magOuderOntkoppelen =
+        Model.HeeftGekoppeldeOuder &&
+        User.IsInRole("Zwemmer") &&
+        !User.IsInRole("Kind");
 }
-}
+
 
 <div class="container mt-4 mb-5" style="max-width: 800px;">
 

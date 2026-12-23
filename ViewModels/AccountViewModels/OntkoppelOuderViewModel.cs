@@ -4,6 +4,11 @@ namespace Zwemclub.ViewModels.AccountViewModels
 {
     public class OntkoppelOuderViewModel : IValidatableObject
     {
+        [Required(ErrorMessage = "Selecteer de ouder die je wilt ontkoppelen.")]
+        public string OuderId { get; set; } = string.Empty;
+
+        public List<GekoppeldeOuderItemViewModel> Ouders { get; set; } = new();
+
         public string? NieuwWachtwoord { get; set; }
 
         [Compare(nameof(NieuwWachtwoord),
@@ -33,5 +38,12 @@ namespace Zwemclub.ViewModels.AccountViewModels
                     [nameof(NieuwWachtwoord)]);
             }
         }
+    }
+
+    public class GekoppeldeOuderItemViewModel
+    {
+        public string Id { get; set; } = string.Empty;
+        public string VolledigeNaam { get; set; } = string.Empty;
+        public string? Email { get; set; }
     }
 }

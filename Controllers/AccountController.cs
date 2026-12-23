@@ -513,47 +513,37 @@ namespace Zwemclub.Controllers
 
             return View(model);
         }
-        [Authorize]
+        [Authorize(Roles = "Zwemmer")]
         [HttpGet]
         public async Task<IActionResult> OntkoppelOuder()
         {
             var zwemmer = await userManager.GetUserAsync(User);
 
-            if (zwemmer is null)
-                return Challenge();
+            if (zwemmer is null || await userManager.IsInRoleAsync(zwemmer, "Kind"))
+                return Forbid();
 
-            var heeftGekoppeldeOuder = (await unitOfWork.VoogdZwemmers.GetAllAsync())
-                .Any(vz => vz.ZwemmerId == zwemmer.Id);
+            var model = new OntkoppelOuderViewModel();
 
-            if (!heeftGekoppeldeOuder)
+            await VulGekoppeldeOudersAsync(model, zwemmer.Id);
+
+            if (!model.Ouders.Any())
             {
                 TempData["Error"] = "Er is geen ouderaccount gekoppeld aan je profiel.";
                 return RedirectToAction(nameof(Profiel));
             }
 
-            return View(new OntkoppelOuderViewModel());
+            return View(model);
         }
 
-        [Authorize]
+        [Authorize(Roles = "Zwemmer")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> OntkoppelOuder(OntkoppelOuderViewModel model)
         {
             var zwemmer = await userManager.GetUserAsync(User);
 
-            if (zwemmer is null)
-                return Challenge();
-
-            // Controleer of het model geldig is.
-            if (!ModelState.IsValid)
-            {
-                TempData["Error"] = string.Join(" ",
-                    ModelState.Values
-                        .SelectMany(v => v.Errors)
-                        .Select(e => e.ErrorMessage));
-
-                return View(model); 
-            }
+            if (zwemmer is null || await userManager.IsInRoleAsync(zwemmer, "Kind"))
+                return Forbid();
 
             // Haal alle ouderkoppelingen van deze zwemmer op.
             var koppelingen = (await unitOfWork.VoogdZwemmers.GetAllAsync())
@@ -565,25 +555,49 @@ namespace Zwemclub.Controllers
                 TempData["Error"] = "Er is geen ouderaccount gekoppeld aan je profiel.";
                 return RedirectToAction(nameof(Profiel));
             }
+            // Controleer of het model geldig is.
+            if (!ModelState.IsValid)
+            {
+                await VulGekoppeldeOudersAsync(model, zwemmer.Id);
+                return View(model);
+            }
+
+
+            // Controleer of de geselecteerde ouder effectief gekoppeld is.
+            var geselecteerdeKoppeling = koppelingen
+                .FirstOrDefault(vz => vz.VoogdId == model.OuderId);
+
+            if (geselecteerdeKoppeling is null)
+            {
+                return Forbid();
+            }
+
+            
 
             var heeftWachtwoordIngevuld =
-    !string.IsNullOrWhiteSpace(model.NieuwWachtwoord) ||
-    !string.IsNullOrWhiteSpace(model.BevestigWachtwoord);
+                !string.IsNullOrWhiteSpace(model.NieuwWachtwoord) ||
+                !string.IsNullOrWhiteSpace(model.BevestigWachtwoord);
 
             if (heeftWachtwoordIngevuld)
             {
-                // Controleer of het nieuwe wachtwoord ingevuld is.
                 if (string.IsNullOrWhiteSpace(model.NieuwWachtwoord))
                 {
-                    TempData["Error"] = "Vul een nieuw wachtwoord in.";
-                    return RedirectToAction(nameof(Profiel));
+                    ModelState.AddModelError(
+                        nameof(model.NieuwWachtwoord),
+                        "Vul een nieuw wachtwoord in.");
+
+                    await VulGekoppeldeOudersAsync(model, zwemmer.Id);
+                    return View(model);
                 }
 
-                // Controleer of de wachtwoorden overeenkomen.
-                if (model.NieuwWachtwoord != model.BevestigWachtwoord)
+                if (string.IsNullOrWhiteSpace(model.BevestigWachtwoord))
                 {
-                    TempData["Error"] = "De ingevulde wachtwoorden komen niet overeen.";
-                    return RedirectToAction(nameof(Profiel));
+                    ModelState.AddModelError(
+                        nameof(model.BevestigWachtwoord),
+                        "Bevestig je nieuwe wachtwoord.");
+
+                    await VulGekoppeldeOudersAsync(model, zwemmer.Id);
+                    return View(model);
                 }
 
                 // Genereer een wachtwoordreset-token.
@@ -604,24 +618,27 @@ namespace Zwemclub.Controllers
                             error.Description);
                     }
 
+                    await VulGekoppeldeOudersAsync(model, zwemmer.Id);
                     return View(model);
                 }
             }
 
-            // Verwijder alle ouderkoppelingen.
-            foreach (var koppeling in koppelingen)
-            {
-                unitOfWork.VoogdZwemmers.Delete(koppeling);
-            }
+            // Verwijder uitsluitend de geselecteerde ouderkoppeling.
+            unitOfWork.VoogdZwemmers.Delete(geselecteerdeKoppeling);
 
             await unitOfWork.SaveChangesAsync();
 
             // Zet de zwemmer indien nodig om naar de juiste rol.
             await ZetOmNaarZwemmerIndienZestienPlusAsync(zwemmer);
 
+            var geselecteerdeOuder = await userManager.FindByIdAsync(model.OuderId);
+            var ouderNaam = geselecteerdeOuder is null
+                ? "de geselecteerde ouder"
+                : $"{geselecteerdeOuder.Voornaam} {geselecteerdeOuder.Naam}".Trim();
+
             TempData["Success"] = heeftWachtwoordIngevuld
-                ? $"De koppeling met je ouder is verwijderd en je eigen wachtwoord is ingesteld. Je unieke nummer ({zwemmer.UniekNummer}) blijft behouden."
-                : $"De koppeling met je ouder is verwijderd. Je unieke nummer ({zwemmer.UniekNummer}) blijft behouden.";
+                ? $"De koppeling met {ouderNaam} is verwijderd en je eigen wachtwoord is ingesteld. Je unieke nummer ({zwemmer.UniekNummer}) blijft behouden."
+                : $"De koppeling met {ouderNaam} is verwijderd. Je unieke nummer ({zwemmer.UniekNummer}) blijft behouden.";
 
             return RedirectToAction(nameof(Profiel));
         }
@@ -950,6 +967,32 @@ namespace Zwemclub.Controllers
                 return NotFound();
 
             return PhysicalFile(model.ProfielFotoPad, contentType);
+        }
+
+        private async Task VulGekoppeldeOudersAsync(
+    OntkoppelOuderViewModel model,
+    string zwemmerId)
+        {
+            var koppelingen = (await unitOfWork.VoogdZwemmers.GetAllAsync())
+                .Where(vz => vz.ZwemmerId == zwemmerId)
+                .ToList();
+
+            model.Ouders.Clear();
+
+            foreach (var koppeling in koppelingen)
+            {
+                var ouder = await userManager.FindByIdAsync(koppeling.VoogdId);
+
+                if (ouder is null)
+                    continue;
+
+                model.Ouders.Add(new GekoppeldeOuderItemViewModel
+                {
+                    Id = ouder.Id,
+                    VolledigeNaam = $"{ouder.Voornaam} {ouder.Naam}".Trim(),
+                    Email = ouder.Email
+                });
+            }
         }
     }
 }

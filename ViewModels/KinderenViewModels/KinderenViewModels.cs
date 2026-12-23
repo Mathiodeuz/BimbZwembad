@@ -31,6 +31,7 @@ namespace Zwemclub.ViewModels
         public DateOnly? Geboortedatum { get; set; }
 
         [Display(Name = "Geslacht")]
+        [Required(ErrorMessage = "Geslacht is verplicht.")]
         public int? GeslachtId { get; set; }
     }
 }

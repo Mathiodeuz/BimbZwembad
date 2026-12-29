@@ -11,6 +11,14 @@ namespace Zwemclub.Services.RegistratieService
             if (model.Rol is not ("Zwemmer" or "Ouder" or "Kind"))
                 return IdentityResult.Failed(new IdentityError { Description = "Ongeldige rol." });
 
+            if (!model.CanUsePicture.HasValue)
+            {
+                return IdentityResult.Failed(new IdentityError
+                {
+                    Code = "MissingPicturePermission",
+                    Description = "Maak een keuze over het gebruik van je foto's."
+                });
+            }
             var nummer = await unitOfWork.Gebruikers.GetVolgendeUniekNummerAsync();
             var uniekNummer = $"ZC-{nummer:D4}";
 
@@ -43,6 +51,7 @@ namespace Zwemclub.Services.RegistratieService
                 Geboortedatum = model.Geboortedatum,
                 GeslachtId = model.GeslachtId!.Value,
                 UniekNummer = uniekNummer,
+                CanUsePictures = model.CanUsePicture == true,
                 IsActief = true,
                 IsVerwijderd = false
             };

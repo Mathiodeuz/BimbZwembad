@@ -24,5 +24,7 @@
         public string UniekNummer { get; set; } = string.Empty;
         public IFormFile? ProfielFotoUpload { get; set; }
         public string? HuidigeProfielFoto { get; set; }
+        [Required(ErrorMessage = "Maak een keuze over het gebruik van je foto's.")]
+        public bool? CanUsePicture { get; set; }
     }
 }

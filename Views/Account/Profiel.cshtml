@@ -86,6 +86,24 @@
                     @(Model.GeslachtsNaam ?? "Niet opgegeven")
                 </dd>
 
+                <dt class="col-sm-4">Gebruik van foto's</dt>
+                <dd class="col-sm-8">
+                    @if (Model.CanUsePicture == true)
+                    {
+                        <span class="text-success">
+                            <i class="bi bi-check-circle me-1"></i>
+                            Ja, ik geef toestemming.
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="text-danger">
+                            <i class="bi bi-x-circle me-1"></i>
+                            Nee, ik geef geen toestemming.
+                        </span>
+                    }
+                </dd>
+
             </dl>
 
             <hr />

@@ -256,8 +256,12 @@ namespace Zwemclub.Controllers
 
             HttpContext.Session.SetJson(SessieSleutel, model);
 
+            TryValidateModel(model);
+
             if (!ModelState.IsValid)
+            {
                 return View(model);
+            }
 
             return RedirectToAction(nameof(Bevestig));
         }
@@ -278,6 +282,15 @@ namespace Zwemclub.Controllers
 
             if (model is null)
                 return RedirectToAction(nameof(KiesRol));
+
+            if (!model.CanUsePicture.HasValue)
+            {
+                ModelState.AddModelError(
+                    nameof(model.CanUsePicture),
+                    "Maak een keuze over het gebruik van je foto's.");
+
+                return View(nameof(Register), model);
+            }
 
             var result = await registratieService.RegistreerAsync(model);
 
@@ -334,7 +347,8 @@ namespace Zwemclub.Controllers
                 Telefoon = user.PhoneNumber,
                 Geboortedatum = user.Geboortedatum,
                 GeslachtId = user.GeslachtId,
-                HuidigeProfielFoto = user.ProfielFoto
+                HuidigeProfielFoto = user.ProfielFoto,
+                CanUsePicture = user.CanUsePictures
             };
 
             return View(model);
@@ -360,6 +374,7 @@ namespace Zwemclub.Controllers
             user.PhoneNumber = model.Telefoon;
             user.Geboortedatum = model.Geboortedatum;
             user.GeslachtId = model.GeslachtId;
+            user.CanUsePictures = model.CanUsePicture == true;
 
             var emailResult = await userManager.SetEmailAsync(user, model.Email);
 
@@ -509,6 +524,7 @@ namespace Zwemclub.Controllers
                 UniekNummer = user.UniekNummer,
                 FederatieNummer = user.FederatieNummer,
                 ProfielFoto = user.ProfielFoto,
+                CanUsePicture = user.CanUsePictures,
                 HeeftGekoppeldeOuder = heeftGekoppeldeOuder
             };
 

@@ -33,5 +33,6 @@ namespace Zwemclub.ViewModels.Gebruiker
 
         public bool IsActief { get; set; }
         public string HuidigeRol { get; set; } = string.Empty;
+        public bool CanUsePictures { get; set; }
     }
 }

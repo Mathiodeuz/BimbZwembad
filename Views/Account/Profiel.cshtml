@@ -2,9 +2,12 @@
 
 @{
     ViewData["Title"] = "Mijn profiel";
-    var magOuderOntkoppelen = Model.HeeftGekoppeldeOuder && User.IsInRole("Zwemmer") && !User.IsInRole("Kind");
+    var magOuderOntkoppelen =
+        Model.HeeftGekoppeldeOuder &&
+        User.IsInRole("Zwemmer") &&
+        !User.IsInRole("Kind");
 }
-}
+
 
 <div class="container mt-4 mb-5" style="max-width: 800px;">
 
@@ -27,16 +30,14 @@
         </div>
 
         <div class="d-flex flex-wrap gap-2">
-            @if (Model.HeeftGekoppeldeOuder && User.IsInRole("Zwemmer") && !User.IsInRole("Kind"))
+            @if (magOuderOntkoppelen)
             {
-                <button type="button"
-                        class="btn btn-outline-danger"
-                        data-bs-toggle="modal"
-                        data-bs-target="#ontkoppelOuderModal">
+                <a asp-controller="Account"
+                   asp-action="OntkoppelOuder"
+                   class="btn btn-outline-danger">
                     Ouder ontkoppelen
-                </button>
+                </a>
             }
-
 
             <a asp-controller="Account"
                asp-action="Edit"
@@ -83,6 +84,24 @@
                 <dt class="col-sm-4">Geslacht</dt>
                 <dd class="col-sm-8">
                     @(Model.GeslachtsNaam ?? "Niet opgegeven")
+                </dd>
+
+                <dt class="col-sm-4">Gebruik van foto's</dt>
+                <dd class="col-sm-8">
+                    @if (Model.CanUsePicture == true)
+                    {
+                        <span class="text-success">
+                            <i class="bi bi-check-circle me-1"></i>
+                            Ja, ik geef toestemming.
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="text-danger">
+                            <i class="bi bi-x-circle me-1"></i>
+                            Nee, ik geef geen toestemming.
+                        </span>
+                    }
                 </dd>
 
             </dl>
@@ -132,46 +151,3 @@
 
 </div>
 
-@if (Model.HeeftGekoppeldeOuder && User.IsInRole("Zwemmer") && !User.IsInRole("Kind"))
-{
-    <div class="modal fade" id="ontkoppelOuderModal" tabindex="-1" aria-labelledby="ontkoppelOuderModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <form asp-controller="Account" asp-action="OntkoppelOuder" method="post">
-                    @Html.AntiForgeryToken()
-
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="ontkoppelOuderModalLabel">Ouder ontkoppelen</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Sluiten"></button>
-                    </div>
-
-                    <div class="modal-body">
-                        <p class="mb-2">
-                            Weet je zeker dat je de koppeling met je ouderaccount wilt verwijderen?
-                        </p>
-                        <p class="small text-muted">
-                            Je ouder heeft daarna geen toegang meer tot je gegevens. Je unieke nummer (<strong>@Model.UniekNummer</strong>) blijft behouden voor een eventuele toekomstige herkoppeling.
-                        </p>
-
-                        <hr />
-
-                        <p class="small fw-semibold mb-2">Optioneel: stel direct een eigen wachtwoord in</p>
-                        <div class="mb-3">
-                            <label for="nieuwWachtwoord" class="form-label small">Nieuw wachtwoord</label>
-                            <input type="password" id="nieuwWachtwoord" name="nieuwWachtwoord" class="form-control" autocomplete="new-password" />
-                        </div>
-                        <div class="mb-1">
-                            <label for="bevestigWachtwoord" class="form-label small">Bevestig wachtwoord</label>
-                            <input type="password" id="bevestigWachtwoord" name="bevestigWachtwoord" class="form-control" autocomplete="new-password" />
-                        </div>
-                    </div>
-
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuleren</button>
-                        <button type="submit" class="btn btn-danger">Ja, ouder ontkoppelen</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-}

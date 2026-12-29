@@ -36,6 +36,8 @@ namespace Zwemclub.ViewModels.AccountViewModels
 
         [JsonIgnore]
         public IFormFile? ProfielFoto { get; set; }
+        [Required(ErrorMessage = "Maak een keuze over het gebruik van je foto's.")]
+        public bool? CanUsePicture { get; set; }
 
         public string? ProfielFotoPad { get; set; }
 

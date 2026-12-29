@@ -165,6 +165,25 @@
                           class="text-danger"></span>
                 </div>
 
+                <!-- Toestemming foto's -->
+                <div class="mb-3">
+                    <div class="form-check form-switch">
+                        <input asp-for="CanUsePictures"
+                               type="checkbox"
+                               class="form-check-input" />
+
+                        <label asp-for="CanUsePictures"
+                               class="form-check-label">
+                            Toestemming voor gebruik van foto's
+                        </label>
+                    </div>
+
+                    <div class="form-text">
+                        Geeft aan of foto's van deze gebruiker op de website gebruikt mogen worden.
+                    </div>
+                </div>
+
+                <!-- Gebruikersrol -->
                 <div class="mb-3">
                     <label asp-for="Rol" class="form-label">
                         Gebruikersrol
@@ -172,6 +191,7 @@
 
                     <select asp-for="Rol" class="form-select">
                         <option value="Zwemmer">Zwemmer</option>
+                        <option value="Kind">Kind</option>
                         <option value="Ouder">Ouder</option>
                         <option value="Trainer">Trainer</option>
                         <option value="Voorzitter">Voorzitter</option>
@@ -186,6 +206,7 @@
                     </div>
                 </div>
 
+                <!-- Account actief -->
                 <div class="form-check form-switch mt-4">
                     <input asp-for="IsActief"
                            class="form-check-input" />

@@ -28,6 +28,8 @@ namespace Zwemclub.Models
 
         public Geslacht? Geslacht { get; set; }
 
+        public bool CanUsePictures { get; set; } = false;
+
         public ICollection<VoogdZwemmer> ZwemmersAlsVoogd { get; set; } = [];
 
         public ICollection<VoogdZwemmer> VoogdenAlsZwemmer { get; set; } = [];

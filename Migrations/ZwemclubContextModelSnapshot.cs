@@ -364,6 +364,9 @@ namespace Zwemclub.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("int");
 
+                    b.Property<bool>("CanUsePictures")
+                        .HasColumnType("bit");
+
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("nvarchar(max)");
@@ -467,6 +470,7 @@ namespace Zwemclub.Migrations
                         {
                             Id = "zwemclub-ouder",
                             AccessFailedCount = 0,
+                            CanUsePictures = false,
                             ConcurrencyStamp = "ouder-concurrency-v1",
                             Email = "ouder@zwemclub.example",
                             EmailConfirmed = false,
@@ -489,6 +493,7 @@ namespace Zwemclub.Migrations
                         {
                             Id = "zwemclub-zwemmer",
                             AccessFailedCount = 0,
+                            CanUsePictures = false,
                             ConcurrencyStamp = "zwemmer-concurrency-v1",
                             Email = "zwemmer@zwemclub.example",
                             EmailConfirmed = false,
@@ -512,6 +517,7 @@ namespace Zwemclub.Migrations
                         {
                             Id = "zwemclub-trainer",
                             AccessFailedCount = 0,
+                            CanUsePictures = false,
                             ConcurrencyStamp = "trainer-concurrency-v1",
                             Email = "trainer@zwemclub.example",
                             EmailConfirmed = false,
@@ -533,6 +539,7 @@ namespace Zwemclub.Migrations
                         {
                             Id = "zwemclub-voorzitter",
                             AccessFailedCount = 0,
+                            CanUsePictures = false,
                             ConcurrencyStamp = "voorzitter-concurrency-v1",
                             Email = "voorzitter@zwemclub.example",
                             EmailConfirmed = false,
@@ -554,6 +561,7 @@ namespace Zwemclub.Migrations
                         {
                             Id = "zwemclub-zwemmer-2",
                             AccessFailedCount = 0,
+                            CanUsePictures = false,
                             ConcurrencyStamp = "zwemmer-2-concurrency-v1",
                             Email = "zwemmer-2@zwemclub.example",
                             EmailConfirmed = false,
@@ -577,6 +585,7 @@ namespace Zwemclub.Migrations
                         {
                             Id = "zwemclub-zwemmer-3",
                             AccessFailedCount = 0,
+                            CanUsePictures = false,
                             ConcurrencyStamp = "zwemmer-3-concurrency-v1",
                             Email = "zwemmer-3@zwemclub.example",
                             EmailConfirmed = false,
@@ -600,6 +609,7 @@ namespace Zwemclub.Migrations
                         {
                             Id = "zwemclub-zwemmer-4",
                             AccessFailedCount = 0,
+                            CanUsePictures = false,
                             ConcurrencyStamp = "zwemmer-4-concurrency-v1",
                             Email = "zwemmer-4@zwemclub.example",
                             EmailConfirmed = false,
@@ -623,6 +633,7 @@ namespace Zwemclub.Migrations
                         {
                             Id = "zwemclub-zwemmer-5",
                             AccessFailedCount = 0,
+                            CanUsePictures = false,
                             ConcurrencyStamp = "zwemmer-5-concurrency-v1",
                             Email = "zwemmer-5@zwemclub.example",
                             EmailConfirmed = false,
@@ -646,6 +657,7 @@ namespace Zwemclub.Migrations
                         {
                             Id = "zwemclub-zwemmer-6",
                             AccessFailedCount = 0,
+                            CanUsePictures = false,
                             ConcurrencyStamp = "zwemmer-6-concurrency-v1",
                             Email = "zwemmer-6@zwemclub.example",
                             EmailConfirmed = false,
@@ -669,6 +681,7 @@ namespace Zwemclub.Migrations
                         {
                             Id = "zwemclub-ouder-2",
                             AccessFailedCount = 0,
+                            CanUsePictures = false,
                             ConcurrencyStamp = "ouder-2-concurrency-v1",
                             Email = "ouder-2@zwemclub.example",
                             EmailConfirmed = false,
@@ -691,6 +704,7 @@ namespace Zwemclub.Migrations
                         {
                             Id = "zwemclub-ouder-3",
                             AccessFailedCount = 0,
+                            CanUsePictures = false,
                             ConcurrencyStamp = "ouder-3-concurrency-v1",
                             Email = "ouder-3@zwemclub.example",
                             EmailConfirmed = false,
@@ -713,6 +727,7 @@ namespace Zwemclub.Migrations
                         {
                             Id = "zwemclub-ouder-4",
                             AccessFailedCount = 0,
+                            CanUsePictures = false,
                             ConcurrencyStamp = "ouder-4-concurrency-v1",
                             Email = "ouder-4@zwemclub.example",
                             EmailConfirmed = false,
@@ -735,6 +750,7 @@ namespace Zwemclub.Migrations
                         {
                             Id = "zwemclub-trainer-2",
                             AccessFailedCount = 0,
+                            CanUsePictures = false,
                             ConcurrencyStamp = "trainer-2-concurrency-v1",
                             Email = "trainer-2@zwemclub.example",
                             EmailConfirmed = false,
@@ -757,6 +773,7 @@ namespace Zwemclub.Migrations
                         {
                             Id = "zwemclub-trainer-3",
                             AccessFailedCount = 0,
+                            CanUsePictures = false,
                             ConcurrencyStamp = "trainer-3-concurrency-v1",
                             Email = "trainer-3@zwemclub.example",
                             EmailConfirmed = false,
@@ -779,6 +796,7 @@ namespace Zwemclub.Migrations
                         {
                             Id = "zwemclub-trainer-4",
                             AccessFailedCount = 0,
+                            CanUsePictures = false,
                             ConcurrencyStamp = "trainer-4-concurrency-v1",
                             Email = "trainer-4@zwemclub.example",
                             EmailConfirmed = false,
@@ -801,6 +819,7 @@ namespace Zwemclub.Migrations
                         {
                             Id = "zwemclub-trainer-5",
                             AccessFailedCount = 0,
+                            CanUsePictures = false,
                             ConcurrencyStamp = "trainer-5-concurrency-v1",
                             Email = "trainer-5@zwemclub.example",
                             EmailConfirmed = false,
@@ -823,6 +842,7 @@ namespace Zwemclub.Migrations
                         {
                             Id = "zwemclub-zwemmer-7",
                             AccessFailedCount = 0,
+                            CanUsePictures = false,
                             ConcurrencyStamp = "zwemmer-7-concurrency-v1",
                             Email = "zwemmer-7@zwemclub.example",
                             EmailConfirmed = false,
@@ -846,6 +866,7 @@ namespace Zwemclub.Migrations
                         {
                             Id = "zwemclub-zwemmer-8",
                             AccessFailedCount = 0,
+                            CanUsePictures = false,
                             ConcurrencyStamp = "zwemmer-8-concurrency-v1",
                             Email = "zwemmer-8@zwemclub.example",
                             EmailConfirmed = false,
@@ -869,6 +890,7 @@ namespace Zwemclub.Migrations
                         {
                             Id = "zwemclub-zwemmer-9",
                             AccessFailedCount = 0,
+                            CanUsePictures = false,
                             ConcurrencyStamp = "zwemmer-9-concurrency-v1",
                             Email = "zwemmer-9@zwemclub.example",
                             EmailConfirmed = false,
@@ -892,6 +914,7 @@ namespace Zwemclub.Migrations
                         {
                             Id = "zwemclub-zwemmer-10",
                             AccessFailedCount = 0,
+                            CanUsePictures = false,
                             ConcurrencyStamp = "zwemmer-10-concurrency-v1",
                             Email = "zwemmer-10@zwemclub.example",
                             EmailConfirmed = false,
@@ -915,6 +938,7 @@ namespace Zwemclub.Migrations
                         {
                             Id = "zwemclub-zwemmer-11",
                             AccessFailedCount = 0,
+                            CanUsePictures = false,
                             ConcurrencyStamp = "zwemmer-11-concurrency-v1",
                             Email = "zwemmer-11@zwemclub.example",
                             EmailConfirmed = false,
@@ -938,6 +962,7 @@ namespace Zwemclub.Migrations
                         {
                             Id = "zwemclub-ouder-5",
                             AccessFailedCount = 0,
+                            CanUsePictures = false,
                             ConcurrencyStamp = "ouder-5-concurrency-v1",
                             Email = "ouder5@test.be",
                             EmailConfirmed = true,
@@ -959,6 +984,7 @@ namespace Zwemclub.Migrations
                         {
                             Id = "zwemclub-ouder-6",
                             AccessFailedCount = 0,
+                            CanUsePictures = false,
                             ConcurrencyStamp = "ouder-6-concurrency-v1",
                             Email = "ouder6@test.be",
                             EmailConfirmed = true,
@@ -980,6 +1006,7 @@ namespace Zwemclub.Migrations
                         {
                             Id = "zwemclub-ouder-7",
                             AccessFailedCount = 0,
+                            CanUsePictures = false,
                             ConcurrencyStamp = "ouder-7-concurrency-v1",
                             Email = "ouder7@test.be",
                             EmailConfirmed = true,
@@ -1001,6 +1028,7 @@ namespace Zwemclub.Migrations
                         {
                             Id = "zwemclub-zwemmer-12",
                             AccessFailedCount = 0,
+                            CanUsePictures = false,
                             ConcurrencyStamp = "zwemmer-12-concurrency-v1",
                             Email = "zwemmer12@test.be",
                             EmailConfirmed = true,
@@ -1022,6 +1050,7 @@ namespace Zwemclub.Migrations
                         {
                             Id = "zwemclub-zwemmer-13",
                             AccessFailedCount = 0,
+                            CanUsePictures = false,
                             ConcurrencyStamp = "zwemmer-13-concurrency-v1",
                             Email = "zwemmer13@test.be",
                             EmailConfirmed = true,
@@ -1043,6 +1072,7 @@ namespace Zwemclub.Migrations
                         {
                             Id = "zwemclub-zwemmer-14",
                             AccessFailedCount = 0,
+                            CanUsePictures = false,
                             ConcurrencyStamp = "zwemmer-14-concurrency-v1",
                             Email = "zwemmer14@test.be",
                             EmailConfirmed = true,
@@ -1064,6 +1094,7 @@ namespace Zwemclub.Migrations
                         {
                             Id = "zwemclub-zwemmer-15",
                             AccessFailedCount = 0,
+                            CanUsePictures = false,
                             ConcurrencyStamp = "zwemmer-15-concurrency-v1",
                             Email = "zwemmer15@test.be",
                             EmailConfirmed = true,
@@ -1085,6 +1116,7 @@ namespace Zwemclub.Migrations
                         {
                             Id = "zwemclub-zwemmer-16",
                             AccessFailedCount = 0,
+                            CanUsePictures = false,
                             ConcurrencyStamp = "zwemmer-16-concurrency-v1",
                             Email = "zwemmer16@test.be",
                             EmailConfirmed = true,
@@ -1106,6 +1138,7 @@ namespace Zwemclub.Migrations
                         {
                             Id = "zwemclub-zwemmer-17",
                             AccessFailedCount = 0,
+                            CanUsePictures = false,
                             ConcurrencyStamp = "zwemmer-17-concurrency-v1",
                             Email = "zwemmer17@test.be",
                             EmailConfirmed = true,
@@ -1127,6 +1160,7 @@ namespace Zwemclub.Migrations
                         {
                             Id = "zwemclub-zwemmer-18",
                             AccessFailedCount = 0,
+                            CanUsePictures = false,
                             ConcurrencyStamp = "zwemmer-18-concurrency-v1",
                             Email = "zwemmer18@test.be",
                             EmailConfirmed = true,
@@ -1148,6 +1182,7 @@ namespace Zwemclub.Migrations
                         {
                             Id = "zwemclub-zwemmer-19",
                             AccessFailedCount = 0,
+                            CanUsePictures = false,
                             ConcurrencyStamp = "zwemmer-19-concurrency-v1",
                             Email = "zwemmer19@test.be",
                             EmailConfirmed = true,
@@ -1452,6 +1487,33 @@ namespace Zwemclub.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Zwemclub.Models.KindLeeftijdMelding", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("KindUserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("MijlpaalLeeftijd")
+                        .HasColumnType("int");
+
+                    b.Property<string>("OuderUserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("VerzondenOp")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("KindLeeftijdMeldingen");
+                });
+
             modelBuilder.Entity("Zwemclub.Models.Mail", b =>
                 {
                     b.Property<int>("Id")
@@ -1520,7 +1582,7 @@ namespace Zwemclub.Migrations
                         new
                         {
                             Id = 18,
-                            Body = "<p>Beste {{OuderNaam}},</p>\r\n<p>{{KindNaam}} is 16 jaar geworden. Gelieve een eigen e-mailadres\r\nen eventueel een gsm-nummer te koppelen aan het account. Het account zal ingesteld worden als een zwemmer account.\r\nDit wil zeggen dat u geen controle meer heeft over het account. U kan nog wel uw kind zijn wedstrijden bekijken, gewoon niet annuleren.</p>\r\n<p>Sportieve groeten,<br/>Het Zwemclub-team</p>",
+                            Body = "<p>Beste {{OuderNaam}},</p>\r\n<p>{{KindNaam}} met unieke nummer:{{UniekNummer}} is 16 jaar geworden. Gelieve een eigen e-mailadres\r\nen eventueel een gsm-nummer te koppelen aan het account. Het account zal ingesteld worden als een zwemmer account.\r\nDit wil zeggen dat u geen controle meer heeft over het account. U kan nog wel uw kind zijn wedstrijden bekijken, gewoon niet annuleren.</p>\r\n<p>Sportieve groeten,<br/>Het Zwemclub-team</p>",
                             IsSjabloon = true,
                             IsVerwijderd = false,
                             Naam = "KindZestienJaar",
@@ -1565,7 +1627,7 @@ namespace Zwemclub.Migrations
                         new
                         {
                             Id = 24,
-                            Body = "<p>Beste {{Voornaam}},</p>\r\n\r\n<p>We willen u informeren dat de zwemmer {{ZwemmerNaam}}\r\nzijn/haar wedstrijdinschrijving heeft geannuleerd.</p>\r\n\r\n<p>\r\n    <strong>Wedstrijd:</strong> {{WedstrijdNaam}}<br/>\r\n    <strong>Datum:</strong> {{WedstrijdDatum}}<br/>\r\n    <strong>Reeks:</strong> {{Reeks}}<br/>\r\n    <strong>Locatie:</strong> {{Locatie}}<br/>\r\n    <strong>Annuleringsdatum:</strong> {{AnnuleringDatum}}<br/>\r\n    <strong>Reden:</strong> {{Reden}}\r\n</p>\r\n\r\n<p>Gelieve hiermee rekening te houden bij de verdere wedstrijdplanning.</p>\r\n\r\n<p>Sportieve groeten,<br/>Het Zwemclub-team</p>",
+                            Body = "<p>Beste,</p>\r\n\r\n<p>We willen u informeren dat de inschrijving van {{ZwemmerNaam}}\r\ngeannuleerd is.</p>\r\n\r\n<p>\r\n    <strong>Wedstrijd:</strong> {{WedstrijdNaam}}<br/>\r\n    <strong>Datum:</strong> {{WedstrijdDatum}}<br/>\r\n    <strong>Reeks:</strong> {{Reeks}}<br/>\r\n    <strong>Locatie:</strong> {{Locatie}}<br/>\r\n    <strong>Annuleringsdatum:</strong> {{AnnuleringDatum}}<br/>\r\n    <strong>Reden:</strong> {{Reden}}\r\n</p>\r\n\r\n<p>Gelieve hiermee rekening te houden bij de verdere wedstrijdplanning.</p>\r\n\r\n<p>Sportieve groeten,<br/>Het Zwemclub-team</p>",
                             IsSjabloon = true,
                             IsVerwijderd = false,
                             Naam = "AnnuleringWedstrijdTrainer",
@@ -1579,6 +1641,15 @@ namespace Zwemclub.Migrations
                             IsVerwijderd = false,
                             Naam = "AnnuleringWedstrijdVoogd",
                             Onderwerp = "Uw kind heeft een wedstrijdinschrijving geannuleerd"
+                        },
+                        new
+                        {
+                            Id = 26,
+                            Body = "<p>Beste trainer,</p>\r\n\r\n<p>\r\n    Hierbij ontvangt u het wekelijkse overzicht van de kinderen\r\n    en zwemmers die momenteel nog niet aan een trainer gekoppeld zijn.\r\n</p>\r\n\r\n<p>\r\n    Op dit moment zijn er <strong>{{AantalZwemmers}}</strong>\r\n    kinderen en zwemmers zonder toegewezen trainer.\r\n</p>\r\n\r\n<p><strong>Overzicht:</strong></p>\r\n\r\n<pre style=\"font-family: Arial, sans-serif; white-space: pre-wrap;\">{{ZwemmersLijst}}</pre>\r\n\r\n<p>\r\n    We vragen u om dit overzicht na te kijken en waar nodig\r\n    rekening te houden met deze kinderen en zwemmers bij de\r\n    verdeling over de trainersgroepen.\r\n</p>\r\n\r\n<p>\r\n    Dit overzicht wordt automatisch wekelijks verstuurd\r\n    ter ondersteuning van de trainerswerking.\r\n</p>\r\n\r\n<p>\r\n    Sportieve groeten,<br/>\r\n    Het Zwemclub-team\r\n</p>",
+                            IsSjabloon = true,
+                            IsVerwijderd = false,
+                            Naam = "NietGekoppeldeZwemmersWeekoverzicht",
+                            Onderwerp = "Wekelijks overzicht - Kinderen en zwemmers zonder trainer"
                         });
                 });
 

@@ -61,7 +61,8 @@ namespace Zwemclub.Controllers
                     Email = gebruiker.Email ?? string.Empty,
                     UniekNummer = gebruiker.UniekNummer,
                     Rol = gebruikersRol,
-                    IsActief = gebruiker.IsActief
+                    IsActief = gebruiker.IsActief,
+                    CanUsePictures = gebruiker.CanUsePictures
                 });
             }
 
@@ -102,6 +103,7 @@ namespace Zwemclub.Controllers
                 Rol = rollen.FirstOrDefault() ?? string.Empty,
                 HuidigeRol = rollen.FirstOrDefault() ?? string.Empty,
                 IsActief = gebruiker.IsActief,
+                CanUsePictures = gebruiker.CanUsePictures,
                 Geslachten = geslachten
                 .OrderBy(g => g.Naam)
                 .Select(g => new SelectListItem
@@ -185,6 +187,7 @@ namespace Zwemclub.Controllers
             gebruiker.FederatieNummer = federatieNummer;
             gebruiker.PhoneNumber = model.Telefoonnummer;
             gebruiker.IsActief = model.IsActief;
+            gebruiker.CanUsePictures = model.CanUsePictures;
 
             var resultaat = await userManager.UpdateAsync(gebruiker);
 

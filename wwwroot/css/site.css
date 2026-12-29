@@ -85,3 +85,283 @@ details > summary {
 .text-primary-dark {
     color: #072c47 !important;
 }
+
+```css
+/* =========================================
+   TRAINER DASHBOARD
+========================================= */
+.trainer-dashboard {
+    min-height: calc(100vh - 70px);
+    background-color: #f4f7fb;
+}
+
+/* Welcome banner */
+
+.trainer-welcome {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 235px;
+    padding: 3rem 3.5rem;
+    border-radius: 20px;
+    background: linear-gradient(115deg, #072c47 0%, #0b4f78 65%, #147ca5 100%);
+    color: white;
+    box-shadow: 0 12px 30px rgba(7, 44, 71, 0.13);
+}
+
+    .trainer-welcome::before,
+    .trainer-welcome::after {
+        content: "";
+        position: absolute;
+        border: 1px solid rgba(255,255,255,0.10);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .trainer-welcome::before {
+        width: 350px;
+        height: 350px;
+        right: -80px;
+        top: -190px;
+    }
+
+    .trainer-welcome::after {
+        width: 260px;
+        height: 260px;
+        right: 90px;
+        bottom: -190px;
+    }
+
+.trainer-welcome-content {
+    position: relative;
+    z-index: 1;
+    max-width: 650px;
+}
+
+.trainer-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #7dd3fc;
+}
+
+.trainer-welcome h1 {
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    color: white;
+}
+
+.trainer-welcome p {
+    color: rgba(255,255,255,0.78);
+    font-size: 1.05rem;
+    line-height: 1.7;
+}
+
+.trainer-welcome-icon {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 115px;
+    height: 115px;
+    margin-right: 35px;
+    border-radius: 28px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.18);
+    color: #7dd3fc;
+    font-size: 4rem;
+}
+
+/* Dashboard heading */
+
+.dashboard-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.dashboard-subtitle {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: #0b78a5;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.dashboard-heading h2 {
+    color: #072c47;
+    font-size: 1.65rem;
+}
+
+.dashboard-heading p {
+    font-size: 0.95rem;
+}
+
+/* Navigation cards */
+
+.trainer-card-link {
+    display: block;
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+}
+
+.trainer-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 285px;
+    padding: 1.7rem;
+    background: #ffffff;
+    border: 1px solid #e8edf3;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(15, 40, 65, 0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.trainer-card-link:hover .trainer-card {
+    transform: translateY(-6px);
+    border-color: #b7d9e9;
+    box-shadow: 0 14px 30px rgba(7, 44, 71, 0.10);
+}
+
+.trainer-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+}
+
+.trainer-card-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    border-radius: 15px;
+    font-size: 1.65rem;
+}
+
+.swimmers-icon {
+    color: #0876a5;
+    background: #e5f4fb;
+}
+
+.registrations-icon {
+    color: #16836c;
+    background: #e5f5ef;
+}
+
+.competitions-icon {
+    color: #b77a20;
+    background: #fff3dc;
+}
+
+.trainer-card-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #f3f6f9;
+    color: #718096;
+    transition: all 0.2s ease;
+}
+
+.trainer-card-link:hover .trainer-card-arrow {
+    background: #072c47;
+    color: white;
+    transform: translate(2px, -2px);
+}
+
+.trainer-card-label {
+    display: block;
+    margin-bottom: 0.55rem;
+    color: #8393a5;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.trainer-card-content h3 {
+    margin-bottom: 0.7rem;
+    color: #072c47;
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+.trainer-card-content p {
+    margin-bottom: 1.5rem;
+    color: #718096;
+    font-size: 0.9rem;
+    line-height: 1.7;
+}
+
+.trainer-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: 1rem;
+    border-top: 1px solid #edf1f5;
+    color: #0b6d96;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+    .trainer-card-footer i {
+        transition: transform 0.2s ease;
+    }
+
+.trainer-card-link:hover .trainer-card-footer i {
+    transform: translateX(5px);
+}
+
+/* Bottom information */
+
+.trainer-dashboard-footer {
+    display: flex;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    border-radius: 10px;
+    background: #eaf3f8;
+    color: #476579;
+    font-size: 0.85rem;
+}
+
+/* Responsive layout */
+
+@media (max-width: 767.98px) {
+    .trainer-welcome {
+        min-height: 200px;
+        padding: 2rem 1.5rem;
+    }
+
+    .trainer-welcome-icon {
+        display: none;
+    }
+
+    .trainer-welcome h1 {
+        font-size: 1.8rem;
+    }
+
+    .trainer-card {
+        min-height: 250px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .trainer-card,
+    .trainer-card-arrow,
+    .trainer-card-footer i {
+        transition: none;
+    }
+}
+
+```

@@ -15,5 +15,6 @@
         public string Rol { get; set; } = string.Empty;
 
         public bool IsActief { get; set; }
+        public bool CanUsePictures { get; set; }
     }
 }

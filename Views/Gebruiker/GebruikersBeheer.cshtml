@@ -118,6 +118,7 @@
                                 <th>E-mailadres</th>
                                 <th>Rol</th>
                                 <th>Status</th>
+                                <th>Foto's gebruiken</th>
                                 <th class="text-end">Actie</th>
                             </tr>
                         </thead>
@@ -181,6 +182,17 @@
                                             <span class="badge bg-secondary">
                                                 Inactief
                                             </span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if (gebruiker.CanUsePictures)
+                                        {
+                                            <span class="badge bg-success">Toegestaan</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">Niet toegestaan</span>
                                         }
                                     </td>
 

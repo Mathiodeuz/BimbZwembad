@@ -39,8 +39,12 @@ namespace Zwemclub.Services.TrainerMeldingService
             var doelTijd = new TimeOnly(8, 0);
 
             var vandaag = DateOnly.FromDateTime(nu);
-            var dagenTotVrijdag = ((int)DayOfWeek.Friday - (int)nu.DayOfWeek + 7) % 7;
-            var volgendeUitvoering = vandaag.AddDays(dagenTotVrijdag).ToDateTime(doelTijd);
+
+            var dagenTotVrijdag =
+                ((int)DayOfWeek.Friday - (int)nu.DayOfWeek + 7) % 7;
+
+            var volgendeUitvoering =
+                vandaag.AddDays(dagenTotVrijdag).ToDateTime(doelTijd);
 
             if (volgendeUitvoering <= nu)
             {

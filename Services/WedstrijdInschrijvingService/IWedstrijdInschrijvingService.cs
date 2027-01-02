@@ -11,9 +11,6 @@
             string trainerId,
             int inschrijvingId);
 
-        Task AnnuleerInschrijvingAsync(
-            string trainerId,
-            int inschrijvingId,
-            string reden);
+        
     }
 }

@@ -8,17 +8,22 @@ namespace Zwemclub.Services.TrainerMeldingService
         {
             while (!stoppingToken.IsCancellationRequested)
             {
-                var wachttijd = BerekenWachttijdTotVolgendeVrijdag();
-                await Task.Delay(wachttijd, stoppingToken);
-
-                if (stoppingToken.IsCancellationRequested)
-                    break;
-
                 try
                 {
+                    var wachttijd = BerekenWachttijdTotVolgendeVrijdag();
+
+                    await Task.Delay(wachttijd, stoppingToken);
+
+                    if (stoppingToken.IsCancellationRequested)
+                        break;
+
                     using var scope = scopeFactory.CreateScope();
-                    var trainerMeldingService = scope.ServiceProvider.GetRequiredService<ITrainerMeldingService>();
-                    await trainerMeldingService.VerstuurWekelijksOverzichtNietGekoppeldeZwemmersAsync(stoppingToken);
+
+                    var trainerMeldingService = scope.ServiceProvider
+                        .GetRequiredService<ITrainerMeldingService>();
+
+                    await trainerMeldingService
+                        .VerstuurWekelijksOverzichtNietGekoppeldeZwemmersAsync(stoppingToken);
                 }
                 catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
                 {
@@ -26,7 +31,9 @@ namespace Zwemclub.Services.TrainerMeldingService
                 }
                 catch (Exception ex)
                 {
-                    logger.LogError(ex, "Fout tijdens het versturen van het wekelijkse overzicht naar trainers.");
+                    logger.LogError(
+                        ex,
+                        "Fout tijdens het versturen van het wekelijkse overzicht naar trainers.");
                 }
             }
         }

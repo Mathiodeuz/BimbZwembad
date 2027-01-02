@@ -115,7 +115,8 @@
                                                 <button type="button"
                                                         class="btn btn-sm btn-outline-danger rounded-pill px-3"
                                                         data-bs-toggle="modal"
-                                                        data-bs-target="#ontkoppelModal">
+                                                        data-bs-target="#ontkoppelModal"
+                                                        data-kind-id="@kind.KindId">
                                                     Kind ontkoppelen
                                                 </button>
                                             </div>
@@ -141,30 +142,33 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Sluiten"></button>
                 </div>
                 <div class="modal-body px-4 py-3">
-                    <p class="small text-secondary mb-3">
-                        Vul een e-mailadres en/of telefoonnummer in voor het account van het kind.
-                        Als je een e-mailadres opgeeft, ontvangt het kind een link om een eigen wachtwoord in te stellen. Het unieke nummer blijft behouden.
-                    </p>
-
                     <div class="mb-3">
                         <label for="modalKindSelect" class="form-label fw-semibold">Gekoppeld kind</label>
                         <select id="modalKindSelect" name="KindId" class="form-select rounded-3" required>
                             <option value="">-- Kies een kind --</option>
                             @foreach (var kind in Model.Kinderen)
                             {
-                                <option value="@kind.KindId">@kind.VolledigeNaam (@kind.UniekNummer)</option>
+                                <option value="@kind.KindId" data-is-kind="@(kind.IsKind ? "true" : "false")">@kind.VolledigeNaam (@kind.UniekNummer)</option>
                             }
                         </select>
                     </div>
 
-                    <div class="mb-3">
-                        <label for="modalEmail" class="form-label fw-semibold">E-mailadres zwemmer</label>
-                        <input type="email" id="modalEmail" name="Email" class="form-control rounded-3" placeholder="naam@voorbeeld.be" />
-                    </div>
+                    @* Only shown for accounts with the Kind role *@
+                    <div id="contactVelden" hidden>
+                        <p class="small text-secondary mb-3">
+                            Vul een e-mailadres en/of telefoonnummer in voor het account van het kind.
+                            Als je een e-mailadres opgeeft, ontvangt het kind een link om een eigen wachtwoord in te stellen. Het unieke nummer blijft behouden.
+                        </p>
 
-                    <div class="mb-3">
-                        <label for="modalTelefoon" class="form-label fw-semibold">Telefoonnummer zwemmer (optioneel als e-mail is ingevuld)</label>
-                        <input type="tel" id="modalTelefoon" name="Telefoonnummer" class="form-control rounded-3" placeholder="+32 4xx xx xx xx" />
+                        <div class="mb-3">
+                            <label for="modalEmail" class="form-label fw-semibold">E-mailadres zwemmer</label>
+                            <input type="email" id="modalEmail" name="Email" class="form-control rounded-3" placeholder="naam@voorbeeld.be" disabled />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="modalTelefoon" class="form-label fw-semibold">Telefoonnummer zwemmer (optioneel als e-mail is ingevuld)</label>
+                            <input type="tel" id="modalTelefoon" name="Telefoonnummer" class="form-control rounded-3" placeholder="+32 4xx xx xx xx" disabled />
+                        </div>
                     </div>
 
                     <div class="form-check bg-light rounded-3 p-3 ps-5">
@@ -182,3 +186,26 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        const modal = document.getElementById('ontkoppelModal');
+        const select = document.getElementById('modalKindSelect');
+        const velden = document.getElementById('contactVelden');
+
+        // Show the contact fields only when the selected account is a Kind.
+        function toonVelden() {
+            const isKind = select.selectedOptions[0]?.dataset.isKind === 'true';
+            velden.hidden = !isKind;
+            velden.querySelectorAll('input').forEach(input => input.disabled = !isKind);
+        }
+
+        select.addEventListener('change', toonVelden);
+
+        // Preselect the child when the modal is opened from a table row.
+        modal.addEventListener('show.bs.modal', event => {
+            select.value = event.relatedTarget?.dataset.kindId ?? '';
+            toonVelden();
+        });
+    </script>
+}

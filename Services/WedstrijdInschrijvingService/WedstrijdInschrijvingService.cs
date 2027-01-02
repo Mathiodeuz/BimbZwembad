@@ -241,46 +241,7 @@ namespace Zwemclub.Services.WedstrijdInschrijvingService
         // 3. Inschrijving annuleren
         // --------------------------------------------------
 
-        public async Task AnnuleerInschrijvingAsync(
-            string trainerId,
-            int inschrijvingId,
-            string reden)
-        {
-            if (string.IsNullOrWhiteSpace(reden))
-                throw new InvalidOperationException(
-                    "Geef een reden op voor de annulatie.");
-
-            reden = reden.Trim();
-
-            if (reden.Length > 256)
-                throw new InvalidOperationException(
-                    "De annulatiereden mag maximaal 256 tekens bevatten.");
-
-            var inschrijving =
-                await unitOfWork.InschrijvingWedstrijden
-                    .GetByIdAsync(inschrijvingId);
-
-            if (inschrijving == null || inschrijving.IsVerwijderd)
-                throw new InvalidOperationException(
-                    "De inschrijving werd niet gevonden.");
-
-            ControleerEigenaarschap(inschrijving, trainerId);
-
-            await ControleerActieveGroepskoppelingAsync(
-                trainerId,
-                inschrijving.ZwemmerId);
-
-            if (inschrijving.DatumAnnulatie != null)
-                throw new InvalidOperationException(
-                    "Deze inschrijving is al geannuleerd.");
-
-            inschrijving.DatumAnnulatie = DateTime.Now;
-            inschrijving.RedenAnnulatie = reden;
-
-            unitOfWork.InschrijvingWedstrijden.Update(inschrijving);
-
-            await unitOfWork.SaveChangesAsync();
-        }
+        
 
         // --------------------------------------------------
         // Hulpmethoden

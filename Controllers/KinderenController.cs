@@ -31,6 +31,10 @@ namespace Zwemclub.Controllers
 
             var gebruikersPerId = alleGebruikers.ToDictionary(g => g.Id);
 
+            var kindRolIds = (await userManager.GetUsersInRoleAsync("Kind"))
+    .Select(u => u.Id)
+    .ToHashSet();
+
             var kinderen = alleKoppelingen
                 .Where(vz => vz.VoogdId == ouder.Id && gebruikersPerId.ContainsKey(vz.ZwemmerId))
                 .Select(vz =>
@@ -41,10 +45,10 @@ namespace Zwemclub.Controllers
                         KindId = kind.Id,
                         VolledigeNaam = $"{kind.Voornaam} {kind.Naam}".Trim(),
                         UniekNummer = kind.UniekNummer ?? string.Empty,
-                        Geboortedatum = kind.Geboortedatum
+                        Geboortedatum = kind.Geboortedatum,
+                        IsKind = kindRolIds.Contains(kind.Id)
                     };
                 })
-                .ToList()
                 .OrderBy(k => k.VolledigeNaam)
                 .ToList();
 
@@ -536,129 +540,98 @@ namespace Zwemclub.Controllers
             if (ouder is null)
                 return Challenge();
 
-            if (string.IsNullOrWhiteSpace(model.KindId))
+            IActionResult Fout(string melding)
             {
-                TempData["Error"] = "Kies een gekoppeld kind om te ontkoppelen.";
+                TempData["Error"] = melding;
                 return RedirectToAction(nameof(Index));
             }
+
+            if (string.IsNullOrWhiteSpace(model.KindId))
+                return Fout("Kies een gekoppeld kind om te ontkoppelen.");
 
             if (!model.BevestigOntkoppelen)
-            {
-                TempData["Error"] = "Vink de bevestiging aan om de koppeling te verbreken.";
-                return RedirectToAction(nameof(Index));
-            }
-
-            var emailIngevuld = !string.IsNullOrWhiteSpace(model.Email);
-            var telefoonIngevuld = !string.IsNullOrWhiteSpace(model.Telefoonnummer);
-
-            if (!emailIngevuld && !telefoonIngevuld)
-            {
-                TempData["Error"] = "Vul minstens een e-mailadres of een telefoonnummer in voor de zwemmer.";
-                return RedirectToAction(nameof(Index));
-            }
-
-            var emailTrimmed = model.Email?.Trim();
-            var telefoonTrimmed = model.Telefoonnummer?.Trim();
-
-            if (emailIngevuld)
-            {
-                var emailValidator = new EmailAddressAttribute();
-                if (!emailValidator.IsValid(emailTrimmed) || IsInternDummyEmail(emailTrimmed))
-                {
-                    TempData["Error"] = "Geef een geldig e-mailadres op voor de zwemmer.";
-                    return RedirectToAction(nameof(Index));
-                }
-
-                var bestaandeMetEmail = await userManager.FindByEmailAsync(emailTrimmed!);
-                if (bestaandeMetEmail is not null && bestaandeMetEmail.Id != model.KindId)
-                {
-                    TempData["Error"] = "Dit e-mailadres is al in gebruik door een ander account.";
-                    return RedirectToAction(nameof(Index));
-                }
-            }
-
-            if (telefoonIngevuld)
-            {
-                var phoneValidator = new PhoneAttribute();
-                if (!phoneValidator.IsValid(telefoonTrimmed))
-                {
-                    TempData["Error"] = "Geef een geldig telefoonnummer op voor de zwemmer.";
-                    return RedirectToAction(nameof(Index));
-                }
-            }
+                return Fout("Vink de bevestiging aan om de koppeling te verbreken.");
 
             var koppelingen = await unitOfWork.VoogdZwemmers.GetAllAsync();
-            var koppeling = koppelingen.FirstOrDefault(vz => vz.VoogdId == ouder.Id && vz.ZwemmerId == model.KindId);
+            var koppeling = koppelingen.FirstOrDefault(
+                vz => vz.VoogdId == ouder.Id && vz.ZwemmerId == model.KindId);
             if (koppeling is null)
-            {
-                TempData["Error"] = "Er is geen actieve koppeling gevonden tussen jouw account en deze zwemmer.";
-                return RedirectToAction(nameof(Index));
-            }
+                return Fout("Er is geen actieve koppeling gevonden tussen jouw account en deze zwemmer.");
 
             var zwemmer = await userManager.FindByIdAsync(model.KindId);
             if (zwemmer is null || zwemmer.IsVerwijderd == true)
-            {
-                TempData["Error"] = "Het account van de zwemmer kon niet worden gevonden.";
-                return RedirectToAction(nameof(Index));
-            }
+                return Fout("Het account van de zwemmer kon niet worden gevonden.");
 
-            if (emailIngevuld)
-            {
-                zwemmer.Email = emailTrimmed;
-                zwemmer.NormalizedEmail = emailTrimmed!.ToUpperInvariant();
-            }
+            var isKind = await userManager.IsInRoleAsync(zwemmer, "Kind");
+            var email = model.Email?.Trim();
+            var telefoon = model.Telefoonnummer?.Trim();
 
-            if (telefoonIngevuld)
+            // Only the Kind role needs contact details.
+            if (isKind)
             {
-                zwemmer.PhoneNumber = telefoonTrimmed;
-            }
+                if (string.IsNullOrEmpty(email) && string.IsNullOrEmpty(telefoon))
+                    return Fout("Vul minstens een e-mailadres of een telefoonnummer in voor de zwemmer.");
 
-            var updateResult = await userManager.UpdateAsync(zwemmer);
-            if (!updateResult.Succeeded)
-            {
-                TempData["Error"] = string.Join(" ", updateResult.Errors.Select(e => e.Description));
-                return RedirectToAction(nameof(Index));
+                if (!string.IsNullOrEmpty(email))
+                {
+                    if (!new EmailAddressAttribute().IsValid(email) || IsInternDummyEmail(email))
+                        return Fout("Geef een geldig e-mailadres op voor de zwemmer.");
+
+                    var bestaande = await userManager.FindByEmailAsync(email);
+                    if (bestaande is not null && bestaande.Id != zwemmer.Id)
+                        return Fout("Dit e-mailadres is al in gebruik door een ander account.");
+
+                    zwemmer.Email = email;
+                }
+
+                if (!string.IsNullOrEmpty(telefoon))
+                {
+                    if (!new PhoneAttribute().IsValid(telefoon))
+                        return Fout("Geef een geldig telefoonnummer op voor de zwemmer.");
+
+                    zwemmer.PhoneNumber = telefoon;
+                }
+
+                var updateResult = await userManager.UpdateAsync(zwemmer);
+                if (!updateResult.Succeeded)
+                    return Fout(string.Join(" ", updateResult.Errors.Select(e => e.Description)));
             }
 
             unitOfWork.VoogdZwemmers.Delete(koppeling);
             await unitOfWork.SaveChangesAsync();
 
-            if (emailIngevuld && !string.IsNullOrWhiteSpace(emailTrimmed))
-            {
-                var token = await userManager.GeneratePasswordResetTokenAsync(zwemmer);
-                var setPasswordUrl = Url.Action(
-                    action: "WachtwoordInstellen",
-                    controller: "Account",
-                    values: new { userId = zwemmer.Id, token },
-                    protocol: Request.Scheme) ?? "/Account/WachtwoordInstellen";
+            var mailMelding = string.Empty;
 
-                var vervangingen = new Dictionary<string, string>
+            if (isKind && !string.IsNullOrEmpty(email))
+            {
+                try
                 {
-                    ["Voornaam"] = zwemmer.Voornaam ?? string.Empty,
-                    ["Naam"] = zwemmer.Naam ?? string.Empty,
-                    ["UniekNummer"] = zwemmer.UniekNummer ?? string.Empty,
-                    ["Email"] = emailTrimmed,
-                    ["WachtwoordLink"] = setPasswordUrl
-                };
-                try 
-                {
+                    var token = await userManager.GeneratePasswordResetTokenAsync(zwemmer);
+                    var url = Url.Action("WachtwoordInstellen", "Account",
+                        new { userId = zwemmer.Id, token }, Request.Scheme)!;
+
                     await emailService.SendTemplateEmailAsync(
-                    sjabloonNaam: "WachtwoordInstellenZwemmer",
-                    ontvanger: emailTrimmed,
-                    vervangingen: vervangingen);
-                }
-                catch (InvalidOperationException ex)
-                {
-                    TempData["Fout"] = ex.Message;
+                        sjabloonNaam: "WachtwoordInstellenZwemmer",
+                        ontvanger: email,
+                        vervangingen: new Dictionary<string, string>
+                        {
+                            ["Voornaam"] = zwemmer.Voornaam ?? string.Empty,
+                            ["Naam"] = zwemmer.Naam ?? string.Empty,
+                            ["UniekNummer"] = zwemmer.UniekNummer ?? string.Empty,
+                            ["Email"] = email,
+                            ["WachtwoordLink"] = url
+                        });
+
+                    mailMelding = " Er is een e-mail verstuurd om een wachtwoord in te stellen.";
                 }
                 catch (Exception)
                 {
-                    TempData["Fout"] = "Er is een onverwachte fout opgetreden bij het verzenden van de e-mail.";
+                    TempData["Error"] = "De koppeling is verbroken, maar de e-mail kon niet worden verzonden.";
                 }
             }
 
-            TempData["Success"] = $"'{zwemmer.Voornaam} {zwemmer.Naam}' ({zwemmer.UniekNummer}) is ontkoppeld. Het unieke nummer blijft behouden" +
-                (emailIngevuld ? " en er is een e-mail verstuurd om een wachtwoord in te stellen." : ".");
+            TempData["Success"] =
+                $"'{zwemmer.Voornaam} {zwemmer.Naam}' ({zwemmer.UniekNummer}) is ontkoppeld.{mailMelding}";
 
             return RedirectToAction(nameof(Index));
         }

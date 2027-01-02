@@ -8,6 +8,7 @@ namespace Zwemclub.ViewModels
         public string VolledigeNaam { get; set; } = string.Empty;
         public string UniekNummer { get; set; } = string.Empty;
         public DateOnly? Geboortedatum { get; set; }
+        public bool IsKind { get; set; }
     }
 
     public class KinderenBeheerViewModel
